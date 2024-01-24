@@ -4,11 +4,14 @@
 #include <windows.h>
 
 
+#define w 100
+#define h 25
+
 char data[];
 char *ToUpperString(char *array);
 void DualArray(void);
 
-char Array[100][30] = {0};
+char Array[w][h] = {0};
 
 int main(int argc, char** argv) {
 	while(1){
@@ -25,13 +28,20 @@ void DualArray(void){
 	
 	int x = 0, y = 0;
 	
-	for(x = 0; x < 30; x++){
-		for(y = 0; y < 100; y++){
-			Array[y][x] = '*';
+	for(x = 0; x < h; x++){
+		for(y = 0; y < w; y++){
+			/* Строка x == 0 || x == h-1 || y == 0 || y == w-1 задает границы прямоугольника  */
+			if(x == 0 || x == h-1 || y == 0 || y == w-1){
+				Array[y][x] = '#';
+			}
+			else{
+				Array[y][x] = ' ';
+			}
+			
 			printf("%c", Array[y][x]);
 		}
 		printf("\n");
-		Sleep(50);
+//		Sleep(50);
 	}
 }
 
