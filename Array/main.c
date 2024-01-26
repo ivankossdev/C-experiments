@@ -24,6 +24,7 @@ void ShowArray(void){
 	
 	for(x = 0; x < h; x++){
 		for(y = 0; y < w; y++){
+			MoveXY(y, x);
 			printf("%c", Array[y][x]);
 		}
 		printf("\n");
@@ -36,12 +37,9 @@ int main(int argc, char** argv) {
 	InitArray();
 	
 	while(1){
-		
-		
 		ShowArray();
-		MoveXY(w, h - 1);
-		Sleep(1000);
-		system("cls");
+		Sleep(10);
+//		system("cls");
 	}
 	
 
