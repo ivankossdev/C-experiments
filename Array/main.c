@@ -27,6 +27,7 @@ void ShowArray(void){
 			printf("%c", Array[y][x]);
 		}
 		printf("\n");
+		Sleep(10);
 	}
 }
 
@@ -58,7 +59,7 @@ void InitArray(void){
 				Array[y][x] = '#';
 			}
 			else{
-				Array[y][x] = ' ';
+				Array[y][x] = '.';
 			}	
 		}
 	}
