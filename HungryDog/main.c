@@ -9,6 +9,8 @@ int main(int argc, char *argv[]) {
 	int x = 10, y = 5;
 	int ox, oy;
 	char key;
+	int ax = 5, ay = 5;
+	srand(56);
 	
 	do{
 		//Инициализируем массив
@@ -19,6 +21,7 @@ int main(int argc, char *argv[]) {
 		sprintf(mas[9], "####################");
 		
 		mas[y][x] = '@';
+		mas[ay][ax] = '*';
 		
 		for(i = 0; i < 10; i++){
 			printf("%s\n", mas[i]);
@@ -28,6 +31,7 @@ int main(int argc, char *argv[]) {
 		
 		ox = x;
 		oy = y;
+		
 		if(key == 'w') y--;
 		if(key == 's') y++;
 		if(key == 'a') x--;
@@ -36,6 +40,12 @@ int main(int argc, char *argv[]) {
 		if (mas[y][x] == '#') {
 			x = ox;
 			y = oy;
+		}
+		
+		if (x == ax && y == ay){
+			mas[ay][ax] = ' ';
+			ax = rand() * 1.0 / RAND_MAX * 18 + 1; 
+			ay = rand() * 1.0 / RAND_MAX * 8 + 1;
 		}
 		
 		system("cls");
