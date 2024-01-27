@@ -16,20 +16,32 @@ int main(int argc, char** argv) {
 	
 	InitRect(yR, xR);
 	
-	for(i = 0; i < yR; i++){
+	while(1){
+		for(i = 0; i < yR; i++){
 			printf("%s\n", pic[i]);
+		}
+		sleep(100);
 	}
 	
 	return 0;
 }
 
 void InitRect(int _y, int _x){
-	int x, y;
+	int x, y, endString;
+	
+	endString = _x - 1;
+	
 	for(y = 0; y < _y; y++){
 		// Init string in array
-		for(x = 0; x < _x; x++){
-			pic[y][x] = '*';
-			if (x == _x - 1) pic[y][x] = '\0';
+		for(x = 0; x < _x; x++ ){
+			if(y == 0 || y == _y - 1 || x == 0 || x == endString - 1){
+				pic[y][x] = '#';
+			}
+			else{
+				pic[y][x] = '*';
+			}
+			
+			if (x == endString) pic[y][x] = '\0';
 		}
 	}
 }
