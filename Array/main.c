@@ -13,28 +13,29 @@ void Clear(int _y, int _x);
 
 int main(int argc, char** argv) {
 	
-	int x, y, i;
+	int x, y, i, state;
 	
+	state = 1;
 	
 	while(1){
-		InitRect(yR, xR);
+		
+		
+		if (state == 1){
+			InitRect(yR, xR);
+			state = 2;
+		}
+		else if (state == 2){
+			Clear(yR, xR);
+			state = 1;
+		}
 		
 		for(i = 0; i < yR; i++){
 			printf("%s\n", pic[i]);
 		}
 		
 		Sleep(1000);
-		
 		system("cls");
 		
-		Clear(yR, xR);
-		for(i = 0; i < yR; i++){
-			printf("%s\n", pic[i]);
-		}
-		
-		Sleep(1000);
-		
-		system("cls");
 	}
 	return 0;
 }
@@ -45,7 +46,7 @@ void Clear(int _y, int _x){
 	endString = _x - 1;
 	
 	for(y = 0; y < _y; y++){
-		// Init string in array
+		
 		for(x = 0; x < _x; x++ ){
 			if(y == 0 || y == _y - 1 || x == 0 || x == endString - 1){
 				pic[y][x] = '#';
