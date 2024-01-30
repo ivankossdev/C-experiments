@@ -9,7 +9,7 @@
 
 char pic[yR][xR] = {0};
 void InitRect(int w, int h);
-void Clear(int _y, int _x);
+void Filling(int _y, int _x);
 
 int main(int argc, char** argv) {
 	
@@ -25,7 +25,7 @@ int main(int argc, char** argv) {
 			state = 2;
 		}
 		else if (state == 2){
-			Clear(yR, xR);
+			Filling(yR, xR);
 			state = 1;
 		}
 		
@@ -40,20 +40,19 @@ int main(int argc, char** argv) {
 	return 0;
 }
 
-void Clear(int _y, int _x){
-	int x, y, endString;
+void Filling(int _y, int _x){
+	int x, y, endString, inX, inY;
 	
 	endString = _x - 1;
 	
-	for(y = 0; y < _y; y++){
+	// Внутренние координаты поля без рамки 
+	inY = _y - 1;
+	inX = _x - 2;
+	
+	for(y = 1; y < inY; y++){
 		
-		for(x = 0; x < _x; x++ ){
-			if(y == 0 || y == _y - 1 || x == 0 || x == endString - 1){
-				pic[y][x] = '#';
-			}
-			else{
-				pic[y][x] = ' ';
-			}
+		for(x = 1; x < inX; x++ ){
+			pic[y][x] = '+';
 			
 			if (x == endString) pic[y][x] = '\0';
 		}
@@ -72,7 +71,7 @@ void InitRect(int _y, int _x){
 				pic[y][x] = '#';
 			}
 			else{
-				pic[y][x] = '*';
+				pic[y][x] = ' ';
 			}
 			
 			if (x == endString) pic[y][x] = '\0';
