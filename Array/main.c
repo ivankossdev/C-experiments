@@ -4,24 +4,24 @@
 #include <windows.h>
 
 
-#define xR 51 //Lenght
-#define yR 20 //Weight
+#define xR 100 //Lenght
+#define yR 29 //Weight
 
 char pic[yR][xR] = {0};
-void InitRect(int w, int h);
+void InitFrame(int w, int h);
 void Filling(int _y, int _x);
+void PrintObj(void);
 
 int main(int argc, char** argv) {
 	
-	int x, y, i, state;
+	int x, y, state;
 	
 	state = 1;
 	
 	while(1){
 		
-		
 		if (state == 1){
-			InitRect(yR, xR);
+			InitFrame(yR, xR);
 			state = 2;
 		}
 		else if (state == 2){
@@ -29,15 +29,21 @@ int main(int argc, char** argv) {
 			state = 1;
 		}
 		
-		for(i = 0; i < yR; i++){
-			printf("%s\n", pic[i]);
-		}
+		PrintObj();
 		
 		Sleep(1000);
 		system("cls");
 		
 	}
 	return 0;
+}
+
+void PrintObj(void){
+	int i;
+	
+	for(i = 0; i < yR; i++){
+		printf("%s\n", pic[i]);
+	}
 }
 
 void Filling(int _y, int _x){
@@ -53,13 +59,12 @@ void Filling(int _y, int _x){
 		
 		for(x = 1; x < inX; x++ ){
 			pic[y][x] = '+';
-			
 			if (x == endString) pic[y][x] = '\0';
 		}
 	}
 }
 
-void InitRect(int _y, int _x){
+void InitFrame(int _y, int _x){
 	int x, y, endString;
 	
 	endString = _x - 1;
