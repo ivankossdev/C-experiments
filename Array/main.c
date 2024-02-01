@@ -9,7 +9,7 @@
 
 char pic[yR][xR] = {0};
 void InitFrame(int w, int h);
-void Filling(int _y, int _x);
+void Filling(int _y, int _x, char* simv, int row);
 void PrintObj(void);
 
 int main(int argc, char** argv) {
@@ -25,7 +25,11 @@ int main(int argc, char** argv) {
 			state = 2;
 		}
 		else if (state == 2){
-			Filling(yR, xR);
+			Filling(yR, xR, '+', 0);
+			state = 3;
+		}
+		else if (state == 3){
+			Filling(yR, xR, ' ', 1);
 			state = 1;
 		}
 		
@@ -46,19 +50,28 @@ void PrintObj(void){
 	}
 }
 
-void Filling(int _y, int _x){
+void Filling(int _y, int _x, char* simv, int row){
 	int x, y, endString, inX, inY;
 	
 	endString = _x - 1;
 	
 	// Внутренние координаты поля без рамки 
-	inY = _y - 1;
+	if(row == 0){
+		
+		inY = _y - 1;
+	}
+	else{
+		// Установкастроки для закрашивания сверху 
+		inY = row + 1;
+	}
+	
 	inX = _x - 2;
 	
 	for(y = 1; y < inY; y++){
 		
 		for(x = 1; x < inX; x++ ){
-			pic[y][x] = '+';
+			
+			pic[y][x] = simv;
 			if (x == endString) pic[y][x] = '\0';
 		}
 	}
