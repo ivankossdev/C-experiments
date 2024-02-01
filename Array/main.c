@@ -14,7 +14,7 @@ void PrintObj(void);
 
 int main(int argc, char** argv) {
 	
-	int x, y, state;
+	int x, y, state, step;
 	
 	state = 1;
 	
@@ -29,8 +29,15 @@ int main(int argc, char** argv) {
 			state = 3;
 		}
 		else if (state == 3){
-			Filling(yR, xR, ' ', 1);
-			state = 1;
+			step = 1;
+			do{
+				Filling(yR, xR, ' ', step);
+				step++;
+				PrintObj();
+				Sleep(25);
+				system("cls");
+				if (step == yR - 1) state = 1;
+			} while (state == 3);
 		}
 		
 		PrintObj();
