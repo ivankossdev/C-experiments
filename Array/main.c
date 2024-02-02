@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <conio.h>
 #include <windows.h>
 
 
@@ -9,16 +10,16 @@
 
 char pic[yR][xR] = {0};
 void InitFrame(int w, int h);
-void Filling(int _y, int _x, char* simv, int row);
+void Filling(int _y, int _x, char simv, int row);
 void PrintObj(void);
 
 int main(int argc, char** argv) {
 	
-	int x, y, state, step;
+	int x, y, state, step, counter;
 	
 	state = 1;
 	
-	while(1){
+	do{
 		
 		if (state == 1){
 			InitFrame(yR, xR);
@@ -40,13 +41,16 @@ int main(int argc, char** argv) {
 			} while (state == 3);
 			Filling(yR, xR, '-', 0);
 		}
-		
 		PrintObj();
+		printf("\n%d", counter);
 		Sleep(1000);
 		system("cls");
-		
-	}
-	return 0;
+		counter++;
+	}while(counter < 10); 
+	
+	printf("For exit push 'e'");
+	if (getch() == 'e') return 0;
+	
 }
 
 void PrintObj(void){
@@ -57,8 +61,8 @@ void PrintObj(void){
 	}
 }
 
-void Filling(int _y, int _x, char* simv, int row){
-	int x, y, endString, inX, inY;
+void Filling(int _y, int _x, char simv, int row){
+	int x, y, endString, inX, inY; 
 	
 	endString = _x - 1;
 	
