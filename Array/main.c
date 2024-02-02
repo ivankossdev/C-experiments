@@ -20,7 +20,6 @@ int main(int argc, char** argv) {
 	state = 1;
 	
 	do{
-		
 		if (state == 1){
 			InitFrame(yR, xR);
 			state = 2;
@@ -42,11 +41,11 @@ int main(int argc, char** argv) {
 			Filling(yR, xR, '-', 0);
 		}
 		PrintObj();
-		printf("\n%d", counter);
+		printf("%d", counter);
 		Sleep(1000);
 		system("cls");
 		counter++;
-	}while(counter < 10); 
+	}while(counter < 9); 
 	
 	printf("For exit push 'e'");
 	if (getch() == 'e') return 0;
