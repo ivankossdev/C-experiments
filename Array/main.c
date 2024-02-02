@@ -34,14 +34,14 @@ int main(int argc, char** argv) {
 				Filling(yR, xR, ' ', step);
 				step++;
 				PrintObj();
-				Sleep(25);
+				Sleep(10);
 				system("cls");
 				if (step == yR - 1) state = 1;
 			} while (state == 3);
+			Filling(yR, xR, '-', 0);
 		}
 		
 		PrintObj();
-		
 		Sleep(1000);
 		system("cls");
 		
