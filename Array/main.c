@@ -41,13 +41,8 @@ int main(int argc, char** argv) {
 	}while(counter < 4); 
 	
 	printf("For exit push 'e'");
-	if (getch() == 'e') return 0;
+	if (getch() == 'e') 
+		return 0;
 	
 }
 
-void MoveXY(int x, int y){
-	COORD pos;
-	pos.X = x;
-	pos.Y = y;
-	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), pos);
-}

@@ -1,5 +1,5 @@
 #define xR 100 //Lenght
-#define yR 29 //Weight
+#define yR 29  //Weight
 
 char pic[yR][xR];
 void InitFrame(int w, int h);

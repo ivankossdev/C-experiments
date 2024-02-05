@@ -2,8 +2,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "array_handler.h"
+#include "font.h"
 
 char pic[yR][xR] = {0};
+
 void PrintObj(void){
 	int i;
 	
