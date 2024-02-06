@@ -62,12 +62,14 @@ void InitFrame(int _y, int _x){
 }
 
 void DrawSimvol(int *s, int posX, int posY){
-	int x, y;
+	int x, y, _posX;
+	
+	posX *= 5; //Set position simvol 
+	_posX = posX + 5; 
 	
 	for(y = 1; y <= 8; y++){
 		
-		for(x = 1; x <= 5; x++ ){
-			
+		for(x = posX + 1; x <= _posX; x++ ){
 			pic[y][x] = '*';
 		}
 	}

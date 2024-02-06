@@ -10,11 +10,18 @@
 
 int main(int argc, char** argv) {
 	
-	int x, y, state, step, counter;
+	int x, y, state, step, counter, i;
 	
 	state = 1;
 	InitFrame(yR, xR);
-	DrawSimvol(simvol_0, 0, 0);
+	
+	for(i = 0; i < 20; i += 2){
+		
+		DrawSimvol(simvol_0, i, 0);
+	}
+	
+
+	
 	PrintObj();
 //	do{
 //		if (state == 1){
@@ -43,8 +50,8 @@ int main(int argc, char** argv) {
 //		counter++;
 //	}while(counter < 4); 
 	
-	printf("For exit push 'e'");
-	if (getch() == 'e') 
+//	printf("For exit push 'e'");
+//	if (getch() == 'e') 
 		return 0;
 	
 }
