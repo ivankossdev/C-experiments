@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "array_handler.h"
-#include "font.h"
+
 
 char pic[yR][xR] = {0};
 
@@ -60,3 +60,28 @@ void InitFrame(int _y, int _x){
 		}
 	}
 }
+
+void DrawSimvol(int *s, int posX, int posY){
+	int x, y;
+	
+	for(y = 1; y <= 8; y++){
+		
+		for(x = 1; x <= 5; x++ ){
+			
+			pic[y][x] = '*';
+		}
+	}
+	
+}
+
+
+
+
+
+
+
+
+
+
+
+
