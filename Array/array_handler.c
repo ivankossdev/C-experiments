@@ -71,9 +71,7 @@ void DrawSimvol(int *s, int posX, int posY){
 	for(y = 1, i = 0; y <= 8; y++){
 		 
 		for(x = posX + 1; x <= _posX; x++ ){
-			
-			d = (s[y] >> i) & 0x01;
-
+			d = (s[y - 1] >> i) & 0x01;
 			if(d == 1){
 				pic[y][x] = '@';
 			}

@@ -14,14 +14,15 @@ int main(int argc, char** argv) {
 	
 	state = 1;
 	InitFrame(yR, xR);
-//	DrawSimvol(simvol_0, 0, 0);
+	DrawSimvol(simvol_0, 0, 0);
+	DrawSimvol(simvol_1, 1, 0);
 	PrintObj();
 	Sleep(1000);
 	system("cls");
 	
 	for(i = 0; i < 16; i++){
 		
-		DrawSimvol(simvol_0, i, 0);
+		DrawSimvol(simvol_1, i, 0);
 		PrintObj();
 		if(i == 15) Sleep(1000);
 		else Sleep(100);
