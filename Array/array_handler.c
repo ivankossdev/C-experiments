@@ -73,12 +73,12 @@ void DrawSimvol(int *s, int posX, int posY){
 		for(x = posX + 1; x <= _posX; x++ ){
 			
 			d = (s[y] >> i) & 0x01;
-			printf("i = %d %d\n", i, d);
+
 			if(d == 1){
 				pic[y][x] = '@';
 			}
 			else{
-				pic[y][x] = '*';
+				pic[y][x] = ' ';
 			}
 			i++;
 		}
