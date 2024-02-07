@@ -15,13 +15,16 @@ int main(int argc, char** argv) {
 	state = 1;
 	InitFrame(yR, xR);
 //	DrawSimvol(simvol_0, 0, 0);
-//	PrintObj();
+	PrintObj();
+	Sleep(1000);
+	system("cls");
 	
-	for(i = 0; i < 19; i += 2){
+	for(i = 0; i < 16; i++){
 		
 		DrawSimvol(simvol_0, i, 0);
 		PrintObj();
-		Sleep(250);
+		if(i == 15) Sleep(1000);
+		else Sleep(100);
 		system("cls");
 	}
 	

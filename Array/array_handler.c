@@ -64,7 +64,7 @@ void InitFrame(int _y, int _x){
 void DrawSimvol(int *s, int posX, int posY){
 	int x, y, _posX, i, d;
 	
-	posX *= 5; //Set position simvol 
+	posX *= 6; //Set position simvol 
 	_posX = posX + 5; 
 	
 	
