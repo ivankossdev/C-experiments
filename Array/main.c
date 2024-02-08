@@ -18,47 +18,47 @@ int main(int argc, char** argv) {
 	DrawSimvol(simvol_1, 1, 0);
 	DrawSimvol(simvol_2, 2, 0);
 	PrintObj();
-//	Sleep(1000);
-//	system("cls");
+	Sleep(1000);
+	system("cls");
 	
-//	for(i = 0; i < 16; i++){
-//		
-//		DrawSimvol(simvol_1, i, 0);
-//		PrintObj();
-//		if(i == 15) Sleep(1000);
-//		else Sleep(100);
-//		system("cls");
-//	}
+	for(i = 0; i < 16; i++){
+		
+		DrawSimvol(simvol_0, i, 0);
+		PrintObj();
+		if(i == 15) Sleep(1000);
+		else Sleep(100);
+		system("cls");
+	}
 	
-//	do{
-//		if (state == 1){
-//			InitFrame(yR, xR);
-//			state = 2;
-//		}
-//		else if (state == 2){
-//			Filling(yR, xR, '+', 0);
-//			state = 3;
-//		}
-//		else if (state == 3){
-//			step = 1;
-//			do{
-//				Filling(yR, xR, ' ', step);
-//				step++;
-//				PrintObj();
-//				Sleep(10);
-//				system("cls");
-//				if (step == yR - 1) state = 1;
-//			} while (state == 3);
-//			Filling(yR, xR, '-', 0);
-//		}
-//		PrintObj();
-//		Sleep(1000);
-//		system("cls");
-//		counter++;
-//	}while(counter < 4); 
-//	
-//	printf("For exit push 'e'");
-//	if (getch() == 'e') 
+	do{
+		if (state == 1){
+			InitFrame(yR, xR);
+			state = 2;
+		}
+		else if (state == 2){
+			Filling(yR, xR, '+', 0);
+			state = 3;
+		}
+		else if (state == 3){
+			step = 1;
+			do{
+				Filling(yR, xR, ' ', step);
+				step++;
+				PrintObj();
+				Sleep(10);
+				system("cls");
+				if (step == yR - 1) state = 1;
+			} while (state == 3);
+			Filling(yR, xR, '-', 0);
+		}
+		PrintObj();
+		Sleep(1000);
+		system("cls");
+		counter++;
+	}while(counter < 4); 
+	
+	printf("For exit push 'e'");
+	if (getch() == 'e') 
 		return 0;
 	
 }
