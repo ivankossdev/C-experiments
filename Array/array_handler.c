@@ -67,9 +67,7 @@ void DrawSimvol(int *s, int posX, int posY){
 	posX *= 6; //Set position simvol 
 	_posX = posX + 5; 
 	
-	
-	for(y = 1, i = 0; y <= 8; y++){
-		 
+	for(y = 1, i = 4; y <= 8; y++){
 		for(x = posX + 1; x <= _posX; x++ ){
 			d = (s[y - 1] >> i) & 0x01;
 			if(d == 1){
@@ -78,18 +76,24 @@ void DrawSimvol(int *s, int posX, int posY){
 			else{
 				pic[y][x] = ' ';
 			}
-			i++;
+			i--; 
 		}
-		i= 0; 
+		i = 4;
 	}
 	
 }
 
-void TestSivol(int s){
-	int i;
+void TestSivol(int *s){
+	int i, _i, d;
 	
 	for(i = 0; i < 8; i++){
-		printf("%d\n", (s >> i) & 0x01);
+		for(_i = 6; _i >= 0; _i--){
+			d = (s[i] >> _i) & 0x1;
+			if (d) printf("@");
+			else printf(" ");
+			 
+		}
+		printf("\n");
 	}
 	
 }
