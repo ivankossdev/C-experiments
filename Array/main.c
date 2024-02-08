@@ -18,6 +18,12 @@ int main(int argc, char** argv) {
 	DrawSimvol(simvol_1, 1, 0);
 	DrawSimvol(simvol_2, 2, 0);
 	DrawSimvol(simvol_3, 3, 0);
+	DrawSimvol(simvol_4, 4, 0);
+	DrawSimvol(simvol_5, 5, 0);
+	DrawSimvol(simvol_6, 6, 0);
+	DrawSimvol(simvol_7, 7, 0);
+	DrawSimvol(simvol_8, 8, 0);
+	DrawSimvol(simvol_9, 9, 0);
 	PrintObj();
 	Sleep(1000);
 	system("cls");

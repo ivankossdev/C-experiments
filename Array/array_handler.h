@@ -4,5 +4,5 @@
 void InitFrame(int w, int h);
 void Filling(int _y, int _x, char simv, int row);
 void PrintObj(void);
-void DrawSimvol(int *s, int posX, int posY);
+void DrawSimvol(const int *s, int posX, int posY);
 void TestSivol(int *s);

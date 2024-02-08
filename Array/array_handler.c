@@ -61,7 +61,7 @@ void InitFrame(int _y, int _x){
 	}
 }
 
-void DrawSimvol(int *s, int posX, int posY){
+void DrawSimvol(const int *s, int posX, int posY){
 	int x, y, _posX, i, d;
 	
 	posX *= 6; //Set position simvol 
