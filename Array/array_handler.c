@@ -32,9 +32,7 @@ void Filling(int _y, int _x, char simv, int row){
 	inX = _x - 2;
 	
 	for(y = 1; y < inY; y++){
-		
 		for(x = 1; x < inX; x++ ){
-			
 			pic[y][x] = simv;
 			if (x == endString) pic[y][x] = '\0';
 		}
@@ -65,10 +63,16 @@ void DrawSimvol(const int *s, int posX, int posY){
 	int xCoord, yCoord, _posX, _posY, shift, dataShiftResult, arrayLine;
 	
 	posX *= 6; //Set position simvol X coord
-	posY *= 7;
 	_posX = posX + 5; 
 	
-	for(yCoord = 1, shift = 4, arrayLine = 0; yCoord <= 8; yCoord++, arrayLine++){
+	posY *= 9;
+
+	if(posY == 0) posY = 1;
+	if (posY == 18) posY -= 1; 
+	_posY = posY + 7;
+	
+	for(yCoord = posY, shift = 4, arrayLine = 0; yCoord <= _posY; yCoord++, arrayLine++){
+	//	printf("posY = %d _posY = %d \n", posY, _posY);
 		for(xCoord = posX + 1; xCoord <= _posX; xCoord++ ){
 			dataShiftResult = (s[arrayLine] >> shift) & 0x01;
 			if(dataShiftResult == 1){
