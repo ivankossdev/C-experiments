@@ -67,9 +67,8 @@ int main(int argc, char** argv) {
 	}while(counter < 4); 
 	
 	
-	printf("For exit push 'e'");
-	if (getch() == 'e') 
-		return 0;
-	
+	printf("For exit press any key");
+	getch();
+	return 0;
 }
 
