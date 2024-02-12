@@ -101,22 +101,52 @@ void TestSimvol(int *s){
 	}
 }
 
-int *SimvolBuilder(int num){
-	int *pSimv; 
+void SimvolBuilder(int num, int posX, int posY){
 	
 	switch(num){
-		case 0:  pSimv = simvol_0; break;
-		case 1:  pSimv = simvol_1; break;
-		case 2:  pSimv = simvol_2; break;
-		case 3:  pSimv = simvol_3; break;
-		case 4:  pSimv = simvol_4; break;
-		case 5:  pSimv = simvol_5; break;
-		case 6:  pSimv = simvol_6; break;
-		case 7:  pSimv = simvol_7; break;
-		case 8:  pSimv = simvol_8; break;
-		case 9:  pSimv = simvol_9; break;
+		case 0:  AddSimvol(simvol_0, posX, posY); break;
+		case 1:  AddSimvol(simvol_1, posX, posY); break;
+		case 2:  AddSimvol(simvol_2, posX, posY); break;
+		case 3:  AddSimvol(simvol_3, posX, posY); break;
+		case 4:  AddSimvol(simvol_4, posX, posY); break;
+		case 5:  AddSimvol(simvol_5, posX, posY); break;
+		case 6:  AddSimvol(simvol_6, posX, posY); break;
+		case 7:  AddSimvol(simvol_7, posX, posY); break;
+		case 8:  AddSimvol(simvol_8, posX, posY); break;
+		case 9:  AddSimvol(simvol_9, posX, posY); break;
 	}
-	
-	return pSimv;
+}
+
+void Animate(void){
+	int state, step, counter;
+		state = 1;
+		do{
+		if (state == 1){
+				
+				state = 2;
+				InitFrame(yR, xR);
+			}
+			else if (state == 2){
+				Filling(yR, xR, '+', 0);
+				state = 3;
+			}
+			else if (state == 3){
+				step = 1;
+				do{
+					Filling(yR, xR, ' ', step);
+					step++;
+					DrawObj();
+					Sleep(10);
+					system("cls");
+					if (step == yR - 1) state = 1;
+				} while (state == 3);
+				Filling(yR, xR, '-', 0);
+			}	
+		DrawObj();
+		Sleep(1000);
+		system("cls");
+		counter++;
+		}while(counter < 4); 
+
 }
 

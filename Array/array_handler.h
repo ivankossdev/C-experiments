@@ -6,4 +6,5 @@ void Filling(int _y, int _x, char simv, int row);
 void DrawObj(void);
 void AddSimvol(const int *s, int posX, int posY);
 void TestSimvol(int *s);
-int *SimvolBuilder(int num);
+void SimvolBuilder(int num, int posX, int posY);
+void Animate(void);
