@@ -2,11 +2,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include "array_handler.h"
+#include "font.h"
 
 
 char pic[yR][xR] = {0};
 
-void PrintObj(void){
+void DrawObj(void){
 	int i;
 	
 	for(i = 0; i < yR; i++){
@@ -59,7 +60,7 @@ void InitFrame(int _y, int _x){
 	}
 }
 
-void DrawSimvol(const int *s, int posX, int posY){
+void AddSimvol(const int *s, int posX, int posY){
 	int xCoord, yCoord, _posX, _posY, shift, dataShiftResult, arrayLine;
 	
 	posX *= 6; //Set position simvol X coord
@@ -87,7 +88,7 @@ void DrawSimvol(const int *s, int posX, int posY){
 	}
 }
 
-void TestSivol(int *s){
+void TestSimvol(int *s){
 	int i, _i, d;
 	
 	for(i = 0; i < 8; i++){
@@ -98,17 +99,24 @@ void TestSivol(int *s){
 		}
 		printf("\n");
 	}
-	
 }
 
-
-
-
-
-
-
-
-
-
-
+int *SimvolBuilder(int num){
+	int *pSimv; 
+	
+	switch(num){
+		case 0:  pSimv = simvol_0; break;
+		case 1:  pSimv = simvol_1; break;
+		case 2:  pSimv = simvol_2; break;
+		case 3:  pSimv = simvol_3; break;
+		case 4:  pSimv = simvol_4; break;
+		case 5:  pSimv = simvol_5; break;
+		case 6:  pSimv = simvol_6; break;
+		case 7:  pSimv = simvol_7; break;
+		case 8:  pSimv = simvol_8; break;
+		case 9:  pSimv = simvol_9; break;
+	}
+	
+	return pSimv;
+}
 

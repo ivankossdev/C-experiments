@@ -3,6 +3,7 @@
 
 void InitFrame(int w, int h);
 void Filling(int _y, int _x, char simv, int row);
-void PrintObj(void);
-void DrawSimvol(const int *s, int posX, int posY);
-void TestSivol(int *s);
+void DrawObj(void);
+void AddSimvol(const int *s, int posX, int posY);
+void TestSimvol(int *s);
+int *SimvolBuilder(int num);
