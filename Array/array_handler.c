@@ -62,25 +62,25 @@ void InitFrame(int _y, int _x){
 }
 
 void DrawSimvol(const int *s, int posX, int posY){
-	int x, y, _posX, i, d;
+	int xCoord, yCoord, _posX, _posY, shift, dataShiftResult, arrayLine;
 	
-	posX *= 6; //Set position simvol 
+	posX *= 6; //Set position simvol X coord
+	posY *= 7;
 	_posX = posX + 5; 
 	
-	for(y = 1, i = 4; y <= 8; y++){
-		for(x = posX + 1; x <= _posX; x++ ){
-			d = (s[y - 1] >> i) & 0x01;
-			if(d == 1){
-				pic[y][x] = '@';
+	for(yCoord = 1, shift = 4, arrayLine = 0; yCoord <= 8; yCoord++, arrayLine++){
+		for(xCoord = posX + 1; xCoord <= _posX; xCoord++ ){
+			dataShiftResult = (s[arrayLine] >> shift) & 0x01;
+			if(dataShiftResult == 1){
+				pic[yCoord][xCoord] = '@';
 			}
 			else{
-				pic[y][x] = ' ';
+				pic[yCoord][xCoord] = ' ';
 			}
-			i--; 
+			shift--; 
 		}
-		i = 4;
+		shift = 4;
 	}
-	
 }
 
 void TestSivol(int *s){
@@ -91,7 +91,6 @@ void TestSivol(int *s){
 			d = (s[i] >> _i) & 0x1;
 			if (d) printf("@");
 			else printf(" ");
-			 
 		}
 		printf("\n");
 	}
