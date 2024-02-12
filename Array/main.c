@@ -13,8 +13,8 @@ int main(int argc, char** argv) {
 	int i, column, row;
 	InitFrame(yR, xR);
 	for(row = 0; row < 3; row++){
-		for(column = 0; column < 3; column++){
-			for(i = 0; i < 3; i++){
+		for(column = 0; column < 15; column++){
+			for(i = 0; i < 6; i++){
 				SimvolBuilder(i, column, row);
 				DrawObj();
 				Sleep(50);
@@ -23,7 +23,6 @@ int main(int argc, char** argv) {
 		}	
 	}
 
-	SimvolBuilder(4, 5, 1);
 	DrawObj();
 	Sleep(1000);
 	system("cls");

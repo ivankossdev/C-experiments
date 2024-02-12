@@ -119,7 +119,7 @@ void SimvolBuilder(int num, int posX, int posY){
 
 void Animate(void){
 	int state, step, counter;
-		state = 1;
+		state = 3;
 		do{
 		if (state == 1){
 				
