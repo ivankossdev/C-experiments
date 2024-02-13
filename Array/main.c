@@ -24,9 +24,11 @@ int main(int argc, char** argv) {
 	}
 
 	DrawObj();
-	Sleep(1000);
-	system("cls");
-	Animate();
+//	Sleep(1000);
+	
+	SlowAnimate('+', 0);
+	SlowAnimate('-', 0);
+	SlowAnimate(' ', 0);
 	printf("For exit press any key");
 	getch();
 	return 0;

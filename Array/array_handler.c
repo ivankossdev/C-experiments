@@ -117,36 +117,27 @@ void SimvolBuilder(int num, int posX, int posY){
 	}
 }
 
-void Animate(void){
-	int state, step, counter;
-		state = 3;
-		do{
-		if (state == 1){
-				
-				state = 2;
-				InitFrame(yR, xR);
-			}
-			else if (state == 2){
-				Filling(yR, xR, '+', 0);
-				state = 3;
-			}
-			else if (state == 3){
-				step = 1;
-				do{
-					Filling(yR, xR, ' ', step);
-					step++;
-					DrawObj();
-					Sleep(10);
-					system("cls");
-					if (step == yR - 1) state = 1;
-				} while (state == 3);
-				Filling(yR, xR, '-', 0);
-			}	
+void SlowAnimate(char simv, int init){
+	int row = 1;
+	if (init) InitFrame(yR, xR);
+	do{
+		Filling(yR, xR, simv, row);
+		row++;
 		DrawObj();
-		Sleep(1000);
+		Sleep(100);
 		system("cls");
-		counter++;
-		}while(counter < 4); 
-
+		//if (row == yR - 1) break;
+	}while(row != yR - 1);
 }
+
+
+
+
+
+
+
+
+
+
+
 
