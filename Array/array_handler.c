@@ -130,6 +130,16 @@ void SlowAnimate(char simv, int init){
 	}while(row != yR - 1);
 }
 
+void StringBuilder(char *str){
+	int str_lenght = strlen(str);
+	int i;
+	for(i = 0; i < str_lenght; i++){
+		SimvolBuilder(str[i] & 0x0f, i, 0);
+//		printf("%d \n", str[i] & 0x0f);
+	}
+	
+}
+
 
 
 
