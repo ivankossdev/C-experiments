@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
 	InitFrame(yR, xR);
 	for(row = 0; row < 3; row++){
 		for(column = 0; column < 15; column++){
-			for(i = 0; i < 6; i++){
+			for(i = 0; i < 10; i++){
 				SimvolBuilder(i, column, row);
 				DrawObj();
 				Sleep(50);
@@ -24,8 +24,6 @@ int main(int argc, char** argv) {
 	}
 
 	DrawObj();
-//	Sleep(1000);
-	
 	SlowAnimate('+', 0);
 	SlowAnimate('-', 0);
 	SlowAnimate(' ', 0);
