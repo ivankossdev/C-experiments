@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "array_handler.h"
+#include "Draw.h"
 #include "font.h"
 
 void AddSimvol(const int *s, int posX, int posY){
@@ -59,19 +59,6 @@ void SimvolBuilder(int num, int posX, int posY){
 		case 8:  AddSimvol(simvol_8, posX, posY); break;
 		case 9:  AddSimvol(simvol_9, posX, posY); break;
 	}
-}
-
-void SlowAnimate(char simv, int init){
-	int row = 1;
-	if (init) InitFrame(yR, xR);
-	do{
-		Filling(yR, xR, simv, row);
-		row++;
-		DrawObj();
-		Sleep(100);
-		system("cls");
-		//if (row == yR - 1) break;
-	}while(row != yR - 1);
 }
 
 void StringBuilder(char *str){
