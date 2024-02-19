@@ -1,1 +1,1 @@
-void MyOpenFile(char *fileName);
+void CreateFontCode(char *fileName);
