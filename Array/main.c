@@ -19,12 +19,12 @@ int main(int argc, char** argv) {
 //	SlowAnimate('+', 0);
 //	SlowAnimate('-', 0);
 //	SlowAnimate(' ', 0);
-//	char string[32] = {'0'};
-//	strcpy(string, "1234567890");
-//	InitFrame(yR, xR);
-//	StringBuilder(string);
-//	DrawObj();
-	CreateFontCode("_font_sample.txt");
+	char string[32] = {'0'};
+	strcpy(string, "0123456789");
+	InitFrame(yR, xR);
+	StringBuilder(string);
+	DrawObj();
+//	CreateFontCode("_font_sample.txt");
 	printf("For exit press any key");
 	getch();
 	return 0;

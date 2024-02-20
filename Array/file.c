@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 
-void WriteFontCode(char *string);
+void WriteFontCode(char *fileName, char *string);
 
 void CreateFontCode(char *fileName){
 
@@ -41,13 +41,21 @@ void CreateFontCode(char *fileName){
 		strcat(result, buf);
 	}
 	
-	WriteFontCode(result);
+	WriteFontCode("_font_sample.txt", result);
     printf("\n");
 }
 
-void WriteFontCode(char *string){
-//	char fontCode[64]; 
-//	FILE * fp= fopen(fileName, "w");
+void WriteFontCode(char *fileName, char *string){
+
+	FILE * fp= fopen(fileName, "a");
+	int i;
+	
+	if (fp){
+		for(i = 0; i < strlen(string); i++){
+			putc(string[i], fp);
+		}
+	}
+	
 	printf("\n%s", string);
 }
 
