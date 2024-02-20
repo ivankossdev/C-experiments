@@ -1,12 +1,14 @@
 #include <stdio.h>
 #include <string.h>
 
+void WriteFontCode(char *string);
+
 void CreateFontCode(char *fileName){
 
 	// Открываем файл на чтение
 	FILE * fp= fopen(fileName, "r");
 	
-	char c;
+	char c, result[33];
 	int i, one, temp, simvolCode[8];
 	temp = 0; one = 0;
 	
@@ -23,18 +25,34 @@ void CreateFontCode(char *fileName){
         {
             switch (c){
             	case '-': printf(" "); one--; break;
-            	case '*': printf("@"); temp |= (1 << one); one--; break;
+            	case '*': printf("@"); temp |= (1 << one);  one--; break;
             	case '\n': printf("\n"); simvolCode[i] = temp; temp = 0; i++; one = 7; break;
 			}
         }
 	}
 	
-    // Закрываем файл
-    fclose(fp);
+	// Закрываем файл
+	fclose(fp); 
+	
+	// Формируем строку для записи в файл 
+    char buf[4];
     for(i = 0; i < 8; i++){
-    	printf("0x%x ", simvolCode[i]);
+    	sprintf(buf, "0x%x ", simvolCode[i]);
+		strcat(result, buf);
 	}
+	
+	WriteFontCode(result);
     printf("\n");
 }
+
+void WriteFontCode(char *string){
+//	char fontCode[64]; 
+//	FILE * fp= fopen(fileName, "w");
+	printf("\n%s", string);
+}
+
+
+
+
 
 
