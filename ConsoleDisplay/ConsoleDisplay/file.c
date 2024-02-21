@@ -9,7 +9,7 @@ void CreateFontCode(char *fileName){
 	// Открываем файл на чтение
 	FILE * fp= fopen(fileName, "r");
 	
-	char c, result[40] = {'\0'};
+	char c, result[64] = {'\0'};
 	int i, one, temp, simvolCode[8] = {'\0'};
 	temp = 0; one = 0;
 	
@@ -37,7 +37,7 @@ void CreateFontCode(char *fileName){
 	
 	// Формируем строку для записи в файл 
 	char buf[6] = {'\0'};
-
+	strcpy(result, "Simvol code ");
     for(i = 0; i < 8; i++){
     	sprintf(buf, "0x%x ", simvolCode[i]);
 		strcat(result, buf);
@@ -56,10 +56,9 @@ void WriteFontCode(char *fileName, char *string){
 		for(i = 0; i < strlen(string); i++){
 			putc(string[i], fp);
 		}
+		fclose(fp);
 	}
 	
-	fclose(fp);
-
 	printf("\n%s", string);
 }
 
