@@ -26,7 +26,7 @@ int main(int argc, char** argv) {
 	StringBuilder(string);
 	DrawObj();
 	//CreateFontCode("_font_sample.txt");
-	
+
 	printf("For exit press any key");
 	printf(" %c", getch());
 

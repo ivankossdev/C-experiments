@@ -39,7 +39,10 @@ void CreateFontCode(char *fileName){
 	char buf[6] = {'\0'};
 	strcpy(result, "Simvol code ");
     for(i = 0; i < 8; i++){
-    	sprintf(buf, "0x%x ", simvolCode[i]);
+		if (simvolCode[i] < 16)
+    		sprintf(buf, "0x0%x ", simvolCode[i]);
+		else
+			sprintf(buf, "0x%x ", simvolCode[i]);
 		strcat(result, buf);
 	}
 	
