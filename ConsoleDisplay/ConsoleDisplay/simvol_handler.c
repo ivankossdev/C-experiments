@@ -8,7 +8,7 @@ void AddSimvol(const int *s, int posX, int posY){
 	int xCoord, yCoord, _posX, _posY, shift, dataShiftResult, arrayLine;
 	
 	posX *= 6; //Set position simvol X coord
-	_posX = posX + 5; 
+	_posX = posX + 6; 
 	
 	posY *= 9;
 
@@ -18,7 +18,7 @@ void AddSimvol(const int *s, int posX, int posY){
 	
 	for(yCoord = posY, shift = 4, arrayLine = 0; yCoord <= _posY; yCoord++, arrayLine++){
 	//	printf("posY = %d _posY = %d \n", posY, _posY);
-		for(xCoord = posX + 1; xCoord <= _posX; xCoord++ ){
+		for(xCoord = posX + 2; xCoord <= _posX; xCoord++ ){
 			dataShiftResult = (s[arrayLine] >> shift) & 0x01;
 			if(dataShiftResult == 1){
 				pic[yCoord][xCoord] = '@';

@@ -3,11 +3,12 @@
 
 int main(int argc, char** argv) {
 	
-	int i, column, row;
+	int i, column, row, count;
 	InitFrame(yR, xR);
 	for(row = 0; row < 3; row++){
-		for(column = 0; column < 15; column++){
-			for(i = 0; i < 10; i++){
+		count = 1;
+		for(column = 0; column < 10; column++, count++){
+			for(i = 0; i < count; i++){
 				SimvolBuilder(i, column, row);
 				DrawObj();
 				Sleep(50);
