@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <conio.h>
+#pragma warning(disable : 4996) 
 
 int main(int argc, char *argv[]) {
 	char mas[10][21] = {0};
