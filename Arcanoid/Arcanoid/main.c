@@ -7,14 +7,14 @@
 #include <corecrt_math_defines.h>
 #pragma warning(disable : 4996)
 
-#define w 65
-#define h 25
+#define width 65
+#define height 25
 
 // Массив игрового поля
-char mas[h][w + 1] = { '\0' };
+char mas[height][width + 1] = { '\0' };
 
 typedef struct {
-	int x, y, w_;
+	int x, y, w;
 } TRacket;
 
 typedef struct {
@@ -66,7 +66,7 @@ void AutoMoveBall(void) {
 				}
 			}
 		}
-		else if (ball.y == bl.y) {
+		else if (ball.iy == bl.iy) {
 			bl.alfa = (2 * M_PI - bl.alfa) + M_PI; 
 		}
 		else {
@@ -80,19 +80,24 @@ void AutoMoveBall(void) {
 }
 
 void InitBall(void) {
-	MoveBall(2, 2);
+	MoveBall(0, 0);
 	ball.alfa = -1;
-	ball.speed = 0.5;
+	ball.speed = 0.4;
 }
 
 void InitRacket(void) {
-	racket.w_ = 7;
-	racket.x = (w - racket.w_) / 2;
-	racket.y = h - 1;
+	racket.w = 7;
+	racket.x = (width - racket.w) / 2;
+	racket.y = height - 1;
 }
 
 void PutRacket(void) {
-	for (int i = racket.x; i < racket.x + racket.w_; i++) {
+	if (racket.x > (racket.x + racket.w) || racket.x < 0)
+		racket.x = width;
+	if (racket.y > height - 1) {
+		racket.y = height - 1;
+	}
+	for (int i = racket.x; i < racket.x + racket.w; i++) {
 		mas[racket.y][i] = '@';
 	}
 }
@@ -100,29 +105,29 @@ void PutRacket(void) {
 void Init(void) {
 
 	// Инициализируем 1 строку знаком #
-	for (int i = 0; i < w; i++) {
+	for (int i = 0; i < width; i++) {
 		mas[0][i] = '#';
 	}
-	mas[0][w] = '\0';
+	mas[0][width] = '\0';
 	
 	// Копируем 1ю строку в остальные сроки массива 
-	strncpy(mas[1], mas[0], w + 1);
+	strncpy(mas[1], mas[0], width + 1);
 
 	// Меняем символ # на символ пробела со второго по предпоследний элемент строки
-	for (int i = 1; i < w - 1; i++) {
+	for (int i = 1; i < width - 1; i++) {
 		mas[1][i] = ' ';
 	}
 
 	// Копируем измененную строку в останльные строки массива 
-	for (int i = 2; i < h; i++) { 
-		strncpy(mas[i], mas[1], w + 1);
+	for (int i = 2; i < height; i++) { 
+		strncpy(mas[i], mas[1], width + 1);
 	}
 }
 
 void Show(void) {
-	for (int i = 0; i < h; i++) {
+	for (int i = 0; i < height; i++) {
 		printf("%s", mas[i]);
-		if (i < h - 1) {
+		if (i < height - 1) {
 			printf("\n");
 		}
 	}
@@ -131,11 +136,10 @@ void Show(void) {
 
 void MoveRacket(int x) {
 	racket.x = x;
-
-	if (racket.x < 1)
+	if (racket.x <= 1)
 		racket.x = 1;
-	if (racket.x + racket.w_ >= w)
-		racket.x = w - 1 - racket.w_;
+	if ((racket.x + racket.w) >= width)
+		racket.x = width - racket.w - 1;
 }
 
 // Устанавливаем курсор в позицию 0, 0 для очиски игрового поля
@@ -147,7 +151,6 @@ void SetCur(int x, int y) {
 }
 
 int main(int argc, char* argv[]) {
-	char c;
 	BOOL run = FALSE;
 
 	InitRacket();
@@ -158,7 +161,7 @@ int main(int argc, char* argv[]) {
 		SetCur(0, 0);
 
 		if (run) AutoMoveBall();
-		if (ball.iy > h) run = FALSE;
+		if (ball.iy >= height) run = FALSE;
 
 		Init();
 
@@ -169,7 +172,11 @@ int main(int argc, char* argv[]) {
 		if (GetKeyState('A') < 0) MoveRacket(racket.x - 1);
 		if (GetKeyState('D') < 0) MoveRacket(racket.x + 1);
 		if (GetKeyState('W') < 0) run = TRUE;
-		if (!run) MoveBall(racket.x + racket.w_ / 2, racket.y - 1);
+		if (!run) {
+			InitRacket();
+			InitBall();
+			MoveBall(racket.x + racket.w / 2, racket.y - 1);
+		}
 
 		Sleep(10);
 
