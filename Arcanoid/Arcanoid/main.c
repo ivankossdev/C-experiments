@@ -157,8 +157,8 @@ int main(int argc, char* argv[]) {
 	do {
 		SetCur(0, 0);
 
-		if (run)
-			AutoMoveBall();
+		if (run) AutoMoveBall();
+		if (ball.iy > h) run = FALSE;
 
 		Init();
 
