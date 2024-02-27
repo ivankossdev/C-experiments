@@ -3,6 +3,7 @@
 #include <string.h>
 #include <conio.h>
 #include <windows.h>
+#include <math.h>
 #pragma warning(disable : 4996)
 
 #define w 65
@@ -15,7 +16,28 @@ typedef struct {
 	int x, y, w_;
 } TRacket;
 
+typedef struct {
+	float x, y;
+	int ix, iy;
+} TBall;
+
 TRacket racket;
+TBall ball;
+
+void PutBall(void) {
+	mas[ball.iy][ball.ix] = '*';
+}
+
+void MoveBall(int x, int y) {
+	ball.x = x;
+	ball.y = y;
+	ball.ix = (int)round(ball.x);
+	ball.iy = (int)round(ball.y);
+}
+
+void InitBall(void) {
+	MoveBall(2, 2);
+}
 
 void InitRacket(void) {
 	racket.w_ = 7;
@@ -70,6 +92,7 @@ void MoveRacket(int x) {
 		racket.x = w - 1 - racket.w_;
 }
 
+// Устанавливаем курсор в позицию 0, 0 для очиски игрового поля
 void SetCur(int x, int y) {
 	COORD coord;
 	coord.X = x;
@@ -80,15 +103,20 @@ void SetCur(int x, int y) {
 int main(int argc, char* argv[]) {
 	char c;
 	InitRacket();
+	InitBall();
+
 	do {
 		SetCur(0, 0);
 		Init();
 
 		PutRacket();
+		PutBall();
 		Show();
 		
 		if (GetKeyState('A') < 0) MoveRacket(racket.x - 1);
 		if (GetKeyState('D') < 0) MoveRacket(racket.x + 1);
+		MoveBall(racket.x + racket.w_ / 2, racket.y - 1);
+
 		Sleep(25);
 
 	} while (GetKeyState(VK_ESCAPE) >= 0);

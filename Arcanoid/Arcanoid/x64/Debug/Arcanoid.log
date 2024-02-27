@@ -1,3 +1,5 @@
 ﻿  main.c
-E:\DevCPP\Arcanoid\Arcanoid\main.c(81,7): warning C4101: c: неиспользованная локальная переменная
+E:\DevCPP\Arcanoid\Arcanoid\main.c(32,11): warning C4244: =: преобразование "int" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(33,11): warning C4244: =: преобразование "int" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(104,7): warning C4101: c: неиспользованная локальная переменная
   Arcanoid.vcxproj -> E:\DevCPP\Arcanoid\x64\Debug\Arcanoid.exe
