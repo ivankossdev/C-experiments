@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <conio.h>
+#include <windows.h>
 #pragma warning(disable : 4996)
 
 #define w 65
@@ -8,6 +10,24 @@
 
 // Массив игрового поля
 char mas[h][w + 1] = { '\0' };
+
+typedef struct {
+	int x, y, w_;
+} TRacket;
+
+TRacket racket;
+
+void InitRacket(void) {
+	racket.w_ = 7;
+	racket.x = (w - racket.w_) / 2;
+	racket.y = h - 1;
+}
+
+void PutRacket(void) {
+	for (int i = racket.x; i < racket.x + racket.w_; i++) {
+		mas[racket.y][i] = '@';
+	}
+}
 
 void Init(void) {
 
@@ -29,18 +49,51 @@ void Init(void) {
 	for (int i = 2; i < h; i++) { 
 		strncpy(mas[i], mas[1], w + 1);
 	}
-
 }
 
 void Show(void) {
 	for (int i = 0; i < h; i++) {
-		printf("%s\n", mas[i]);
+		printf("%s", mas[i]);
+		if (i < h - 1) {
+			printf("\n");
+		}
 	}
 	
 }
 
+void MoveRacket(int x) {
+	racket.x = x;
+
+	if (racket.x < 1)
+		racket.x = 1;
+	if (racket.x + racket.w_ >= w)
+		racket.x = w - 1 - racket.w_;
+}
+
+void SetCur(int x, int y) {
+	COORD coord;
+	coord.X = x;
+	coord.Y = y;
+	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), coord);
+}
+
 int main(int argc, char* argv[]) {
-	Init();
-	Show();
+	char c;
+	InitRacket();
+	do {
+		SetCur(0, 0);
+		Init();
+
+		PutRacket();
+		Show();
+		
+		if (GetKeyState('A') < 0) MoveRacket(racket.x - 1);
+		if (GetKeyState('D') < 0) MoveRacket(racket.x + 1);
+		Sleep(25);
+
+	} while (GetKeyState(VK_ESCAPE) >= 0);
+
+
+
 	return 0;
 } 
