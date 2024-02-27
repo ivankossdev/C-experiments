@@ -92,11 +92,7 @@ void InitRacket(void) {
 }
 
 void PutRacket(void) {
-	if (racket.x > (racket.x + racket.w) || racket.x < 0)
-		racket.x = width;
-	if (racket.y > height - 1) {
-		racket.y = height - 1;
-	}
+
 	for (int i = racket.x; i < racket.x + racket.w; i++) {
 		mas[racket.y][i] = '@';
 	}

@@ -9,6 +9,6 @@ E:\DevCPP\Arcanoid\Arcanoid\main.c(65,16): warning C4244: =: преобразо�
 E:\DevCPP\Arcanoid\Arcanoid\main.c(70,35): warning C4244: =: преобразование "double" в "float", возможна потеря данных
 E:\DevCPP\Arcanoid\Arcanoid\main.c(73,14): warning C4244: =: преобразование "double" в "float", возможна потеря данных
 E:\DevCPP\Arcanoid\Arcanoid\main.c(85,18): warning C4305: =: усечение из "double" в "float"
-E:\DevCPP\Arcanoid\Arcanoid\main.c(178,22): warning C4244: функция: преобразование "int" в "float", возможна потеря данных
-E:\DevCPP\Arcanoid\Arcanoid\main.c(178,47): warning C4244: функция: преобразование "int" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(174,22): warning C4244: функция: преобразование "int" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(174,47): warning C4244: функция: преобразование "int" в "float", возможна потеря данных
   Arcanoid.vcxproj -> E:\DevCPP\Arcanoid\x64\Debug\Arcanoid.exe
