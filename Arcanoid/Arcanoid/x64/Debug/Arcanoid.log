@@ -1,5 +1,14 @@
 ﻿  main.c
-E:\DevCPP\Arcanoid\Arcanoid\main.c(32,11): warning C4244: =: преобразование "int" в "float", возможна потеря данных
-E:\DevCPP\Arcanoid\Arcanoid\main.c(33,11): warning C4244: =: преобразование "int" в "float", возможна потеря данных
-E:\DevCPP\Arcanoid\Arcanoid\main.c(104,7): warning C4101: c: неиспользованная локальная переменная
+E:\DevCPP\Arcanoid\Arcanoid\main.c(43,42): warning C4305: +=: усечение из "double" в "float"
+E:\DevCPP\Arcanoid\Arcanoid\main.c(44,49): warning C4305: -=: усечение из "double" в "float"
+E:\DevCPP\Arcanoid\Arcanoid\main.c(48,18): warning C4244: функция: преобразование "double" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(49,12): warning C4244: функция: преобразование "double" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(56,23): warning C4244: =: преобразование "double" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(61,37): warning C4244: =: преобразование "double" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(65,16): warning C4244: =: преобразование "double" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(70,35): warning C4244: =: преобразование "double" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(73,14): warning C4244: =: преобразование "double" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(172,31): warning C4244: функция: преобразование "int" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(172,57): warning C4244: функция: преобразование "int" в "float", возможна потеря данных
+E:\DevCPP\Arcanoid\Arcanoid\main.c(150,7): warning C4101: c: неиспользованная локальная переменная
   Arcanoid.vcxproj -> E:\DevCPP\Arcanoid\x64\Debug\Arcanoid.exe

@@ -4,6 +4,7 @@
 #include <conio.h>
 #include <windows.h>
 #include <math.h>
+#include <corecrt_math_defines.h>
 #pragma warning(disable : 4996)
 
 #define w 65
@@ -19,6 +20,8 @@ typedef struct {
 typedef struct {
 	float x, y;
 	int ix, iy;
+	float alfa;
+	float speed;
 } TBall;
 
 TRacket racket;
@@ -28,15 +31,58 @@ void PutBall(void) {
 	mas[ball.iy][ball.ix] = '*';
 }
 
-void MoveBall(int x, int y) {
+void MoveBall(float x, float y) {
 	ball.x = x;
 	ball.y = y;
 	ball.ix = (int)round(ball.x);
 	ball.iy = (int)round(ball.y);
 }
 
+void AutoMoveBall(void) {
+
+	if (ball.alfa < 0) ball.alfa += M_PI * 2;
+	if (ball.alfa > M_PI * 2) ball.alfa -= M_PI * 2;
+
+	TBall bl = ball; //старое положение шарика 
+	 
+	MoveBall(ball.x + cos(ball.alfa) * ball.speed, 
+			 ball.y + sin(ball.alfa) * ball.speed);
+
+	if ((mas[ball.iy][ball.ix] == '#') || (mas[ball.iy][ball.ix] == '@')) 
+	{
+		if ((ball.ix != bl.ix) && (ball.iy != bl.iy)) 
+		{
+			if (mas[bl.iy][ball.ix] == mas[ball.iy][bl.ix]) {
+				bl.alfa = bl.alfa + M_PI;
+			}
+			else {
+				if (mas[bl.iy][ball.ix] == '#')
+				{
+					bl.alfa = (2 * M_PI - bl.alfa) + M_PI;
+				}
+				else 
+				{
+					bl.alfa = (2 * M_PI - bl.alfa);
+				}
+			}
+		}
+		else if (ball.y == bl.y) {
+			bl.alfa = (2 * M_PI - bl.alfa) + M_PI; 
+		}
+		else {
+			bl.alfa = (2 * M_PI - bl.alfa);
+		}
+
+		ball = bl;
+		AutoMoveBall();
+	}
+
+}
+
 void InitBall(void) {
 	MoveBall(2, 2);
+	ball.alfa = -1;
+	ball.speed = 0.5;
 }
 
 void InitRacket(void) {
@@ -102,11 +148,18 @@ void SetCur(int x, int y) {
 
 int main(int argc, char* argv[]) {
 	char c;
+	BOOL run = FALSE;
+
 	InitRacket();
 	InitBall();
 
+
 	do {
 		SetCur(0, 0);
+
+		if (run)
+			AutoMoveBall();
+
 		Init();
 
 		PutRacket();
@@ -115,9 +168,10 @@ int main(int argc, char* argv[]) {
 		
 		if (GetKeyState('A') < 0) MoveRacket(racket.x - 1);
 		if (GetKeyState('D') < 0) MoveRacket(racket.x + 1);
-		MoveBall(racket.x + racket.w_ / 2, racket.y - 1);
+		if (GetKeyState('W') < 0) run = TRUE;
+		if (!run) MoveBall(racket.x + racket.w_ / 2, racket.y - 1);
 
-		Sleep(25);
+		Sleep(10);
 
 	} while (GetKeyState(VK_ESCAPE) >= 0);
 
