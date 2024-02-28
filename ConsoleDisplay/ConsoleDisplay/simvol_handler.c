@@ -7,13 +7,14 @@
 void AddSimvol(const int *s, int posX, int posY){
 	int xCoord, yCoord, _posX, _posY, shift, dataShiftResult, arrayLine;
 	
-	posX *= 6; //Set position simvol X coord
+	posX *= 6;                 //Set position simvol X coord Устанавливаем символ по кординате Х
 	_posX = posX + 6; 
 	
 	posY *= 9;
 
-	if(posY == 0) posY = 1;
-	if (posY == 18) posY -= 1; 
+	if (posY == 0) posY = 1;   // Первая строка
+	if (posY == 18) posY = 17; // Вторая строка 
+
 	_posY = posY + 7;
 	
 	for(yCoord = posY, shift = 4, arrayLine = 0; yCoord <= _posY; yCoord++, arrayLine++){
@@ -70,6 +71,3 @@ void StringBuilder(char *str){
 	}
 	
 }
-
-
-

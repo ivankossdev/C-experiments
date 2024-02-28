@@ -1,8 +1,23 @@
 #include "main.h"
 #pragma warning(disable : 4996)
 
+typedef struct {
+	int posx;
+	int posy;
+}Tpoint;
+
+Tpoint pos;
+void PrintTPoint(Tpoint * p) {
+	printf("%d\n%d\n", p->posx, (*p).posy);
+}
+
 int main(int argc, char** argv) {
+
+	//pos.posx = 100;
+	//pos.posy = 200;
+	//PrintTPoint(&pos);
 	
+
 	int i, column, row, count;
 	InitFrame(yR, xR);
 	for(row = 0; row < 3; row++){
@@ -17,22 +32,21 @@ int main(int argc, char** argv) {
 		}	
 	}
 	
-	DrawObj();
-	SlowAnimate('+', 0);
-	SlowAnimate('-', 0);
-	SlowAnimate(' ', 0);
-	char string[32] = {'0'};
-	strcpy(string, "0123456789");
-	InitFrame(yR, xR);
-	StringBuilder(string);
-	DrawObj();
+	//DrawObj();
+	//SlowAnimate('+', 0);
+	//SlowAnimate('-', 0);
+	//SlowAnimate(' ', 0);
+	//char string[32] = {'0'};
+	//strcpy(string, "0123456789");
+	//InitFrame(yR, xR);
+	//StringBuilder(string);
+	//DrawObj();
+
 	//CreateFontCode("_font_sample.txt");
 
 	printf("For exit press any key");
 	printf(" %c", getch());
 
 	return 0;
-
-	
 }
 

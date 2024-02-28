@@ -1,2 +1,3 @@
-﻿  main.c
+﻿  simvol_handler.c
+E:\DevCPP\ConsoleDisplay\ConsoleDisplay\simvol_handler.c(66,19): warning C4267: инициализация: преобразование из "size_t" в "int"; возможна потеря данных
   ConsoleDisplay.vcxproj -> E:\DevCPP\ConsoleDisplay\x64\Debug\ConsoleDisplay.exe
