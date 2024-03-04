@@ -97,12 +97,12 @@ void PrintStringOneBySimvol(char* string, TCharPosition* pos) {
 			pos->column += 1;
 		}
 
-		else if ((pos->count >= 30 && pos->count < 45) && pos->setZeroCnt != false) {
+		else if ((pos->count >= 30 && pos->count <= MAX_SIMVOL) && pos->setZeroCnt != false) {
 			pos->row = 2;
 			pos->setZeroCnt = false;
 			pos->column = 0;
 		}
-		else if ((pos->count >= 30 && pos->count < 45) && pos->setZeroCnt == false) {
+		else if ((pos->count >= 30 && pos->count <= MAX_SIMVOL) && pos->setZeroCnt == false) {
 			pos->column += 1;
 		}
 
