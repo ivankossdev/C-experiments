@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "array_handler.h": "c",
+        "stdio.h": "c",
+        "unistd.h": "c"
+    }
+}
