@@ -1,0 +1,66 @@
+#include <stdio.h>
+#include <stdlib.h> 
+#include <string.h>
+#include <unistd.h>
+
+#define map_w 25
+#define map_h 10
+#define first_str 0
+#define last_char map_w - 1
+
+char map[map_h][map_w];
+
+void InitMap(void){
+	for(int x = 0; x < last_char; x++){
+		map[first_str][x] = '.';
+	}
+
+	map[first_str][last_char] = '\0';
+
+	for(int y = 1; y < map_h; y++){
+		strcpy(map[y], map[first_str]);
+	}
+
+}
+
+void Show(void){
+	for(int y = 0; y < map_h; y++){
+		printf("%s\n", map[y]);
+	}
+}
+
+typedef struct{
+	int x, y;
+	int h, w;
+}TObj;
+
+TObj rect;
+
+void SetObjPos(TObj * obj, int y, int x){
+	obj->x = x;
+	obj->y = y;
+}
+
+void InitObj(TObj * obj, int yPos, int xPos, int h, int w){
+	SetObjPos(obj, yPos, xPos);
+	obj->h = h;
+	obj->w = w;
+}
+
+void PutObjOnMap(TObj * obj){
+	for(int i = obj->x; i < obj->x + obj->w; i++)
+		for(int j = obj->y; j < obj->y + obj->h; j++)
+			map[j][i] = '@';
+}
+
+
+int main(int argc, char* argv[]) {
+	system("clear");
+	InitMap();
+	InitObj(&rect, 1, 1, 2, 3);
+	PutObjOnMap(&rect);
+	InitObj(&rect, 5, 5, 2, 3);
+	PutObjOnMap(&rect);
+	Show();
+	return 0;
+}
