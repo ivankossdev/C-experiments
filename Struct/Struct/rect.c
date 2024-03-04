@@ -19,7 +19,7 @@ void CreateRectangle(void) {
 	rectangle[0][width] = '\0';
 	rectangle[1][width] = '\0';
 
-	for (int i = 1; i < height; i++) {
+	for (int i = 2; i < height; i++) {
 		strncpy(rectangle[i], rectangle[1], width);
 		if (i == height - 1) strncpy(rectangle[i], rectangle[0], width);
 	}
