@@ -1,3 +1,10 @@
-﻿  simvol_handler.c
-E:\DevCPP\ConsoleDisplay\ConsoleDisplay\simvol_handler.c(66,19): warning C4267: инициализация: преобразование из "size_t" в "int"; возможна потеря данных
+﻿  Draw.c
+E:\DevCPP\ConsoleDisplay\ConsoleDisplay\Draw.c(70,3): warning C4013: Sleep: нет определения; предполагается "extern" с возвратом типа "int"
+  main.c
+E:\DevCPP\ConsoleDisplay\ConsoleDisplay\main.c(10,2): warning C4013: PrintStringOneBySimvol: нет определения; предполагается "extern" с возвратом типа "int"
+  simvol_handler.c
+E:\DevCPP\ConsoleDisplay\ConsoleDisplay\simvol_handler.c(68,19): warning C4267: инициализация: преобразование из "size_t" в "int"; возможна потеря данных
+E:\DevCPP\ConsoleDisplay\ConsoleDisplay\simvol_handler.c(113,3): warning C4013: Sleep: нет определения; предполагается "extern" с возвратом типа "int"
+E:\DevCPP\ConsoleDisplay\ConsoleDisplay\simvol_handler.c(83,15): warning C4267: инициализация: преобразование из "size_t" в "int"; возможна потеря данных
+  Создание кода...
   ConsoleDisplay.vcxproj -> E:\DevCPP\ConsoleDisplay\x64\Debug\ConsoleDisplay.exe

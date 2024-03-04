@@ -60,7 +60,7 @@ void InitFrame(int _y, int _x){
 	}
 }
 
-void SlowAnimate(char simv, int init){
+void SlowFilling(char simv, int init){
 	int row = 1;
 	if (init) InitFrame(yR, xR);
 	do{
@@ -72,4 +72,3 @@ void SlowAnimate(char simv, int init){
 		//if (row == yR - 1) break;
 	}while(row != yR - 1);
 }
-

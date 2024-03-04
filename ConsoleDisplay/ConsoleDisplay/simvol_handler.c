@@ -1,13 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include "simvol_handler.h"
 #include "Draw.h"
 #include "font.h"
 
 void AddSimvol(const int *s, int posX, int posY){
 	int xCoord, yCoord, _posX, _posY, shift, dataShiftResult, arrayLine;
 	
-	posX *= 6;                 //Set position simvol X coord Устанавливаем символ по кординате Х
+	posX *= 6;                 // Устанавливаем символ по кординате Х
 	_posX = posX + 6; 
 	
 	posY *= 9;
@@ -46,7 +48,7 @@ void TestSimvol(int *s){
 	}
 }
 
-void SimvolBuilder(int num, int posX, int posY){
+void SetSimvolPosition(int num, int posX, int posY){
 	
 	switch(num){
 		case 0:  AddSimvol(simvol_0, posX, posY); break;
@@ -66,8 +68,51 @@ void StringBuilder(char *str){
 	int str_lenght = strlen(str);
 	int i;
 	for(i = 0; i < str_lenght; i++){
-		SimvolBuilder(str[i] & 0x0f, i, 0);
+		SetSimvolPosition(str[i] & 0x0f, i, 0);
 //		printf("%d \n", str[i] & 0x0f);
 	}
 	
+}
+
+void PrintStringOneBySimvol(char* string, TCharPosition* pos) {
+	pos->column = 0;
+	pos->row = 0;
+	pos->count = 0;
+	pos->setZeroCnt = false;
+
+	int lenght = strlen(string);
+
+	for (pos->count = 0; pos->count < lenght; pos->count++) {
+
+		if (pos->count < 15) {
+			pos->row = 0;
+			pos->column = pos->count;
+		}
+		else if ((pos->count >= 15 && pos->count < 30) && pos->setZeroCnt == false) {
+			pos->row = 1;
+			pos->setZeroCnt = true;
+			pos->column = 0;
+		}
+		else if ((pos->count >= 15 && pos->count < 30) && pos->setZeroCnt != false) {
+			pos->column += 1;
+		}
+
+		else if ((pos->count >= 30 && pos->count < 45) && pos->setZeroCnt != false) {
+			pos->row = 2;
+			pos->setZeroCnt = false;
+			pos->column = 0;
+		}
+		else if ((pos->count >= 30 && pos->count < 45) && pos->setZeroCnt == false) {
+			pos->column += 1;
+		}
+
+		if (pos->count > MAX_SIMVOL) break;
+
+		SetSimvolPosition(string[pos->count] & 0x0f, pos->column, pos->row);
+		DrawObj();
+		Sleep(50);
+
+		if (pos->count < lenght - 1)
+			system("cls");
+	}
 }
