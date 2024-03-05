@@ -93,8 +93,17 @@ void MovieObj(TObj * obj, TMov * mov){
 			mov->right = true; 
 			y++;
 		}
-		
-		if(y > map_h -1 - obj->h) break;
+
+		if(y > map_h -1 - obj->h) {
+			//SetAllFalse(mov);
+			mov->up = true;
+			
+		}
+		if(y < 1){
+			SetAllFalse(mov);
+			mov->right = true;
+		}
+
 	}
 	
 
