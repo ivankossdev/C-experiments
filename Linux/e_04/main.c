@@ -60,13 +60,20 @@ typedef struct{
 
 TMov moveRect = { true, false, false, false};
 
+void SetAllFalse(TMov * mov){
+	mov->right = false;
+	mov->left = false;
+	mov->up = false;
+	mov->down = false;
+}
+
 void MovieObj(TObj * obj, TMov * mov){
 	int x, y; x = 1; y = 1;
 
 	while (true)
 	{
 		ClearMap();
-		InitObj(obj, 1, x, 2, 3);
+		InitObj(obj, y, x, 2, 3);
 		PutObjOnMap(obj);
 		ShowMap();
 		usleep(50000);
@@ -74,8 +81,20 @@ void MovieObj(TObj * obj, TMov * mov){
 		
 		if(mov->right) x++;
 		if(mov->left) x--;
-		if(x >= last_char - obj->w - 1) { mov->right = false; mov->left = true;}
-		if(x <= 1) { mov->right = true; mov->left = false;}
+		if(mov->down) y++;
+		if(mov->up) y--;
+		if(x >= last_char - obj->w - 1) { 
+			SetAllFalse(mov); 
+			mov->left = true; 
+			y++;
+		}
+		if(x <= 1) { 
+			SetAllFalse(mov); 
+			mov->right = true; 
+			y++;
+		}
+		
+		if(y > map_h -1 - obj->h) break;
 	}
 	
 
