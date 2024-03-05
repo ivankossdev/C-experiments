@@ -4,8 +4,8 @@
 #include <unistd.h>
 #include <stdbool.h>
 
-#define map_w 25
-#define map_h 10
+#define map_w 40
+#define map_h 15
 #define first_str 0
 #define last_char map_w - 1
 
@@ -61,16 +61,23 @@ typedef struct{
 TMov moveRect = { true, false, false, false};
 
 void MovieObj(TObj * obj, TMov * mov){
-	int x, y;
+	int x, y; x = 1; y = 1;
 
-	for (x = 1; x < last_char - obj->w; x++){
+	while (true)
+	{
 		ClearMap();
 		InitObj(obj, 1, x, 2, 3);
 		PutObjOnMap(obj);
 		ShowMap();
-		usleep(500000);
+		usleep(50000);
 		system("clear");
+		
+		if(mov->right) x++;
+		if(mov->left) x--;
+		if(x >= last_char - obj->w - 1) { mov->right = false; mov->left = true;}
+		if(x <= 1) { mov->right = true; mov->left = false;}
 	}
+	
 
 }
 
