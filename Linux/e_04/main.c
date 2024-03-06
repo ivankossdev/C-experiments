@@ -9,7 +9,7 @@
 int main(int argc, char* argv[]) {
 	system("clear");
 	TObj rect;
-	TMov moveRect = { true, false, false, false};
+	TMov moveRect = { false, false, false, false};
 	ClearMap();
 	ShowMap();
 	usleep(500000);

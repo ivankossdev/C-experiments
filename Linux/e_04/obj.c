@@ -52,6 +52,8 @@ void SetAllFalse(TMov * mov){
 void MovieObj(TObj * obj, TMov * mov){
 	int x, y; x = 1; y = 1;
 
+    mov->right = true;
+
 	while (true)
 	{
 		ClearMap();
@@ -66,26 +68,26 @@ void MovieObj(TObj * obj, TMov * mov){
 		if(mov->down) y++;
 		if(mov->up) y--;
 
-		if(x >= last_char - obj->w - 1) { 
+		if((x >= last_char - obj->w - 1) && (y <= 1)) { 
 			SetAllFalse(mov); 
-			mov->left = true; 
-			y++;
-		}
-		if(x <= 1) { 
-			SetAllFalse(mov); 
-			mov->right = true; 
-			y++;
+			mov->down = true;  
 		}
 
-		if(y > map_h -1 - obj->h) {
-			//SetAllFalse(mov);
-			mov->up = true;
-			
+		if((x <= 1) && (y > map_h - 2 - obj->h)) { 
+			SetAllFalse(mov); 
+            mov->up = true;
+		}
+
+		if((y > map_h - 2 - obj->h) && (x >= last_char - obj->w - 1)) {
+			SetAllFalse(mov);
+            mov->left = true;
 		}
         
-		if(y < 1){
+        if(y <= 1 && (x < last_char - obj->w - 1)){
 			SetAllFalse(mov);
-			mov->right = true;
+            mov->right = true;
 		}
+        printf("x = %d\ny = %d\n", x, y);
+        printf("right = %d\nleft = %d\ndown = %d\nup = %d\n", mov->right, mov->left, mov->down, mov->up);
 	}
 }
