@@ -17,7 +17,7 @@ void * func_2(void * arg){
 	sleep(4);
 	puts(arg);
 
-	return NULL;
+	return "func_2 is ready";
 }
 
 int main(int argc, char* argv[])
@@ -32,8 +32,18 @@ int main(int argc, char* argv[])
 	pthread_create(&functhrd_1, NULL, func_1, &a );
 	pthread_create(&functhrd_2, NULL, func_1, &b );
 	pthread_create(&functhrd_3, NULL, func_2, str );
-	pthread_exit(NULL);
-    printf("End...\n");
+	void * functhrd_2_res;
+    
+	
+	//pthread_exit(NULL);
+	pthread_join(functhrd_1, NULL);  
+	pthread_join(functhrd_2, NULL); 
+	pthread_join(functhrd_3, &functhrd_2_res); 
+	puts(functhrd_2_res);
 
+	for(int i = 0; i < 5; i++)
+		printf("work programm\n");
+	printf("End...\n");
+	
 	return 0;
 }
