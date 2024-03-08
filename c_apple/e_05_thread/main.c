@@ -32,14 +32,14 @@ int main(int argc, char* argv[])
 	pthread_create(&functhrd_1, NULL, func_1, &a );
 	pthread_create(&functhrd_2, NULL, func_1, &b );
 	pthread_create(&functhrd_3, NULL, func_2, str );
-	void * functhrd_2_res;
+	void * functhrd_3_res;
     
 	
 	//pthread_exit(NULL);
 	pthread_join(functhrd_1, NULL);  
 	pthread_join(functhrd_2, NULL); 
-	pthread_join(functhrd_3, &functhrd_2_res); 
-	puts(functhrd_2_res);
+	pthread_join(functhrd_3, &functhrd_3_res); 
+	puts(functhrd_3_res);
 
 	for(int i = 0; i < 5; i++)
 		printf("work programm\n");
