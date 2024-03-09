@@ -7,6 +7,8 @@
 
 
 int main(int argc, char* argv[]) {
+	system("echo -e \e[?25l");
+	system("echo -e \e[?25h");
 	system("clear");
 	TObj rect;
 	TMov moveRect = { false, false, false, false};
@@ -15,6 +17,6 @@ int main(int argc, char* argv[]) {
 	usleep(500000);
 	system("clear");
 	MovieObj(&rect, &moveRect);
-
+	
 	return 0;
 }

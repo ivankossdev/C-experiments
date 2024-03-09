@@ -56,6 +56,7 @@ void MovieObj(TObj * obj, TMov * mov){
 
 	while (true)
 	{
+		
 		ClearMap();
 		InitObj(obj, y, x, 2, 3);
 		PutObjOnMap(obj);
@@ -87,6 +88,7 @@ void MovieObj(TObj * obj, TMov * mov){
 			SetAllFalse(mov);
             mov->right = true;
 		}
+		
         // printf("x = %d\ny = %d\n", x, y);
         // printf("right = %d\nleft = %d\ndown = %d\nup = %d\n", mov->right, mov->left, mov->down, mov->up);
 	}
