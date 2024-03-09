@@ -1,6 +1,8 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
+#include <unistd.h>
 #include <time.h>
 
 /*
@@ -33,9 +35,12 @@ void ShowTime(void){
 
 int main()
 {	
-	ShowDateTime();
-	printf("\n");
-	ShowTime();
+    while(true){
+        system("clear");
+        ShowTime();
+        sleep(1);
+    }
+	
 
     return 0;
 }
