@@ -30,17 +30,24 @@ void ShowTime(void){
     struct tm *now = localtime(&mytime);
     char str[20];
     strftime(str, sizeof(str), "%T", now);
-    printf("Time: %s\n", str);
+    printf("\033[%d;%dH", 0,0 );
+    printf("\n Time: %s", str);
+    
 }
 
 int main()
 {	
+    
+    system("clear");
+    printf("\033[%d;%dHStart programm !!!\n", 0,0 );
+    
+    int i = 0;
     while(true){
-        system("clear");
         ShowTime();
         sleep(1);
+        i++;
+        if(i > 5) break;
     }
-	
-
+    printf("\n");
     return 0;
 }
