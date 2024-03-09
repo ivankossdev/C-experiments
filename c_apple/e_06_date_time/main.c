@@ -31,7 +31,7 @@ void ShowTime(void){
     char str[20];
     strftime(str, sizeof(str), "%T", now);
     printf("\033[%d;%dH", 0,0 );
-    printf("\n Time: %s", str);
+    printf("Time: %s\n", str);
     
 }
 
@@ -39,6 +39,7 @@ int main()
 {	
     
     system("clear");
+    system("echo -e \e[?25l");
     printf("\033[%d;%dHStart programm !!!\n", 0,0 );
     
     int i = 0;
@@ -49,5 +50,6 @@ int main()
         if(i > 5) break;
     }
     printf("\n");
+    system("echo -e \e[?25h");
     return 0;
 }
