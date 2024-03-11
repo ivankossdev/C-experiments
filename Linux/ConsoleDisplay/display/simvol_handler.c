@@ -63,7 +63,9 @@ void SetSimvolPosition(char num, int posX, int posY){
 		case '8':  AddSimvol(simvol_8, posX, posY); break;
 		case '9':  AddSimvol(simvol_9, posX, posY); break;
 		case ':':  AddSimvol(simvol_d_dot, posX, posY); break;
+		case '.':  AddSimvol(simvol_dot, posX, posY); break;
 		case ' ':  AddSimvol(simvol_space, posX, posY); break;
+		case '-':  AddSimvol(simvol_dash, posX, posY); break;
 	}
 }
 

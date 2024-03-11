@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <stdbool.h>
 #include "font.h"
 #include "draw.h"
 
@@ -61,7 +62,8 @@ void InitFrame(int _y, int _x){
 	}
 }
 
-void SlowFilling(char simv, int init){
+void SlowFilling(char simv, bool init){
+	system("clear");
 	int row = 1;
 	if (init) InitFrame(yR, xR);
 	do{
