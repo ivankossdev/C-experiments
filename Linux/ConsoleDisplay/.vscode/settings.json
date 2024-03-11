@@ -1,0 +1,11 @@
+{
+    "files.associations": {
+        "main.h": "c",
+        "simvol_handler.h": "c",
+        "stdio.h": "c",
+        "stdlib.h": "c",
+        "font.h": "c",
+        "draw.h": "c",
+        "string.h": "c"
+    }
+}
