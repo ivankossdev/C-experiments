@@ -1,18 +1,18 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include "file.h"
 
 void WriteFontCode(char *fileName, char *string);
 
 void CreateFontCode(char *fileName){
 
-	// ��������� ���� �� ������
 	FILE * fp= fopen(fileName, "r");
 	
 	char c, result[64] = {'\0'};
 	int i, one, temp, simvolCode[8] = {'\0'};
 	temp = 0; one = 0;
 	
-	// ���� ��� �����, ������� ����� 
     if(fp==NULL)
     {
         FILE * fp = fopen(fileName, "w");
@@ -20,7 +20,7 @@ void CreateFontCode(char *fileName){
     else{
     	one = 7;
     	i = 0;
-    	printf("File %s is open\n", fileName);
+    	printf("character from file %s\n", fileName);
     	while((c=getc(fp))!= EOF)
         {
             switch (c){
@@ -31,10 +31,8 @@ void CreateFontCode(char *fileName){
         }
 	}
 	
-	// ��������� ����
 	fclose(fp); 
 	
-	// ��������� ������ ��� ������ � ���� 
 	char buf[6] = {'\0'};
 	strcpy(result, "Simvol code ");
     for(i = 0; i < 8; i++){
@@ -63,9 +61,3 @@ void WriteFontCode(char *fileName, char *string){
 	
 	printf("\n%s", string);
 }
-
-
-
-
-
-

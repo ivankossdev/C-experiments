@@ -6,6 +6,7 @@
         "stdlib.h": "c",
         "font.h": "c",
         "draw.h": "c",
-        "string.h": "c"
+        "string.h": "c",
+        "file.h": "c"
     }
 }

@@ -4,7 +4,6 @@
 #include "draw.h"
 #include "simvol_handler.h"
 #include "font.h"
-#include "file.h"
 
 
 int main(int argc, char** argv) {
