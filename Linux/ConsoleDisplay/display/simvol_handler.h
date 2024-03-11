@@ -2,7 +2,7 @@
 
 void AddSimvol(const int *s, int posX, int posY);
 void TestSimvol(int *s);
-void SetSimvolPosition(int num, int posX, int posY);
+void SetSimvolPosition(char num, int posX, int posY);
 void StringBuilder(char *str);
 
 typedef struct {

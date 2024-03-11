@@ -49,19 +49,21 @@ void TestSimvol(int *s){
 	}
 }
 
-void SetSimvolPosition(int num, int posX, int posY){
+void SetSimvolPosition(char num, int posX, int posY){
 	
 	switch(num){
-		case 0:  AddSimvol(simvol_0, posX, posY); break;
-		case 1:  AddSimvol(simvol_1, posX, posY); break;
-		case 2:  AddSimvol(simvol_2, posX, posY); break;
-		case 3:  AddSimvol(simvol_3, posX, posY); break;
-		case 4:  AddSimvol(simvol_4, posX, posY); break;
-		case 5:  AddSimvol(simvol_5, posX, posY); break;
-		case 6:  AddSimvol(simvol_6, posX, posY); break;
-		case 7:  AddSimvol(simvol_7, posX, posY); break;
-		case 8:  AddSimvol(simvol_8, posX, posY); break;
-		case 9:  AddSimvol(simvol_9, posX, posY); break;
+		case '0':  AddSimvol(simvol_0, posX, posY); break;
+		case '1':  AddSimvol(simvol_1, posX, posY); break;
+		case '2':  AddSimvol(simvol_2, posX, posY); break;
+		case '3':  AddSimvol(simvol_3, posX, posY); break;
+		case '4':  AddSimvol(simvol_4, posX, posY); break;
+		case '5':  AddSimvol(simvol_5, posX, posY); break;
+		case '6':  AddSimvol(simvol_6, posX, posY); break;
+		case '7':  AddSimvol(simvol_7, posX, posY); break;
+		case '8':  AddSimvol(simvol_8, posX, posY); break;
+		case '9':  AddSimvol(simvol_9, posX, posY); break;
+		case ':':  AddSimvol(simvol_d_dot, posX, posY); break;
+		case ' ':  AddSimvol(simvol_space, posX, posY); break;
 	}
 }
 
@@ -69,7 +71,7 @@ void StringBuilder(char *str){
 	int str_lenght = strlen(str);
 	int i;
 	for(i = 0; i < str_lenght; i++){
-		SetSimvolPosition(str[i] & 0x0f, i, 0);
+		SetSimvolPosition(str[i], i, 0);
 //		printf("%d \n", str[i] & 0x0f);
 	}
 	
@@ -109,7 +111,7 @@ void PrintStringOneBySimvol(char* string, TCharPosition* pos) {
 
 		if (pos->count > MAX_SIMVOL) break;
 
-		SetSimvolPosition(string[pos->count] & 0x0f, pos->column, pos->row);
+		SetSimvolPosition(string[pos->count], pos->column, pos->row);
 		DrawObj();
 		usleep(50000);
 
