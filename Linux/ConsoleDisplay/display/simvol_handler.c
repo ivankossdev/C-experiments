@@ -69,17 +69,15 @@ void SetSimvolPosition(char num, int posX, int posY){
 	}
 }
 
-void StringBuilder(char *str){
+void StringBuilder(char *str, int charXPosition, int num_string){
 	int str_lenght = strlen(str);
-	int i;
-	for(i = 0; i < str_lenght; i++){
-		SetSimvolPosition(str[i], i, 0);
-//		printf("%d \n", str[i] & 0x0f);
+	for(int i = 0; i < str_lenght; i++){
+		SetSimvolPosition(str[i], charXPosition, num_string	);
+		charXPosition++;
 	}
-	
 }
 
-void PrintStringOneBySimvol(char* string, TCharPosition* pos) {
+void PrintStringOneBySimvol(char* string, bool freeze, TCharPosition* pos) {
 	pos->column = 0;
 	pos->row = 0;
 	pos->count = 0;
@@ -115,7 +113,7 @@ void PrintStringOneBySimvol(char* string, TCharPosition* pos) {
 
 		SetSimvolPosition(string[pos->count], pos->column, pos->row);
 		DrawObj();
-		usleep(50000);
+		if(freeze) usleep(50000);
 
 		if (pos->count < lenght - 1)
 			system("clear");
