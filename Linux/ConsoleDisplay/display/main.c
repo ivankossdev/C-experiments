@@ -28,7 +28,7 @@ int main(int argc, char** argv) {
 	SlowFilling(' ', false);
 
 
-	for(int i = 0; i < 10; i++){
+	for(int i = 0; i < 30; i++){
 		ShowTime(time(NULL));
 		DrawObj();
 		sleep(1);
