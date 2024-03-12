@@ -19,11 +19,13 @@ void ShowTime(time_t mytime){
 int main(int argc, char** argv) {
 	system("clear");
 	InitFrame(yR, xR);
+	AddStringTopic("Exit CTRL+C", 1);
 	for(; ; ){
 		ShowTime(time(NULL));
 		DrawObj();
 		sleep(1);
 		system("clear");
+		
 	}
 
 	return 0;

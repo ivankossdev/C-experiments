@@ -1,5 +1,5 @@
 #define xR 100 //Lenght
-#define yR 29  //Weight
+#define yR 26  //Weight
 #define MAX_SIMVOL 44 // Max count simvols 
 
 void InitFrame(int w, int h);

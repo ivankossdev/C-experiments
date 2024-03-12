@@ -119,3 +119,9 @@ void PrintStringOneBySimvol(char* string, bool freeze, TCharPosition* pos) {
 			system("clear");
 	}
 }
+
+void AddStringTopic(char * string, int posX){
+	for(int i = 0; i < strlen(string); i++){
+		pic[24][i + posX] = string[i];
+	}
+}

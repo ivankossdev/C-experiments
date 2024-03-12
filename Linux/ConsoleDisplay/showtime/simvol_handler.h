@@ -13,3 +13,4 @@ typedef struct {
 }TCharPosition;
 
 void PrintStringOneBySimvol(char* string, bool freeze, TCharPosition* pos);
+void AddStringTopic(char * string, int posX);
