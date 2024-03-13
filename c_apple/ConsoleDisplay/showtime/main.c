@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
 	for(; ; ){
 		ShowTime(time(NULL));
 		DrawObj();
-		sleep(1);
+		usleep(100000);
 		system("clear");
 		
 	}
