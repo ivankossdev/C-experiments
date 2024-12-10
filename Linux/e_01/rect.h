@@ -1,7 +1,7 @@
 #define width 25
 #define height 10 
 
-char rectangle[height][width];
+static char rectangle[height][width];
 typedef struct {
 	int x;
 	int y;
