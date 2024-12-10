@@ -1,4 +1,0 @@
-﻿  main.c
-E:\DevCPP\HungryDog\HungryDog\main.c(48,38): warning C4244: =: преобразование "double" в "int", возможна потеря данных
-E:\DevCPP\HungryDog\HungryDog\main.c(49,37): warning C4244: =: преобразование "double" в "int", возможна потеря данных
-  HungryDog.vcxproj -> E:\DevCPP\HungryDog\x64\Debug\HungryDog.exe
