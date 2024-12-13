@@ -43,16 +43,27 @@ int LeftShiftArray(unsigned char * array_, int length){
     return count;
 }
 
+/*
+ * 0b0000_0110 -> 0x06 стрелка вниз 
+ * 0b0000_0101 -> 0x05
+ * 0b0000_0110 -> 0x06
+ * 
+ * 0b0000_0111 -> 0x07 стрелка вправо
+ * 0b0000_0101 -> 0x05
+ * 0b0000_0010 -> 0x02
+ */
+
 int main(int argc, unsigned char* argv[]) {
 
-    unsigned char array[6] = { 0b01001111, 0b00001111, 0b00001111, 0b00001111, 0b00001111, 0b00001111 };
+    unsigned char array[3] = { 0b01001111, 0b00001111, 0b00001111 };
 
-    ShowData(array, 6);
-    int stp = LeftShiftArray(array, 6);
-    ShowData(array, 6);
+    ShowData(array, 3);
+    int stp = LeftShiftArray(array, 3);
+    ShowData(array, 3);
 
-    Reverse(array, 6);
-    ShowData(array, 6);
+    Reverse(array, 3);
+    LeftShiftArray(array, 3);
+    ShowData(array, 3);
 
 	return 0;
 } 
