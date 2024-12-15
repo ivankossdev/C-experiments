@@ -53,7 +53,11 @@ int LeftShiftArray(unsigned char * array_, int length){
  * 0b0000_0010 -> 0x02
  */
 
-int main(int argc, unsigned char* argv[]) {
+// void Rotate(unsigned char * array_, int length){
+
+// }
+
+int main(int argc, char* argv[]) {
 
     unsigned char array[3] = { 0b01001111, 0b00001111, 0b00001111 };
 
