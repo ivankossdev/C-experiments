@@ -43,17 +43,18 @@ int LeftShiftArray(unsigned char * array_, int length){
     return count;
 }
 
-/*
- * 0b0000_0110 -> 0x06 стрелка вниз 
- * 0b0000_0101 -> 0x05
- * 0b0000_0110 -> 0x06
- * 
+/* 
+ * исходные данные
  * 0b0000_0111 -> 0x07 стрелка вправо
  * 0b0000_0101 -> 0x05
  * 0b0000_0010 -> 0x02
+ * результат
+ * 0b0000_0110 -> 0x06 стрелка вниз 
+ * 0b0000_0101 -> 0x05
+ * 0b0000_0110 -> 0x06
  */
 
-int main(int argc, unsigned char* argv[]) {
+int main(int argc, char* argv[]) {
 
     unsigned char array[3] = { 0b01001111, 0b00001111, 0b00001111 };
 
