@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h> 
-#include <string.h>
 #include <unistd.h>
 #include <stdbool.h>
 
@@ -48,23 +47,34 @@ int LeftShiftArray(unsigned char * array_, int length){
  * 0b0000_0111 -> 0x07 стрелка вправо
  * 0b0000_0101 -> 0x05
  * 0b0000_0010 -> 0x02
+ * 
  * результат
  * 0b0000_0110 -> 0x06 стрелка вниз 
  * 0b0000_0101 -> 0x05
  * 0b0000_0110 -> 0x06
  */
 
+void Rotate(unsigned char * array_, int length){
+
+    unsigned char * res = malloc(length * sizeof(unsigned char));
+    
+    if (res){
+        for(int i = 0; i < length; i++){
+            res[i] = array_[i] + 1;
+        }
+    }
+    for(int i = 0; i < length; i++){
+        printf("%x\n", res[i]);
+    }
+    
+    free(res);
+}
+
 int main(int argc, char* argv[]) {
 
-    unsigned char array[3] = { 0b01001111, 0b00001111, 0b00001111 };
-
+    unsigned char array[3] = { 0b00000110, 0b00000101, 0b00000010 };
     ShowData(array, 3);
-    int stp = LeftShiftArray(array, 3);
-    ShowData(array, 3);
-
-    Reverse(array, 3);
-    LeftShiftArray(array, 3);
-    ShowData(array, 3);
+    Rotate(array, 3);
 
 	return 0;
 } 
