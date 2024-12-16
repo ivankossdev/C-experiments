@@ -42,19 +42,8 @@ int LeftShiftArray(unsigned char * array_, int length){
     return count;
 }
 
-/* 
- * исходные данные
- * 0b0000_0111 -> 0x07 стрелка вправо
- * 0b0000_0101 -> 0x05
- * 0b0000_0010 -> 0x02
- * 
- * результат
- * 0b0000_0110 -> 0x06 стрелка вниз 
- * 0b0000_0101 -> 0x05
- * 0b0000_0110 -> 0x06
- */
 
-void Rotate(unsigned char * array_, int length){
+void DinMemArray(unsigned char * array_, int length){
 
     unsigned char * res = malloc(length * sizeof(unsigned char));
     
@@ -70,11 +59,40 @@ void Rotate(unsigned char * array_, int length){
     free(res);
 }
 
+unsigned char * ResultArray(unsigned char array_[], int length){
+    unsigned char * res = calloc(length, sizeof(unsigned char));
+
+    for(int i = 0; i < length; i++){
+        res[i] = array_[i] + 2;
+    }
+
+    return res;
+}
+
+void ShowDataInArray(unsigned char * array_, int length){
+    unsigned char * res = ResultArray(array_, 3);
+    printf("Dynamic memory allocation\n");
+    ShowData(res, 3);
+    free(res);
+}
+
+/* 
+ * исходные данные
+ * 0b0000_0111 -> 0x07 стрелка вправо
+ * 0b0000_0101 -> 0x05
+ * 0b0000_0010 -> 0x02
+ * 
+ * результат
+ * 0b0000_0110 -> 0x06 стрелка вниз 
+ * 0b0000_0101 -> 0x05
+ * 0b0000_0110 -> 0x06
+ */
+
 int main(int argc, char* argv[]) {
 
     unsigned char array[3] = { 0b00000110, 0b00000101, 0b00000010 };
     ShowData(array, 3);
-    Rotate(array, 3);
+    ShowDataInArray(array, 3);
 
 	return 0;
 } 
