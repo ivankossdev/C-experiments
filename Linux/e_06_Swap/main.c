@@ -107,12 +107,15 @@ void * Rotate(unsigned char * array_, int length){
 int main(int argc, char* argv[]) {
 
     unsigned char array[3] = { 0b00000111, 0b00000101, 0b00000010 };
+    unsigned char * rotateArray;
     
     ShowData(array, 3);
-
-    int length = 3;
-
-    ShowData(Rotate(array, 3), 3);
+    rotateArray = Rotate(array, 3);
+    for(int i = 0; i < 10; i++){
+        rotateArray = Rotate(rotateArray, 3);
+        ShowData(rotateArray, 3);
+    }
+    free(rotateArray);
 
 	return 0;
 } 
