@@ -14,12 +14,14 @@ void Reverse(unsigned char * array, int countElemnts)
     }  
 }
 
+
 void ShowData(unsigned char * array_, int length){
     for(int i = 0; i < length; i++){
         printf("el[%d] 0x%x\n",i, array_[i]);
     }
     printf("\n");
 }
+
 
 int LeftShiftArray(unsigned char * array_, int length){
 
@@ -59,6 +61,7 @@ void DinMemArray(unsigned char * array_, int length){
     free(res);
 }
 
+
 unsigned char * ResultArray(unsigned char array_[], int length){
     unsigned char * res = calloc(length, sizeof(unsigned char));
 
@@ -69,6 +72,7 @@ unsigned char * ResultArray(unsigned char array_[], int length){
     return res;
 }
 
+
 void ShowDataInArray(unsigned char * array_, int length){
     unsigned char * res = ResultArray(array_, 3);
     printf("Dynamic memory allocation\n");
@@ -78,8 +82,6 @@ void ShowDataInArray(unsigned char * array_, int length){
 
 
 void * Rotate(unsigned char * array_, int length){
-    bool state = true;
-    int i = 0;
 
     unsigned char * res = calloc(length, sizeof(unsigned char));
 
@@ -92,28 +94,47 @@ void * Rotate(unsigned char * array_, int length){
     }
     return res;
 }
+
 /* 
  * исходные данные
- * 0b0000_0111 -> 0x07 стрелка вправо
- * 0b0000_0101 -> 0x05
- * 0b0000_0010 -> 0x02
+ *
+ * i = 0
+ * [0] 0b0000_0111 -> 0x07 стрелка вправо
+ * [1] 0b0000_0101 -> 0x05
+ * [2] 0b0000_0010 -> 0x02
  * 
- * результат
- * 0b0000_0110 -> 0x06 стрелка вниз 
- * 0b0000_0101 -> 0x05
- * 0b0000_0110 -> 0x06
+ * i = 1
+ * [0] 0b0000_0011 -> 0x03 стрелка вверх 
+ * [1] 0b0000_0101 -> 0x05
+ * [2] 0b0000_0011 -> 0x03
+ * 
+ * [0] 0b0000_0110 -> 0x06 стрелка вверх 
+ * [1] 0b0000_0101 -> 0x05
+ * [2] 0b0000_0110 -> 0x06
  */
+
+
+unsigned char * Copy(unsigned char * array_, int length ){
+
+    unsigned char * res = calloc(length, sizeof(unsigned char));
+
+    for(int i = 0; i < length; i++){
+        res[i] = array_[i];
+    }
+    return res;
+}
+
 
 int main(int argc, char* argv[]) {
 
     unsigned char array[3] = { 0b00000111, 0b00000101, 0b00000010 };
     unsigned char * rotateArray;
     
-    ShowData(array, 3);
-    rotateArray = Rotate(array, 3);
-    for(int i = 0; i < 10; i++){
-        rotateArray = Rotate(rotateArray, 3);
+    rotateArray = Copy(array, 3);
+    for(int i = 0; i < 4; i++){
         ShowData(rotateArray, 3);
+        // if(i == 0) Reverse(rotateArray, 3);
+        rotateArray = Rotate(rotateArray, 3);
     }
     free(rotateArray);
 
