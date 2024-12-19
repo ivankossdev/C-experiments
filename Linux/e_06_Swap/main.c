@@ -44,7 +44,8 @@ void PrintBits(unsigned char * array_, int length){
     for(int i = 0; i < length; i++){
     printf("[%d] 0b", i);
         for(int _i = 7; _i >= 0; _i--){
-            printf("%d", (array_[i] >> _i) & 1);
+            if((array_[i] >> _i) & 1) printf("%c", '*');
+            else printf("%c", '.');
             // if(_i == 4) printf("_");
         }
         printf("\n");
