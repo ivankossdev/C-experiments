@@ -30,25 +30,6 @@ void * Rotate(unsigned char * array_, int length){
     return res;
 }
 
-/* 
- * исходные данные
- *
- * i = 0
- * [0] 0b0000_0111 -> 0x07 стрелка вправо
- * [1] 0b0000_0101 -> 0x05
- * [2] 0b0000_0010 -> 0x02
- * 
- * i = 1
- * [0] 0b0000_0011 -> 0x03 стрелка вверх 
- * [1] 0b0000_0101 -> 0x05
- * [2] 0b0000_0011 -> 0x03
- * 
- * [0] 0b0000_0110 -> 0x06 стрелка вверх 
- * [1] 0b0000_0101 -> 0x05
- * [2] 0b0000_0110 -> 0x06
- */
-
-
 unsigned char * Copy(unsigned char * array_, int length ){
 
     unsigned char * res = calloc(length, sizeof(unsigned char));
@@ -59,6 +40,18 @@ unsigned char * Copy(unsigned char * array_, int length ){
     return res;
 }
 
+void PrintBits(unsigned char * array_, int length){
+    for(int i = 0; i < length; i++){
+    printf("[%d] 0b", i);
+        for(int _i = 7; _i >= 0; _i--){
+            printf("%d", (array_[i] >> _i) & 1);
+            if(_i == 4) printf("_");
+        }
+        printf("\n");
+    }
+    printf("\n");
+} 
+
 
 int main(int argc, char* argv[]) {
 
@@ -67,12 +60,10 @@ int main(int argc, char* argv[]) {
     
     rotateArray = Copy(array, 3);
     for(int i = 0; i < 4; i++){
-        ShowData(rotateArray, 3);
-        // if(i == 0) Reverse(rotateArray, 3);
         rotateArray = Rotate(rotateArray, 3);
+        PrintBits(rotateArray, 3);
     }
     free(rotateArray);
-
-    DinMemArray(array, 3);
+    
 	return 0;
 } 
