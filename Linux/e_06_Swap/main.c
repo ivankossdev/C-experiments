@@ -57,7 +57,10 @@ int main(int argc, char* argv[]) {
 
     unsigned char array[3] = { 0b00000111, 0b00000101, 0b00000010 };
     unsigned char * rotateArray;
-    
+    printf("Original array\n");
+    PrintBits(array, 3);
+
+    printf("Rotate array\n");
     rotateArray = Copy(array, 3);
     for(int i = 0; i < 4; i++){
         rotateArray = Rotate(rotateArray, 3);
