@@ -45,26 +45,43 @@ void PrintBits(unsigned char * array_, int length){
     printf("[%d] 0b", i);
         for(int _i = 7; _i >= 0; _i--){
             printf("%d", (array_[i] >> _i) & 1);
-            if(_i == 4) printf("_");
+            // if(_i == 4) printf("_");
         }
         printf("\n");
     }
     printf("\n");
 } 
-
+/*
+*   [0] 0b00011111
+*   [1] 0b00001110
+*   [2] 0b00000100
+*   [3] 0b00000000
+*   [4] 0b00000000
+*   [5] 0b00000000
+*   [6] 0b00000000
+*   [7] 0b00000000
+*/
 
 int main(int argc, char* argv[]) {
 
-    unsigned char array[3] = { 0b00000111, 0b00000101, 0b00000010 };
+    unsigned char array[8] = { 0b00011111, 
+                               0b00001110, 
+                               0b00000100, 
+                               0b00000000, 
+                               0b00000000, 
+                               0b00000000, 
+                               0b00000000, 
+                               0b00000000
+                              };
     unsigned char * rotateArray;
     printf("Original array\n");
-    PrintBits(array, 3);
+    PrintBits(array, 8);
 
     printf("Rotate array\n");
-    rotateArray = Copy(array, 3);
+    rotateArray = Copy(array, 8);
     for(int i = 0; i < 4; i++){
-        rotateArray = Rotate(rotateArray, 3);
-        PrintBits(rotateArray, 3);
+        rotateArray = Rotate(rotateArray, 8);
+        PrintBits(rotateArray, 8);
     }
     free(rotateArray);
     
