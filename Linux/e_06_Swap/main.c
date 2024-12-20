@@ -52,19 +52,8 @@ void PrintBits(unsigned char * array_, int length){
     }
     printf("\n");
 } 
-/*
-*   [0] 0b00011111
-*   [1] 0b00001110
-*   [2] 0b00000100
-*   [3] 0b00000000
-*   [4] 0b00000000
-*   [5] 0b00000000
-*   [6] 0b00000000
-*   [7] 0b00000000
-*/
 
-int main(int argc, char* argv[]) {
-
+void Test(void){
     unsigned char array[8] = { 0b00011111, 
                                0b00001110, 
                                0b00000100, 
@@ -85,6 +74,35 @@ int main(int argc, char* argv[]) {
         PrintBits(rotateArray, 8);
     }
     free(rotateArray);
+}
+
+char * PrintBitsNew(unsigned char * data){
+    int lengthBuffer = (int)strlen("[ ] 0b") + 1;
+
+    char * buffer = calloc(lengthBuffer, sizeof(unsigned char));
+    char * out = calloc(1024, sizeof(unsigned char));
+
+    sprintf(buffer, "[0] 0b");
+    strncat(out, buffer, lengthBuffer);
+
+    for(int item = 7; item >=0; item--){
+        if((*data >> item) & 1) { sprintf(buffer, "1"); strncat(out, buffer, 1); }
+        else { sprintf(buffer, "0"); strncat(out, buffer, 1); };
+    }
+
+    sprintf(buffer, "\n");
+    strncat(out, buffer, 1);
     
+    free(buffer); 
+    return out;
+}
+
+int main(int argc, char* argv[]) {
+    const unsigned char data = 0xf0;
+    char * str;
+    str = PrintBitsNew((unsigned char *) &data);
+    printf("%s", str);
+    free(str);
+
 	return 0;
 } 
