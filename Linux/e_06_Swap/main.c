@@ -22,15 +22,22 @@ int main(int argc, char* argv[]) {
     printf("Original array\n\n");
     str = PrintBits((unsigned char * )array, 8);
     printf("%s", str);
+    sleep(1);
+    system("clear");
     
     printf("Rotate array\n\n");
     rotateArray = Copy((unsigned char * )array, 8);
-
-    for(int i = 0; i < 4; i++){
-        rotateArray = Rotate(rotateArray, 8);
-        str = PrintBits(rotateArray, 8);
-        printf("%s", str);
-    }
+    int cnt = 0;
+    do{
+        for(int i = 0; i < 4; i++){
+            rotateArray = Rotate(rotateArray, 8);
+            str = PrintBits(rotateArray, 8);
+            printf("%s", str);
+            sleep(1);
+            system("clear");
+        }
+        cnt++;
+    } while(cnt < 3);
     
     free(rotateArray); 
     free(str);

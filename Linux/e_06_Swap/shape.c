@@ -47,7 +47,7 @@ char * PrintBits(unsigned char * data, int length){
 
         for(int item = 7; item >=0; item--){
             if((*(data + i) >> item) & 1) { sprintf(buffer, "*"); strncat(out, buffer, 1); }
-            else { sprintf(buffer, "."); strncat(out, buffer, 1); };
+            else { sprintf(buffer, " "); strncat(out, buffer, 1); };
         }
 
         sprintf(buffer, "\n");
