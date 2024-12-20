@@ -42,23 +42,3 @@ void ShowDataInArray(unsigned char * array_, int length){
     free(res);
 }
 
-int LeftShiftArray(unsigned char * array_, int length){
-
-    int count = 0;
-    bool state = true;
-    unsigned char tmp = 0;
-    
-    do{
-        for(int i = 0; i < length; i++){
-            tmp = array_[i] << count;
-            if((tmp >> 7) & 0x01 ){
-                state = false;
-            }
-            array_[i] = tmp;
-        }
-        count++;
-
-        if(count > 7) state = false;
-    } while(state);
-    return count;
-}

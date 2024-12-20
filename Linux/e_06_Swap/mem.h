@@ -11,5 +11,5 @@ void ShowData(unsigned char * array_, int length);
 void DinMemArray(unsigned char * array_, int length);
 unsigned char * ResultArray(unsigned char array_[], int length);
 void ShowDataInArray(unsigned char * array_, int length);
-int LeftShiftArray(unsigned char * array_, int length);
+
 #endif	/* MEM_H */
