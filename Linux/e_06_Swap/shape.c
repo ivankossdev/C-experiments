@@ -11,7 +11,7 @@ void Reverse(unsigned char * array, int countElemnts)
 }
 
 
-void * Rotate(unsigned char * array_, int length){
+unsigned char * Rotate(unsigned char * array_, int length){
 
     unsigned char * res = calloc(length, sizeof(unsigned char));
 

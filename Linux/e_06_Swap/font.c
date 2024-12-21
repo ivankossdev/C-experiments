@@ -1,16 +1,16 @@
 #include "font.h"
-//                       0            1           2           3           4           5           6           7  
-const int simvol_0[8] = { 0b00001110, 0b00010001, 0b00010001, 0b00010001, 0b00010001, 0b00010001, 0b00001110, 0b00000000 };
-const int simvol_1[8] = { 0b00001000, 0b00011000, 0b00001000, 0b00001000, 0b00001000, 0b00001000, 0b00111110, 0b00000000 };
-const int simvol_2[8] = { 0b00001110, 0b00010001, 0b00000001, 0b00000010, 0b00000100, 0b00001000, 0b00011111, 0b00000000 };
-const int simvol_3[8] = { 0b00011111, 0b00000010, 0b00000100, 0b00000010, 0b00000001, 0b00010001, 0b00001110, 0b00000000 };
-const int simvol_4[8] = { 0b00000010, 0b00000110, 0b00001010, 0b00010010, 0b00011111, 0b00000010, 0b00000010, 0b00000000 };
-const int simvol_5[8] = { 0b00011111, 0b00010000, 0b00011110, 0b00000001, 0b00000001, 0b00010001, 0b00001110, 0b00000000 };
-const int simvol_6[8] = { 0b00000110, 0b00001000, 0b00010000, 0b00011110, 0b00010001, 0b00010001, 0b00001110, 0b00000000 };
-const int simvol_7[8] = { 0b00011111, 0b00000001, 0b00000010, 0b00000100, 0b00001000, 0b00001000, 0b00001000, 0b00000000 };
-const int simvol_8[8] = { 0b00001110, 0b00010001, 0b00010001, 0b00001110, 0b00010001, 0b00010001, 0b00001110, 0b00000000 };
-const int simvol_9[8] = { 0b00001110, 0b00010001, 0b00010001, 0b00001111, 0b00000001, 0b00000010, 0b00001100, 0b00000000 };
-const int simvol_d_dot[8] = {0x00, 0x0c, 0x0c, 0x00, 0x0c, 0x0c, 0x00, 0x00};
-const int simvol_space[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
-const int simvol_dot[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x18, 0x00};
-const int simvol_dash[8] = {0x00, 0x00, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00 };
+//                                 0     1     2     3     4     5     6     7  
+const unsigned char simvol_0[8] = {0x0e, 0x11, 0x13, 0x15, 0x19, 0x11, 0x0e, 0x00};
+const unsigned char simvol_1[8] = {0x04, 0x0c, 0x04, 0x04, 0x04, 0x04, 0x0e, 0x00};
+const unsigned char simvol_2[8] = {0x0e, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1f, 0x00};
+const unsigned char simvol_3[8] = {0x1f, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0e, 0x00};
+const unsigned char simvol_4[8] = {0x02, 0x06, 0x0a, 0x12, 0x1f, 0x02, 0x02, 0x00};
+const unsigned char simvol_5[8] = {0x1f, 0x10, 0x1e, 0x01, 0x01, 0x11, 0x0e, 0x00};
+const unsigned char simvol_6[8] = {0x06, 0x08, 0x10, 0x1e, 0x11, 0x11, 0x0e, 0x00};
+const unsigned char simvol_7[8] = {0x1f, 0x01, 0x02, 0x04, 0x08, 0x08, 0x08, 0x00};
+const unsigned char simvol_8[8] = {0x0e, 0x11, 0x11, 0x0e, 0x11, 0x11, 0x0e, 0x00};
+const unsigned char simvol_9[8] = {0x0e, 0x11, 0x11, 0x0f, 0x01, 0x02, 0x0c, 0x00};
+const unsigned char simvol_d_dot[8] = {0x00, 0x0c, 0x0c, 0x00, 0x0c, 0x0c, 0x00, 0x00};
+const unsigned char simvol_space[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+const unsigned char simvol_dot[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x18, 0x00};
+const unsigned char simvol_dash[8] = {0x00, 0x00, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00 };
