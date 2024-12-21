@@ -4,16 +4,6 @@
 #include <stdbool.h>
 #include "shape.h"
 #include "font.h"
-    // { 
-    //     0b00000000, 
-    //     0b00000000, 
-    //     0b00000000, 
-    //     0b00000000, 
-    //     0b00000000, 
-    //     0b00000000, 
-    //     0b00000000, 
-    //     0b00000000 
-    // };
 
 unsigned char * GetSimvolArray(char num){
 	unsigned char * simvol = calloc(8, sizeof(unsigned char));
@@ -36,12 +26,18 @@ unsigned char * GetSimvolArray(char num){
 
 int main(int argc, char* argv[]) {
     char * str;
+    unsigned char * rotate;
     system("clear");
     for(int i = 0; i < 10; i++){
-        str = PrintBits(GetSimvolArray(i + '0'), 8);
+        rotate = GetSimvolArray(i + '0');
+        str = PrintBits(rotate, 8);
+        printf("%s", str);
+        
+        rotate = Rotate(rotate, 8);
+        str = PrintBits(rotate, 8);
         printf("%s", str);
     }
-    free(str);
+    free(str); free(rotate);
 
 	return 0;
 } 
