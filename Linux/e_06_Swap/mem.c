@@ -42,3 +42,12 @@ void ShowDataInArray(unsigned char * array_, int length){
     free(res);
 }
 
+void Reverse(unsigned char * array, int countElemnts)
+{
+    for(int i = 0, j = countElemnts-1; i < j; i++, j--)
+    {
+        int tmp = array[i];
+        array[i] = array[j];
+        array[j] = tmp;
+    }  
+}

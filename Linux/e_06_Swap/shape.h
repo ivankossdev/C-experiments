@@ -7,10 +7,11 @@
 #include <unistd.h>
 #include <stdbool.h>
 
-void Reverse(unsigned char * array, int countElemnts);
+unsigned char * Reverse(unsigned char * array, int length);
 unsigned char * Rotate(unsigned char * array_, int length);
 unsigned char * Copy(unsigned char * array_, int length);
 char * PrintBits(unsigned char * data, int length);
 int LeftShiftArray(unsigned char * array_, int length);
+unsigned char * GetSimvolArray(char num);
 
 #endif	/* SHAPE_H */
