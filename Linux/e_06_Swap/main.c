@@ -16,8 +16,6 @@ int main(int argc, char* argv[]) {
         str = PrintBits(simvol, 8);
         printf("%s", str);
 		simvol = Reverse(simvol, 8);
-        str = PrintBits(simvol, 8);
-        printf("%s", str);
     }
     free(str); free(simvol);
 
