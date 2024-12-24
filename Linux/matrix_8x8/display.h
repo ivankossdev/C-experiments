@@ -8,10 +8,10 @@
 #include <stdbool.h>
 #include "shape.h"
 #include "font.h"
-#define X 8
-#define Y 8
+#define X 9
+#define Y 9
 
-
+extern unsigned char dspl[X][Y];
 void PrintString(char str[]);
 
 #endif	/* DISPLAY_H */

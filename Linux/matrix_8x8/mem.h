@@ -12,5 +12,5 @@ void DinMemArray(unsigned char * array_, int length);
 unsigned char * ResultArray(unsigned char array_[], int length);
 void ShowDataInArray(unsigned char * array_, int length);
 void Reverse(unsigned char * array, int countElemnts);
-
+void DualArray(void);
 #endif	/* MEM_H */
