@@ -6,6 +6,13 @@
 #include "font.h"
 #include "display.h"
 
+void TestDoWhile(int c){
+    do{
+        printf("c = %d\n", c);
+    }while(--c);
+}
+
+
 int main(int argc, char* argv[]) {
 
     PrintString("8951");
