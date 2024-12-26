@@ -102,6 +102,7 @@ unsigned char * GetSimvolArray(char num){
 		case '7': simvol = Copy((unsigned char * )simvol_7, 8); break;
 		case '8': simvol = Copy((unsigned char * )simvol_8, 8); break;
 		case '9': simvol = Copy((unsigned char * )simvol_9, 8); break;
+        case 'g': simvol = Copy((unsigned char * )simvol_git, 8); break;
 		default: * simvol = 0xff;
 	}
 

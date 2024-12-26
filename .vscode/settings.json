@@ -4,6 +4,8 @@
         "stdio.h": "c",
         "type_traits": "c",
         "func.h": "c",
-        "unistd.h": "c"
+        "unistd.h": "c",
+        "shape.h": "c",
+        "display.h": "c"
     }
 }

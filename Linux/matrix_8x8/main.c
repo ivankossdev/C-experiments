@@ -12,9 +12,8 @@ void TestDoWhile(int c){
     }while(--c);
 }
 
-
 int main(int argc, char* argv[]) {
-
-    PrintString("8951");
+    
+    PrintString("g", false);
 	return 0;
 } 

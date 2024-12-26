@@ -12,6 +12,6 @@
 #define Y 9
 
 extern unsigned char dspl[X][Y];
-void PrintString(char str[]);
+void PrintString(char str[], bool slp);
 
 #endif	/* DISPLAY_H */
