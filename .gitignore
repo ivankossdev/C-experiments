@@ -3,3 +3,5 @@ ConsoleDisplay/.vs
 HungryDog/.vs
 Arcanoid/.vs
 Struct/.vs
+Linux/matrix_8x8/main
+Linux/matrix_8x8/*.o

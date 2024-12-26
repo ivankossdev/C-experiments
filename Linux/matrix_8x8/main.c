@@ -7,21 +7,28 @@
 #include "display.h"
 
 unsigned char display[4][8] = {
-    {0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000}, 
+    {0b11100000, 0b11100000, 0b11100000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000}, 
     {0b00000000, 0b00000000, 0b00001111, 0b00001000, 0b00001000, 0b00001111, 0b00000000, 0b00000000}, 
     {0b00000000, 0b00000000, 0b11110000, 0b00010000, 0b00010000, 0b11110000, 0b00000000, 0b00000000}, 
-    {0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000}
+    {0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000000, 0b00000111, 0b00000111, 0b00000111}
 }; 
 
-void func(int x, unsigned char disp[][x]){
-    // system("clear");
+void func1(unsigned char disp[][8]){
     for(int i = 0; i < 4; i++){
         printf("%s\n", PrintBits((unsigned char *)disp [i], 8));
     }
 }
 
+void func2(int x, unsigned char disp[]){
+    for(int i = 0; i < 4; i++){
+        printf("%s\n", PrintBits(&disp [x * i], 8));
+    }
+}
+
 int main(int argc, char* argv[]) {
-    func(8, display);
+    system("clear");
+    func1(display);
+    func2(8, &display[0][0]);
     // PrintString("g", false);
 	return 0;
 } 
