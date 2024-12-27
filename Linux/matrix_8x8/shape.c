@@ -53,8 +53,8 @@ char * PrintBits(unsigned char * _array, int length){
         strncat(out, buffer, lengthBuffer);
 
         for(int item = 7; item >=0; item--){
-            if((*(_array + i) >> item) & 1) { sprintf(buffer, "*"); strncat(out, buffer, 1); }
-            else { sprintf(buffer, " "); strncat(out, buffer, 1); };
+            if((*(_array + i) >> item) & 1) { sprintf(buffer, "1"); strncat(out, buffer, 1); }
+            else { sprintf(buffer, "0"); strncat(out, buffer, 1); };
         }
 
         sprintf(buffer, "\n");
