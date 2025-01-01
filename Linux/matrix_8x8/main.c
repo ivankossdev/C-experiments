@@ -29,14 +29,30 @@ char * CreateString(unsigned char myInt){
     return outData;
 }
 
+typedef struct{
+    int x;
+    int y;
+} TCrd;
 
+void InsertToDisplay(TCrd * crd){
+    printf("%d %d \n", crd->x, crd->y);
+    displayNew[crd->y * 4] |= 0x01 << (7 - crd->x);
+}
 
 int main(int argc, char* argv[]) {
     system("clear");
+
+    TCrd dot;
+    dot.x = 1; dot.y = 3;
+    InsertToDisplay(&dot);
+
+    dot.x = 4; dot.y = 7;
+    InsertToDisplay(&dot);
+
     printf("\n");
     int c = 1;
     for(int i = 0; i < 32; i++){
-        printf("%s", CreateString(displayNew[i]));
+        printf("%s ", CreateString(displayNew[i]));
         c++;
         if(c > 4) {
             c = 1;
