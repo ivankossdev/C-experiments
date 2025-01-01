@@ -8,10 +8,12 @@
 #include <stdbool.h>
 #include "shape.h"
 #include "font.h"
-#define X 9
-#define Y 9
+#define COLUMN 4
+#define SIZE 32
 
-extern unsigned char dspl[X][Y];
+extern unsigned char displayNew[SIZE];
 void PrintString(char str[], bool slp);
+char * CreateString(unsigned char myInt);
+void PrintDisplayNew(unsigned char * dsp);
 
 #endif	/* DISPLAY_H */
