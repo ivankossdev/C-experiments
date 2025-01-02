@@ -33,26 +33,20 @@ void InsertDotToDisplay(TCrd * crd){
 }
 
 unsigned char fig0[3] = {
-    0b10010000,
-    0b11100000,
-    0b10010000
+    0b00111000,
+    0b00001000,
+    0b00001000
 };
 
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr){
-    int c = LeftShiftArray(arr, cArr);
     for(int iYcoord = 0; iYcoord < cArr; iYcoord++){
-        
+        int xPosition = 0;
         for(int shXcoord = 7; shXcoord >= 0; shXcoord--){
             int temp = crd->x;
-            if((* (arr + iYcoord) >> shXcoord) & 1) { 
-                crd->x += shXcoord;
-                InsertDotToDisplay(crd);
-                printf("*");
-                crd->x = temp;
-            }
-            else{
-                printf("_");
-            }
+            crd->x += xPosition;
+            if((* (arr + iYcoord) >> shXcoord) & 1) { InsertDotToDisplay(crd); }
+            crd->x = temp;
+            xPosition++;
         }
         printf("\n");
         crd->y++;
@@ -63,7 +57,7 @@ int main(int argc, char* argv[]) {
     system("clear");
 
     TCrd dot;
-    dot.x = 0; dot.y = 4;
+    dot.x = 0; dot.y = 5;
     InsertShapeToDisplay(&dot, fig0, 3);
     PrintDisplayNew(displayNew);
     // InsertDotToDisplay(&dot);
