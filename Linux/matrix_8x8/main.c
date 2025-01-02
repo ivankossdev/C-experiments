@@ -12,7 +12,7 @@ typedef struct{
     int y;
 } TCrd;
 
-void InsertToDisplay(TCrd * crd){
+void InsertDotToDisplay(TCrd * crd){
     int xCoord = 7 - crd->x; 
 
     if(crd->x < 8){
@@ -32,17 +32,46 @@ void InsertToDisplay(TCrd * crd){
     }
 }
 
+unsigned char fig0[3] = {
+    0b10010000,
+    0b11100000,
+    0b10010000
+};
+
+void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr){
+    int c = LeftShiftArray(arr, cArr);
+    for(int iYcoord = 0; iYcoord < cArr; iYcoord++){
+        
+        for(int shXcoord = 7; shXcoord >= 0; shXcoord--){
+            int temp = crd->x;
+            if((* (arr + iYcoord) >> shXcoord) & 1) { 
+                crd->x += shXcoord;
+                InsertDotToDisplay(crd);
+                printf("*");
+                crd->x = temp;
+            }
+            else{
+                printf("_");
+            }
+        }
+        printf("\n");
+        crd->y++;
+    }
+}
+
 int main(int argc, char* argv[]) {
     system("clear");
 
     TCrd dot;
-    dot.x = 0; dot.y = 7;
-    InsertToDisplay(&dot);
-
-    dot.x = 25; 
-    InsertToDisplay(&dot);
-
+    dot.x = 0; dot.y = 4;
+    InsertShapeToDisplay(&dot, fig0, 3);
     PrintDisplayNew(displayNew);
+    // InsertDotToDisplay(&dot);
+
+    // dot.x = 25; 
+    // InsertDotToDisplay(&dot);
+
+    // PrintDisplayNew(displayNew);
 
 	return 0;
 } 

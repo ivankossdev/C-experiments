@@ -15,5 +15,6 @@ extern unsigned char displayNew[SIZE];
 void PrintString(char str[], bool slp);
 char * CreateString(unsigned char myInt);
 void PrintDisplayNew(unsigned char * dsp);
+int LeftShiftArray(unsigned char * array_, int length);
 
 #endif	/* DISPLAY_H */
