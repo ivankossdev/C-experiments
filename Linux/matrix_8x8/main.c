@@ -38,18 +38,28 @@ unsigned char fig0[3] = {
     0b00111000
 };
 
+unsigned char fig1[3] = {
+    0b00111100,
+    0b00000100,
+    0b01111100
+};
+
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr){
+    unsigned char * shArr = calloc((size_t)cArr, sizeof(unsigned char));
+    shArr = LeftShiftArray(arr, cArr);
+
     for(int iYcoord = 0; iYcoord < cArr; iYcoord++){
         int xPosition = 0;
         for(int shXcoord = 7; shXcoord >= 0; shXcoord--){
             int temp = crd->x;
             crd->x += xPosition;
-            if((* (arr + iYcoord) >> shXcoord) & 1) { InsertDotToDisplay(crd); }
+            if((* (shArr + iYcoord) >> shXcoord) & 1) { InsertDotToDisplay(crd); }
             crd->x = temp;
             xPosition++;
         }
         crd->y++;
     }
+    free(shArr);
 }
 
 int main(int argc, char* argv[]) {
@@ -59,13 +69,15 @@ int main(int argc, char* argv[]) {
     dot.x = 0; dot.y = 5;
     InsertShapeToDisplay(&dot, fig0, 3);
     PrintDisplayNew(displayNew);
-    dot.x = 3; dot.y = 6;
-    InsertDotToDisplay(&dot);
+
+    dot.x = 5; dot.y = 5;
+    InsertShapeToDisplay(&dot, fig1, 3);
     PrintDisplayNew(displayNew);
 
-    char * res = PrintBits(LeftShiftArray(fig0, 3), 3);
-    printf("%s", res);
-    free(res);
+    // printf("\n");
+    // char * res = PrintBits(LeftShiftArray(fig1, 3), 3);
+    // printf("%s", res);
+    // free(res);
 
 	return 0;
 } 

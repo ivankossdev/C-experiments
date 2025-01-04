@@ -46,7 +46,7 @@ void PrintDisplayNew(unsigned char * dsp){
     printf("\n");
     int c = 1;
     for(int i = 0; i < SIZE; i++){
-        printf("%s ", CreateString(dsp[i]));
+        printf("%s", CreateString(dsp[i]));
         c++;
         if(c > 4) {
             c = 1;
