@@ -3,7 +3,7 @@
 
 unsigned char * Reverse(unsigned char * _array, int length)
 {
-	unsigned char * res = calloc(length, sizeof(unsigned char));
+	unsigned char * res = calloc((size_t)length, sizeof(unsigned char));
 
 	if(res){
 		for(int i = 0, j = length-1; i < j; i++, j--){
@@ -20,7 +20,7 @@ unsigned char * Reverse(unsigned char * _array, int length)
 
 unsigned char * Rotate(unsigned char * _array, int length){
 
-    unsigned char * res = calloc(length, sizeof(unsigned char));
+    unsigned char * res = calloc((size_t)length, sizeof(unsigned char));
 
     if (res){
         for(int _i = length - 1; _i >= 0; _i--){
@@ -34,7 +34,7 @@ unsigned char * Rotate(unsigned char * _array, int length){
 
 unsigned char * Copy(unsigned char * _array, int length ){
 
-    unsigned char * res = calloc(length, sizeof(unsigned char));
+    unsigned char * res = calloc((size_t)length, sizeof(unsigned char));
 
     for(int i = 0; i < length; i++){
         res[i] = _array[i];
@@ -42,7 +42,9 @@ unsigned char * Copy(unsigned char * _array, int length ){
     return res;
 }
 
-int LeftShiftArray(unsigned char * _array, int length){
+unsigned char * LeftShiftArray(unsigned char * _array, int length){
+
+    unsigned char * arr = calloc((size_t)length, sizeof(unsigned char));
 
     int count = 0;
     bool state = true;
@@ -54,13 +56,13 @@ int LeftShiftArray(unsigned char * _array, int length){
             if((tmp >> 7) & 0x01 ){
                 state = false;
             }
-            _array[i] = tmp;
+            arr[i] = tmp;
         }
         count++;
 
         if(count > 7) state = false;
     } while(state);
-    return count;
+    return arr;
 }
 
 unsigned char * GetSimvolArray(char num){

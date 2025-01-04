@@ -59,9 +59,13 @@ int main(int argc, char* argv[]) {
     dot.x = 0; dot.y = 5;
     InsertShapeToDisplay(&dot, fig0, 3);
     PrintDisplayNew(displayNew);
-    dot.x = 24; dot.y = 7;
+    dot.x = 3; dot.y = 6;
     InsertDotToDisplay(&dot);
     PrintDisplayNew(displayNew);
+
+    char * res = PrintBits(LeftShiftArray(fig0, 3), 3);
+    printf("%s", res);
+    free(res);
 
 	return 0;
 } 
