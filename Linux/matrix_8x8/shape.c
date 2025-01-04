@@ -32,6 +32,7 @@ unsigned char * Rotate(unsigned char * _array, int length){
     return res;
 }
 
+
 unsigned char * Copy(unsigned char * _array, int length ){
 
     unsigned char * res = calloc((size_t)length, sizeof(unsigned char));
@@ -41,6 +42,7 @@ unsigned char * Copy(unsigned char * _array, int length ){
     }
     return res;
 }
+
 
 unsigned char * LeftShiftArray(unsigned char * _array, int length){
 
@@ -64,6 +66,7 @@ unsigned char * LeftShiftArray(unsigned char * _array, int length){
     } while(state);
     return arr;
 }
+
 
 unsigned char * GetSimvolArray(char num){
 	unsigned char * simvol = calloc(8, sizeof(unsigned char));

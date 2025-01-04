@@ -11,10 +11,17 @@
 #define COLUMN 4
 #define SIZE 32
 
+typedef struct{
+    int x;
+    int y;
+} TCrd;
+
 extern unsigned char displayNew[SIZE];
 void PrintString(char str[], bool slp);
 char * CreateString(unsigned char myInt);
 void PrintDisplayNew(unsigned char * dsp);
 char * PrintBits(unsigned char * _array, int length);
+void InsertDotToDisplay(TCrd * crd);
+void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr);
 
 #endif	/* DISPLAY_H */
