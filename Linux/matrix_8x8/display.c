@@ -34,7 +34,7 @@ void PrintString(char str[], bool slp){
 
 char * CreateString(unsigned char myInt){
     char buffer[2] = {'\0'}; 
-    char * outData = calloc((size_t)9, sizeof(unsigned char));
+    char * outData = calloc(9, sizeof(unsigned char));
 
     for(int item = 7; item >=0; item--){
         if(myInt >> item & 1) { sprintf(buffer, "*"); strncat(outData, buffer, 1);}
@@ -118,17 +118,18 @@ void InsertDotToDisplay(TCrd * crd, bool dotOn){
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert){
     unsigned char * shArr = calloc((size_t)cArr, sizeof(unsigned char));
     shArr = LeftShiftArray(arr, cArr);
-
+    int tempY = crd->y;
     for(int iYcoord = 0; iYcoord < cArr; iYcoord++){
         int xPosition = 0;
         for(int shXcoord = 7; shXcoord >= 0; shXcoord--){
-            int temp = crd->x;
+            int tempX = crd->x;
             crd->x += xPosition;
             if((* (shArr + iYcoord) >> shXcoord) & 1) { InsertDotToDisplay(crd, insert); }
-            crd->x = temp;
+            crd->x = tempX;
             xPosition++;
         }
         crd->y++;
     }
+    crd->y = tempY;
     free(shArr);
 }
