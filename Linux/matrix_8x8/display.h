@@ -22,6 +22,6 @@ char * CreateString(unsigned char myInt);
 void PrintDisplayNew(unsigned char * dsp);
 char * PrintBits(unsigned char * _array, int length);
 void InsertDotToDisplay(TCrd * crd, bool dotOn);
-void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr);
+void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert);
 
 #endif	/* DISPLAY_H */

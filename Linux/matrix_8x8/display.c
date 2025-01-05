@@ -3,14 +3,14 @@
 #include <stdbool.h>
 
 unsigned char displayNew[SIZE] = {
-    0b11100000, 0b00000000, 0b00000000, 0b00000000,
-    0b11100000, 0b00000000, 0b00000000, 0b00000000,
-    0b11100000, 0b00001111, 0b11110000, 0b00000000,
-    0b00000000, 0b00001000, 0b00010000, 0b00000000,
-    0b00000000, 0b00001000, 0b00010000, 0b00000000,
-    0b00000000, 0b00001111, 0b11110000, 0b00000111,
-    0b00000000, 0b00000000, 0b00000000, 0b00000111,
-    0b00000000, 0b00000000, 0b00000000, 0b00000111     
+    0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    0b00000000, 0b00000000, 0b00000000, 0b00000000     
 }; 
 
 
@@ -112,13 +112,10 @@ void InsertDotToDisplay(TCrd * crd, bool dotOn){
         else
             displayNew[crd->y * COLUMN + 3] &= ~(0x01 << (xCoord + 24));
     }
-    else{
-        printf("%d\n", crd->x);
-    }
 }
 
 
-void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr){
+void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert){
     unsigned char * shArr = calloc((size_t)cArr, sizeof(unsigned char));
     shArr = LeftShiftArray(arr, cArr);
 
@@ -127,7 +124,7 @@ void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr){
         for(int shXcoord = 7; shXcoord >= 0; shXcoord--){
             int temp = crd->x;
             crd->x += xPosition;
-            if((* (shArr + iYcoord) >> shXcoord) & 1) { InsertDotToDisplay(crd, true); }
+            if((* (shArr + iYcoord) >> shXcoord) & 1) { InsertDotToDisplay(crd, insert); }
             crd->x = temp;
             xPosition++;
         }
