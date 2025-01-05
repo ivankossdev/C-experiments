@@ -92,25 +92,25 @@ void InsertDotToDisplay(TCrd * crd, bool dotOn){
         if(dotOn)
             displayNew[crd->y * COLUMN] |= 0x01 << (xCoord);
         else
-            displayNew[crd->y * COLUMN] ^= 0x01 << (xCoord);
+            displayNew[crd->y * COLUMN] &= ~(0x01 << (xCoord));
     }
     else if(crd->x >= 8 && crd->x < 16){
         if(dotOn)
             displayNew[crd->y * COLUMN + 1] |= 0x01 << (xCoord + 8);
         else 
-            displayNew[crd->y * COLUMN + 1] ^= 0x01 << (xCoord + 8);
+            displayNew[crd->y * COLUMN + 1] &= ~(0x01 << (xCoord + 8));
     }
     else if(crd->x >= 16 && crd->x < 24){
         if(dotOn)
             displayNew[crd->y * COLUMN + 2] |= 0x01 << (xCoord + 16);
         else
-            displayNew[crd->y * COLUMN + 2] ^= 0x01 << (xCoord + 16);
+            displayNew[crd->y * COLUMN + 2] &= ~(0x01 << (xCoord + 16));
     }
     else if(crd->x >= 24 && crd->x < 32){
         if(dotOn)
             displayNew[crd->y * COLUMN + 3] |= 0x01 << (xCoord + 24);
         else
-            displayNew[crd->y * COLUMN + 3] ^= 0x01 << (xCoord + 24);
+            displayNew[crd->y * COLUMN + 3] &= ~(0x01 << (xCoord + 24));
     }
     else{
         printf("%d\n", crd->x);
