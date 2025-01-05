@@ -21,7 +21,7 @@ void PrintString(char str[], bool slp);
 char * CreateString(unsigned char myInt);
 void PrintDisplayNew(unsigned char * dsp);
 char * PrintBits(unsigned char * _array, int length);
-void InsertDotToDisplay(TCrd * crd);
+void InsertDotToDisplay(TCrd * crd, bool dotOn);
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr);
 
 #endif	/* DISPLAY_H */

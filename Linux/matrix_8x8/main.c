@@ -29,12 +29,14 @@ int main(int argc, char* argv[]) {
 
     dot.x = 5; dot.y = 5;
     InsertShapeToDisplay(&dot, fig1, 3);
+    dot.x = 1, dot.y = 1;
+    InsertDotToDisplay(&dot, false);
     PrintDisplayNew(displayNew);
 
-    // printf("\n");
-    // char * res = PrintBits(LeftShiftArray(fig1, 3), 3);
-    // printf("%s", res);
-    // free(res);
+    printf("\n");
+    char * res = PrintBits(LeftShiftArray(fig1, 3), 3);
+    printf("%s", res);
+    free(res);
 
 	return 0;
 } 

@@ -3,11 +3,11 @@
 #include <stdbool.h>
 
 unsigned char displayNew[SIZE] = {
-    0b11100000, 0b00000000, 0b00000000, 0b10000000,
-    0b11100000, 0b00000000, 0b00000000, 0b11000000,
-    0b11100000, 0b00001111, 0b11110000, 0b11100000,
-    0b00000000, 0b00001000, 0b00010000, 0b11000000,
-    0b00000000, 0b00001000, 0b00010000, 0b10000000,
+    0b11100000, 0b00000000, 0b00000000, 0b00000000,
+    0b11100000, 0b00000000, 0b00000000, 0b00000000,
+    0b11100000, 0b00001111, 0b11110000, 0b00000000,
+    0b00000000, 0b00001000, 0b00010000, 0b00000000,
+    0b00000000, 0b00001000, 0b00010000, 0b00000000,
     0b00000000, 0b00001111, 0b11110000, 0b00000111,
     0b00000000, 0b00000000, 0b00000000, 0b00000111,
     0b00000000, 0b00000000, 0b00000000, 0b00000111     
@@ -70,8 +70,8 @@ char * PrintBits(unsigned char * _array, int length){
         strncat(out, buffer, lengthBuffer);
 
         for(int item = 7; item >=0; item--){
-            if((*(_array + i) >> item) & 1) { sprintf(buffer, "*"); strncat(out, buffer, 1); }
-            else { sprintf(buffer, "."); strncat(out, buffer, 1); }
+            if((*(_array + i) >> item) & 1) { sprintf(buffer, "1"); strncat(out, buffer, 1); }
+            else { sprintf(buffer, "0"); strncat(out, buffer, 1); }
         }
 
         sprintf(buffer, "\n");
@@ -85,20 +85,32 @@ char * PrintBits(unsigned char * _array, int length){
 }
 
 
-void InsertDotToDisplay(TCrd * crd){
+void InsertDotToDisplay(TCrd * crd, bool dotOn){
     int xCoord = 7 - crd->x; 
 
     if(crd->x < 8){
-        displayNew[crd->y * COLUMN] |= 0x01 << (xCoord);
+        if(dotOn)
+            displayNew[crd->y * COLUMN] |= 0x01 << (xCoord);
+        else
+            displayNew[crd->y * COLUMN] ^= 0x01 << (xCoord);
     }
     else if(crd->x >= 8 && crd->x < 16){
-        displayNew[crd->y * COLUMN + 1] |= 0x01 << (xCoord + 8);
+        if(dotOn)
+            displayNew[crd->y * COLUMN + 1] |= 0x01 << (xCoord + 8);
+        else 
+            displayNew[crd->y * COLUMN + 1] ^= 0x01 << (xCoord + 8);
     }
     else if(crd->x >= 16 && crd->x < 24){
-        displayNew[crd->y * COLUMN + 2] |= 0x01 << (xCoord + 16);
+        if(dotOn)
+            displayNew[crd->y * COLUMN + 2] |= 0x01 << (xCoord + 16);
+        else
+            displayNew[crd->y * COLUMN + 2] ^= 0x01 << (xCoord + 16);
     }
     else if(crd->x >= 24 && crd->x < 32){
-        displayNew[crd->y * COLUMN + 3] |= 0x01 << (xCoord + 24);
+        if(dotOn)
+            displayNew[crd->y * COLUMN + 3] |= 0x01 << (xCoord + 24);
+        else
+            displayNew[crd->y * COLUMN + 3] ^= 0x01 << (xCoord + 24);
     }
     else{
         printf("%d\n", crd->x);
@@ -115,7 +127,7 @@ void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr){
         for(int shXcoord = 7; shXcoord >= 0; shXcoord--){
             int temp = crd->x;
             crd->x += xPosition;
-            if((* (shArr + iYcoord) >> shXcoord) & 1) { InsertDotToDisplay(crd); }
+            if((* (shArr + iYcoord) >> shXcoord) & 1) { InsertDotToDisplay(crd, true); }
             crd->x = temp;
             xPosition++;
         }
