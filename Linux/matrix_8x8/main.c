@@ -17,17 +17,17 @@ unsigned char fig1[3] = {
 int main(int argc, char* argv[]) {
     system("clear");
 
-    TCrd dot;
+    TCrd crd_fig1;
     PrintDisplayNew(displayNew);
 
     usleep(100000);
     system("clear");
 
     for(int i = 0; i < 27; i++){    
-        dot.x = i; dot.y = 3;
-        InsertShapeToDisplay(&dot, fig1, 3, true); 
+        crd_fig1.x = i; crd_fig1.y = 3;
+        InsertShapeToDisplay(&crd_fig1, fig1, 3, true); 
         PrintDisplayNew(displayNew);
-        InsertShapeToDisplay(&dot, fig1, 3, false); 
+        InsertShapeToDisplay(&crd_fig1, fig1, 3, false); 
         if(i < 26){
             usleep(100000);
             system("clear");
@@ -36,10 +36,11 @@ int main(int argc, char* argv[]) {
     usleep(100000);
     system("clear");
     for(int i = 26; i >= 0; i--){    
-        dot.x = i; dot.y = 3;
-        InsertShapeToDisplay(&dot, fig1, 3, true); 
+        crd_fig1.x = i; crd_fig1.y = 3;
+        if(i < 13) crd_fig1.y = 2;
+        InsertShapeToDisplay(&crd_fig1, fig1, 3, true); 
         PrintDisplayNew(displayNew);
-        InsertShapeToDisplay(&dot, fig1, 3, false); 
+        InsertShapeToDisplay(&crd_fig1, fig1, 3, false); 
         if(i > 0){
             usleep(100000);
             system("clear");
