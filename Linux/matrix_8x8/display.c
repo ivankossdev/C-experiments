@@ -44,7 +44,7 @@ char * CreateString(unsigned char myInt){
 }
 
 
-void PrintDisplayNew(unsigned char * dsp){
+void ShowDisplayNew(unsigned char * dsp){
     printf("\n");
     int c = 1;
     for(int i = 0; i < SIZE; i++){
@@ -132,4 +132,10 @@ void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert
     }
     crd->y = tempY;
     free(shArr);
+}
+
+void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape){
+    InsertShapeToDisplay(crd_, shape, cntShape, true); 
+    ShowDisplayNew(displayNew);
+    InsertShapeToDisplay(crd_, shape, cntShape, false); 
 }
