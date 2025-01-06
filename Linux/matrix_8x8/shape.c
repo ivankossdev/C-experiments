@@ -33,17 +33,6 @@ unsigned char * Rotate(unsigned char * _array, int length){
 }
 
 
-unsigned char * Copy(unsigned char * _array, int length ){
-
-    unsigned char * res = calloc((size_t)length, sizeof(unsigned char));
-
-    for(int i = 0; i < length; i++){
-        res[i] = _array[i];
-    }
-    return res;
-}
-
-
 unsigned char * LeftShiftArray(unsigned char * _array, int length){
 
     unsigned char * arr = calloc((size_t)length, sizeof(unsigned char));
@@ -72,17 +61,16 @@ unsigned char * GetSimvolArray(char num){
 	unsigned char * simvol = calloc(8, sizeof(unsigned char));
 
 	switch(num){
-		case '0': simvol = Copy((unsigned char * )simvol_0, 8); break;
-		case '1': simvol = Copy((unsigned char * )simvol_1, 8); break;
-		case '2': simvol = Copy((unsigned char * )simvol_2, 8); break;
-		case '3': simvol = Copy((unsigned char * )simvol_3, 8); break;
-		case '4': simvol = Copy((unsigned char * )simvol_4, 8); break;
-		case '5': simvol = Copy((unsigned char * )simvol_5, 8); break;
-		case '6': simvol = Copy((unsigned char * )simvol_6, 8); break;
-		case '7': simvol = Copy((unsigned char * )simvol_7, 8); break;
-		case '8': simvol = Copy((unsigned char * )simvol_8, 8); break;
-		case '9': simvol = Copy((unsigned char * )simvol_9, 8); break;
-        case 'g': simvol = Copy((unsigned char * )simvol_git, 8); break;
+		case '0': simvol = (unsigned char * )simvol_0; break;
+		case '1': simvol = (unsigned char * )simvol_1; break;
+		case '2': simvol = (unsigned char * )simvol_2; break;
+		case '3': simvol = (unsigned char * )simvol_3; break;
+		case '4': simvol = (unsigned char * )simvol_4; break;
+		case '5': simvol = (unsigned char * )simvol_5; break;
+		case '6': simvol = (unsigned char * )simvol_6; break;
+		case '7': simvol = (unsigned char * )simvol_7; break;
+		case '8': simvol = (unsigned char * )simvol_8; break;
+		case '9': simvol = (unsigned char * )simvol_9; break;
 		default: * simvol = 0xff;
 	}
 
