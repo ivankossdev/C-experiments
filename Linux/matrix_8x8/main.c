@@ -24,20 +24,21 @@ void TestShiftOneShape(void){
             crd.x = i; crd.y = 0;
             ShowDisplayAndClear(&crd, GetSimvolArray(c + '0'), 8);
             if(i > 0){
-                usleep(100000);
+                usleep(50000);
+                system("clear");
             }
         }
+        system("clear");
     }
-}
-
-void InsertStringToDisplay(TCrd * crd ,char * str){
-
 }
 
 int main(int argc, char* argv[]) {
     system("clear");
-    TCrd crd_str;
+    TestShiftOneShape();
 
-    InsertStringToDisplay(&crd_str, "123");
+    TCrd crd_str;
+    crd_str.x = 0; crd_str.y = 0;
+    InsertStringToDisplay(&crd_str, "01234");
+    ShowDisplayNew(displayNew);
 	return 0;
 } 

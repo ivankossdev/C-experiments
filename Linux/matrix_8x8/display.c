@@ -37,7 +37,7 @@ char * CreateString(unsigned char myInt){
     char * outData = calloc(9, sizeof(unsigned char));
 
     for(int item = 7; item >=0; item--){
-        if(myInt >> item & 1) { sprintf(buffer, "*"); strncat(outData, buffer, 1);}
+        if(myInt >> item & 1) { sprintf(buffer, "@"); strncat(outData, buffer, 1);}
         else { sprintf(buffer, "."); strncat(outData, buffer, 1); };
     }
     return outData;
@@ -134,8 +134,21 @@ void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert
     free(shArr);
 }
 
+
 void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape){
     InsertShapeToDisplay(crd_, shape, cntShape, true); 
     ShowDisplayNew(displayNew);
     InsertShapeToDisplay(crd_, shape, cntShape, false); 
+}
+
+
+void InsertStringToDisplay(TCrd * crd_ ,char * str){
+    int i = 0;
+    do{
+        InsertShapeToDisplay(crd_, GetSimvolArray(str[i]), 8, true); 
+        if(str[i] == '1') crd_->x += 4;
+        else crd_->x += 6;
+        i++;
+    }while(str[i] != '\0');
+    printf("\n");
 }
