@@ -14,6 +14,7 @@ unsigned char fig1[3] = {
     0b01111110
 };
 
+
 void TestShiftOneShape(void){
     TCrd crd;
     ShowDisplayNew(displayNew);
@@ -32,13 +33,50 @@ void TestShiftOneShape(void){
     }
 }
 
+
+int ShiftOneStep(void){
+    unsigned char nextCol[4];
+    int row = 0;
+    int col = 4; 
+
+    int count = 7;
+    do{
+        int _col = row + col;
+        int nx = 0;
+
+        for(int i = row; i < _col; i++) {
+            unsigned char temp = displayNew[i];
+            nextCol[nx] = displayNew[i] & 0x01;
+            displayNew[i] = temp >> 1;  
+            row++; nx++;
+        }
+
+        nx = 0;
+        for(int i = row; i < _col; i++) {
+            if(i < _col) displayNew[i + 1] |= nextCol[nx] << 7;
+            nx++;
+        }
+        
+    }while(count--);
+        
+
+
+    return 0;
+}
+
 int main(int argc, char* argv[]) {
     system("clear");
-    TestShiftOneShape();
 
     TCrd crd_str;
     crd_str.x = 0; crd_str.y = 0;
-    InsertStringToDisplay(&crd_str, "01234");
+    InsertStringToDisplay(&crd_str, "021");
     ShowDisplayNew(displayNew);
+
+    ShiftOneStep();
+    ShowDisplayNew(displayNew);
+
+    ShiftOneStep();
+    ShowDisplayNew(displayNew);
+
 	return 0;
 } 
