@@ -152,3 +152,30 @@ void InsertStringToDisplay(TCrd * crd_ ,char * str){
     }while(str[i] != '\0');
     printf("\n");
 }
+
+
+void InserNextTailSegment(int row, int col, unsigned char * nextCol){
+    int nx = 0;
+    for(int a = row; a < col; a++) {
+        if((a + 1) < col) displayNew[a + 1] |= (nextCol[nx] << 7);
+        nx++;
+    }
+}
+
+int ShiftOneStep(void){
+    int row = 0; int col = 4; int count = 7;
+    do{
+        int _col = row + col;
+        int nx = 0;
+        unsigned char nextCol[4];
+
+        for(int i = row; i < _col; i++) {
+            nextCol[nx] = displayNew[i] & 0x01;
+            displayNew[i] = displayNew[i] >> 1;  
+            row++; nx++;
+        }
+
+        InserNextTailSegment(row - col, _col, nextCol);
+    }while(count--);
+    return 0;
+}

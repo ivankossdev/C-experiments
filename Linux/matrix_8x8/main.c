@@ -20,7 +20,7 @@ void TestShiftOneShape(void){
     ShowDisplayNew(displayNew);
     usleep(100000);
 
-    for(int c = 0; c < 10; c++){
+    for(int c = 0; c < 5; c++){
         for(int i = 31; i >= 0; i--){    
             crd.x = i; crd.y = 0;
             ShowDisplayAndClear(&crd, GetSimvolArray(c + '0'), 8);
@@ -33,50 +33,25 @@ void TestShiftOneShape(void){
     }
 }
 
-
-int ShiftOneStep(void){
-    unsigned char nextCol[4];
-    int row = 0;
-    int col = 4; 
-
-    int count = 7;
-    do{
-        int _col = row + col;
-        int nx = 0;
-
-        for(int i = row; i < _col; i++) {
-            unsigned char temp = displayNew[i];
-            nextCol[nx] = displayNew[i] & 0x01;
-            displayNew[i] = temp >> 1;  
-            row++; nx++;
-        }
-
-        nx = 0;
-        for(int i = row; i < _col; i++) {
-            if(i < _col) displayNew[i + 1] |= nextCol[nx] << 7;
-            nx++;
-        }
-        
-    }while(count--);
-        
-
-
-    return 0;
-}
-
 int main(int argc, char* argv[]) {
     system("clear");
-
+    TestShiftOneShape();
     TCrd crd_str;
     crd_str.x = 0; crd_str.y = 0;
-    InsertStringToDisplay(&crd_str, "021");
+    InsertStringToDisplay(&crd_str, "01234");
     ShowDisplayNew(displayNew);
+    
+    usleep(250000);
+    system("clear");
 
-    ShiftOneStep();
-    ShowDisplayNew(displayNew);
-
-    ShiftOneStep();
-    ShowDisplayNew(displayNew);
+    for(int c = 0; c < 27; c++){
+        ShiftOneStep();
+        ShowDisplayNew(displayNew);
+        if(c < 26){
+            usleep(250000);
+            system("clear");
+        }
+    }
 
 	return 0;
 } 
