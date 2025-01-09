@@ -166,20 +166,27 @@ int CheckEnd(unsigned char data){
     return (data & 0x01) ? 1 : 0;
 }
 
-int ShiftOneStep(void){
+int ShiftOneBit(void){
     int row = 0; int col = 4; int count = 7; 
     int exit = 0;
     do{
         int _col = row + col; int lastSegment = _col - 1;
         int nx = 0;
-        unsigned char nextCol[4];
 
+        /* Буфер сдвига  */
+        unsigned char shiftBuffer[4];
+        
+        /* Сдвиг влево по 1 биту построчно _col - сегмент (колонка), row - строка */
         for(int i = row; i < _col; i++) {
-            nextCol[nx] = CheckEnd(displayNew[i]); 
+            shiftBuffer[nx] = CheckEnd(displayNew[i]); 
             displayNew[i] = displayNew[i] >> 1;  
             row++; nx++;
         }
-        InserNextTailSegment(row - col, _col, nextCol);
+
+        /* Переносит Bit[1]_last -> Bit[7]_next*/
+        InserNextTailSegment(row - col, _col, shiftBuffer);
+        
+        /* Проверяет достигла ли строка x = 31 */
         if(CheckEnd(displayNew[lastSegment])){ exit = 1; } 
     }while(count--);
     return exit;

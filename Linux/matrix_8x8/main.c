@@ -38,14 +38,14 @@ int main(int argc, char* argv[]) {
     // TestShiftOneShape();
     TCrd crd_str;
     crd_str.x = 0; crd_str.y = 0;
-    InsertStringToDisplay(&crd_str, "01234");
+    InsertStringToDisplay(&crd_str, "100");
     ShowDisplayNew(displayNew);
     
     usleep(250000);
     system("clear");
 
     for(int c = 0; c < 27; c++){
-        if(ShiftOneStep()) {
+        if(ShiftOneBit()) {
             ShowDisplayNew(displayNew);
             break;
         }
