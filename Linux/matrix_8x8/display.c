@@ -174,7 +174,7 @@ int CheckEnd(unsigned char data){
     return (data & 0x01) ? 1 : 0;
 }
 
-int ShiftOneBit(void){
+int ShiftOneBit(bool stop){
     int row = 0; int col = 4; int count = 7; 
     int exit = 0;
     do{
@@ -194,8 +194,17 @@ int ShiftOneBit(void){
         /* Переносит Bit[1]_last -> Bit[7]_next*/
         InsertLastBitToNextSeg(row - col, _col, shiftBuffer);
         
-        /* Проверяет достигла ли строка x = 31 */
-        if(CheckEnd(displayNew[lastSegment])){ exit = 1; } 
+        if(stop)
+            /* Проверяет достигла ли строка x = 31 */
+            if(CheckEnd(displayNew[lastSegment])){ exit = 1; } 
+        
     }while(count--);
     return exit;
+}
+
+void ClearDisplay(void){
+    int c = SIZE;
+    do{
+        displayNew[c] = '\0';
+    }while(--c);
 }

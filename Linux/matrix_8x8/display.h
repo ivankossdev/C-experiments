@@ -25,6 +25,7 @@ void InsertDotToDisplay(TCrd * crd, bool dotOn);
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert);
 void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape);
 void InsertStringToDisplay(TCrd * crd_ ,char * str);
-int ShiftOneBit(void);
+int ShiftOneBit(bool stop);
+void ClearDisplay(void);
 
 #endif	/* DISPLAY_H */
