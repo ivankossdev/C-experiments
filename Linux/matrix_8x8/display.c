@@ -3,13 +3,21 @@
 #include <stdbool.h>
 
 unsigned char displayNew[SIZE] = {
+    /*       0           1           2           3 */
+    0b00000000, 0b00000000, 0b00000000, 0b00000000, 
+    /*       4           5           6           7 */
     0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    /*       8           9          10          11 */
+    0b00000000, 0b00000000, 0b00000000, 0b00000000, 
+    /*      12          13          14          15 */
     0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    /*      16          17          18          19 */
     0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    /*      20          21          22          23 */
     0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    /*      24          25          26          27 */
     0b00000000, 0b00000000, 0b00000000, 0b00000000,
-    0b00000000, 0b00000000, 0b00000000, 0b00000000,
-    0b00000000, 0b00000000, 0b00000000, 0b00000000,
+    /*      28          29          30          31 */
     0b00000000, 0b00000000, 0b00000000, 0b00000000     
 }; 
 
@@ -143,18 +151,18 @@ void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape){
 
 
 void InsertStringToDisplay(TCrd * crd_ ,char * str){
+    /* Вставляет сторку по кординатам x y*/
     int i = 0;
     do{
         InsertShapeToDisplay(crd_, GetSimvolArray(str[i]), 8, true); 
-        if(str[i] == '1') crd_->x += 4;
-        else crd_->x += 6;
+        if(str[i] == '1') crd_->x += 4; /* Ширина символов "1" 3 точки */
+        else crd_->x += 6;              /* Ширина символов остальные 5 точек */
         i++;
     }while(str[i] != '\0');
-    printf("\n");
 }
 
 
-void InserNextTailSegment(int row, int col, unsigned char * nextCol){
+void InsertLastBitToNextSeg(int row, int col, unsigned char * nextCol){
     int nx = 0;
     for(int a = row; a < col; a++) {
         if((a + 1) < col) displayNew[a + 1] |= (nextCol[nx] << 7);
@@ -184,7 +192,7 @@ int ShiftOneBit(void){
         }
 
         /* Переносит Bit[1]_last -> Bit[7]_next*/
-        InserNextTailSegment(row - col, _col, shiftBuffer);
+        InsertLastBitToNextSeg(row - col, _col, shiftBuffer);
         
         /* Проверяет достигла ли строка x = 31 */
         if(CheckEnd(displayNew[lastSegment])){ exit = 1; } 
