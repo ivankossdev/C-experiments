@@ -203,8 +203,8 @@ int ShiftOneBit(bool stop){
 }
 
 void ClearDisplay(void){
-    int c = SIZE;
+    int c = SIZE - 1;
     do{
         displayNew[c] = '\0';
-    }while(--c);
+    }while(c--);
 }

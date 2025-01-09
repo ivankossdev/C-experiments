@@ -1,6 +1,15 @@
 #include "shape.h"
 #include "font.h"
 
+unsigned char ReverseChar(unsigned char ch){
+    unsigned char rv = 0;
+    for(int i = 0, t = 7; i < 8; i++, t--){
+        rv |= ((ch >> i) & 0x01) << t;
+    }
+    
+    return rv;
+}
+
 unsigned char * Reverse(unsigned char * _array, int length)
 {
 	unsigned char * res = calloc((size_t)length, sizeof(unsigned char));
