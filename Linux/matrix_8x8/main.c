@@ -9,10 +9,10 @@
 
 
 unsigned char fig1[4] = {
-    0b01111110,
-    0b01000010,
-    0b01000010,
-    0b01111110
+    0b11111000,
+    0b00001111,
+    0b00001111,
+    0b11111000
 };
 
 
@@ -30,10 +30,11 @@ void TestShiftOneShape(void){
 }
 
 unsigned char ReverseChar(unsigned char ch){
-    unsigned char rv;
+    unsigned char rv = 0;
     for(int i = 0, t = 7; i < 8; i++, t--){
         rv |= ((ch >> i) & 0x01) << t;
     }
+    
     return rv;
 }
 
@@ -51,11 +52,10 @@ int main(int argc, char* argv[]) {
 
     ClearDisplay();
     TestShiftOneShape();
-
-    printf("%s\n", CreateString(ReverseChar(0x01)));
-    printf("%s\n", CreateString(ReverseChar(0x02)));
-    printf("%s\n", CreateString(ReverseChar(0x0f)));
-    printf("%s\n", CreateString(ReverseChar(0xf0)));
+    
+    for(int i = 0; i < 5; i++){
+        printf("%s\n", CreateString(ReverseChar(fig1[i])));
+    }
 
 	return 0;
 } 
