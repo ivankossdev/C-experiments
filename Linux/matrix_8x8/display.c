@@ -162,20 +162,25 @@ void InserNextTailSegment(int row, int col, unsigned char * nextCol){
     }
 }
 
+int CheckEnd(unsigned char data){
+    return (data & 0x01) ? 1 : 0;
+}
+
 int ShiftOneStep(void){
-    int row = 0; int col = 4; int count = 7;
+    int row = 0; int col = 4; int count = 7; 
+    int exit = 0;
     do{
-        int _col = row + col;
+        int _col = row + col; int lastSegment = _col - 1;
         int nx = 0;
         unsigned char nextCol[4];
 
         for(int i = row; i < _col; i++) {
-            nextCol[nx] = displayNew[i] & 0x01;
+            nextCol[nx] = CheckEnd(displayNew[i]); 
             displayNew[i] = displayNew[i] >> 1;  
             row++; nx++;
         }
-
         InserNextTailSegment(row - col, _col, nextCol);
+        if(CheckEnd(displayNew[lastSegment])){ exit = 1; } 
     }while(count--);
-    return 0;
+    return exit;
 }

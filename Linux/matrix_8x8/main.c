@@ -35,7 +35,7 @@ void TestShiftOneShape(void){
 
 int main(int argc, char* argv[]) {
     system("clear");
-    TestShiftOneShape();
+    // TestShiftOneShape();
     TCrd crd_str;
     crd_str.x = 0; crd_str.y = 0;
     InsertStringToDisplay(&crd_str, "01234");
@@ -45,7 +45,10 @@ int main(int argc, char* argv[]) {
     system("clear");
 
     for(int c = 0; c < 27; c++){
-        ShiftOneStep();
+        if(ShiftOneStep()) {
+            ShowDisplayNew(displayNew);
+            break;
+        }
         ShowDisplayNew(displayNew);
         if(c < 26){
             usleep(250000);
