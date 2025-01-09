@@ -9,10 +9,10 @@
 
 
 unsigned char fig1[4] = {
-    0b11111000,
-    0b00001111,
-    0b00001111,
-    0b11111000
+    0b11111001,
+    0b10001111,
+    0b10001111,
+    0b11111001
 };
 
 
@@ -52,10 +52,17 @@ int main(int argc, char* argv[]) {
 
     ClearDisplay();
     TestShiftOneShape();
-    
-    for(int i = 0; i < 5; i++){
-        printf("%s\n", CreateString(ReverseChar(fig1[i])));
+    crd_str.x = 0; crd_str.y = 2;
+    InsertShapeToDisplay(&crd_str, fig1, 4, true); 
+
+    for(int i = 0; i < 4; i++){
+        fig1[i] = ReverseChar(fig1[i]);
     }
 
+    system("clear");
+    
+    crd_str.x = 8; crd_str.y = 2;
+    InsertShapeToDisplay(&crd_str, fig1, 4, true); 
+    ShowDisplayNew(displayNew);
 	return 0;
 } 
