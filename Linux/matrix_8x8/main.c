@@ -48,7 +48,7 @@ int main(int argc, char* argv[]) {
         ShowDisplayNew(displayNew);
         usleep(200000);
         system("clear");
-    }while(ShiftOneBit(true) != 1);
+    }while(ShiftOneBit(STOP) != 1);
 
     ClearDisplay();
     TestShiftOneShape();

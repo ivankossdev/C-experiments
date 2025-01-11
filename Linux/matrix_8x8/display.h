@@ -10,6 +10,8 @@
 #include "font.h"
 #define COLUMN 4
 #define SIZE 32
+#define STOP true
+#define NOT_STOP false
 
 typedef struct{
     int x;
