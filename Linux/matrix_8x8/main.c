@@ -42,13 +42,16 @@ int main(int argc, char* argv[]) {
     system("clear");
     TCrd crd_str;
     crd_str.x = 0; crd_str.y = 0;
-    InsertStringToDisplay(&crd_str, "98761");
+    InsertStringToDisplay(&crd_str, "90061"); 
 
+    int c = 0;
     do{
         ShowDisplayNew(displayNew);
+        if(c > 32) { usleep(500000); system("clear"); break; }
         usleep(200000);
         system("clear");
-    }while(ShiftOneBit(STOP) != 1);
+        c++;
+    }while(ShiftOneBit(NOT_STOP) != 1);
 
     ClearDisplay();
     TestShiftOneShape();

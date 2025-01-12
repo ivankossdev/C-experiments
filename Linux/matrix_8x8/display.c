@@ -170,6 +170,15 @@ void InsertLastBitToNextSeg(int row, int col, unsigned char * nextCol){
     }
 }
 
+void InsertStartBitSeg(void){
+    int index = 4; int countDisplay = 0; int count = 3;
+    do{
+        if(countDisplay > 28) break;
+        displayNew[countDisplay] |= (displayNew[count] & 1) << 7;
+        countDisplay += index; count += index;
+    }while(true);
+}
+
 int CheckEnd(unsigned char data){
     return (data & 0x01) ? 1 : 0;
 }
@@ -193,10 +202,12 @@ int ShiftOneBit(bool stop){
 
         /* Переносит Bit[1]_last -> Bit[7]_next*/
         InsertLastBitToNextSeg(row - col, _col, shiftBuffer);
+        InsertStartBitSeg();
         
         if(stop)
             /* Проверяет достигла ли строка x = 31 */
             if(CheckEnd(displayNew[lastSegment])){ exit = 1; } 
+
         
     }while(count--);
     return exit;
