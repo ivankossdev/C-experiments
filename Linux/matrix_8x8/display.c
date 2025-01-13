@@ -144,9 +144,9 @@ void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert
 
 
 void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape){
-    InsertShapeToDisplay(crd_, shape, cntShape, true); 
+    InsertShapeToDisplay(crd_, shape, cntShape, DOT_ON); 
     ShowDisplayNew(displayNew);
-    InsertShapeToDisplay(crd_, shape, cntShape, false); 
+    InsertShapeToDisplay(crd_, shape, cntShape, DOT_OFF); 
 }
 
 
@@ -154,7 +154,7 @@ void InsertStringToDisplay(TCrd * crd_ ,char * str){
     /* Вставляет сторку по кординатам x y*/
     int i = 0;
     do{
-        InsertShapeToDisplay(crd_, GetSimvolArray(str[i]), 8, true); 
+        InsertShapeToDisplay(crd_, GetSimvolArray(str[i]), 8, DOT_ON); 
         if(str[i] == '1') crd_->x += 4; /* Ширина символов "1" 3 точки */
         else crd_->x += 6;              /* Ширина символов остальные 5 точек */
         i++;
@@ -216,9 +216,13 @@ int ShiftOneBit(bool stop){
 
 void ShiftLongString(unsigned char * longStr){
     int i = 0;
+    unsigned char insert[8] = {'\0'};
+
     do{
-        /* Создаем символ и откусываем Bit[0] */
-        
+        /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла */
+        for(int b = 0; b < 8; b++){
+            printf("%s\n",  CreateString(GetSimvolArray(longStr[i])[b]));
+        }
         i++;
     }while(longStr[i] != '\0');
     printf("\n");

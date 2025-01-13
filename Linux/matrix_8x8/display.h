@@ -12,6 +12,8 @@
 #define SIZE 32
 #define STOP true
 #define NOT_STOP false
+#define DOT_ON true
+#define DOT_OFF false
 
 typedef struct{
     int x;
