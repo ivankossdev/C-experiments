@@ -214,18 +214,27 @@ int ShiftOneBit(bool stop){
     return exit;
 }
 
-void ShiftLongString(unsigned char * longStr){
-    int i = 0;
-    unsigned char insert[8] = {'\0'};
+void ShiftLongString(char * longStr){
+    int strLenght = (int)strlen(longStr) - 1;
+    unsigned char tmp[8] = {'\0'};
+    TCrd cord;
+    cord.x = 0; cord.y = 0; 
 
     do{
-        /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла */
-        for(int b = 0; b < 8; b++){
-            printf("%s\n",  CreateString(GetSimvolArray(longStr[i])[b]));
+        /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
+        for(int wSimvol  = 0; wSimvol < 5; wSimvol++){
+            for(int i = 0; i < 8; i++){
+                tmp[i] = ((GetSimvolArray(longStr[strLenght])[i] >> wSimvol) & 1) << 7;
+                // printf("%s cord.x = %d\n", CreateString(tmp[i]), cord.x);
+            }
+            InsertShapeToDisplay(&cord, tmp, 8, DOT_ON); 
+            ShiftOneBit(STOP);
+            ShowDisplayNew(displayNew);
+                        usleep(200000);
+            system("clear");
         }
-        i++;
-    }while(longStr[i] != '\0');
-    printf("\n");
+    }
+    while(strLenght--);
 }
 
 void ClearDisplay(void){
