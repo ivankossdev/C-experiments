@@ -221,12 +221,13 @@ void ShiftLongString(char * longStr){
     cord.x = 0; cord.y = 0; 
 
     do{
-        /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
-        for(int wSimvol  = 0; wSimvol < 5; wSimvol++){
+        
+        for(int wSimvol  = 0; wSimvol < 6; wSimvol++){
             for(int i = 0; i < 8; i++){
+                /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
                 tmp[i] = ((GetSimvolArray(longStr[strLenght])[i] >> wSimvol) & 1) << 7;
-                // printf("%s cord.x = %d\n", CreateString(tmp[i]), cord.x);
             }
+            
             InsertShapeToDisplay(&cord, tmp, 8, DOT_ON); 
             ShiftOneBit(STOP);
             ShowDisplayNew(displayNew);
