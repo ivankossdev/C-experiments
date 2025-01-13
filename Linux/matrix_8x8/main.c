@@ -40,11 +40,11 @@ void TestShiftOneShape(void){
 
 int main(int argc, char* argv[]) {
     system("clear");
-    ShiftLongString(".01234-56 789:");
+    ShiftLongString("0123456789 .-:");
 
     int c = 0;
     do{
-        ShowDisplayNew(displayNew);
+        ShowDisplayNew();
         if(c >= 30) { usleep(500000); system("clear"); break; }
         usleep(80000);
         system("clear");

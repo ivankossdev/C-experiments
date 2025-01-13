@@ -52,11 +52,11 @@ char * CreateString(unsigned char myInt){
 }
 
 
-void ShowDisplayNew(unsigned char * dsp){
+void ShowDisplayNew(void){
     printf("\n");
     int c = 1;
     for(int i = 0; i < SIZE; i++){
-        printf("%s", CreateString(dsp[i]));
+        printf("%s", CreateString(displayNew[i]));
         c++;
         if(c > 4) {
             c = 1;
@@ -145,7 +145,7 @@ void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert
 
 void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape){
     InsertShapeToDisplay(crd_, shape, cntShape, DOT_ON); 
-    ShowDisplayNew(displayNew);
+    ShowDisplayNew();
     InsertShapeToDisplay(crd_, shape, cntShape, DOT_OFF); 
 }
 
@@ -236,7 +236,7 @@ void ShiftLongString(char * longStr){
             InsertShapeToDisplay(&cord, tmp, 8, DOT_ON); 
             ShiftOneBit(STOP, LOOP_OFF);
             
-            ShowDisplayNew(displayNew);
+            ShowDisplayNew();
             usleep(80000);
             system("clear");
         }
