@@ -43,7 +43,7 @@ int main(int argc, char* argv[]) {
     ShiftLongString("90061");
     TCrd crd_str;
     crd_str.x = 0; crd_str.y = 0;
-    InsertStringToDisplay(&crd_str, "90061"); 
+    // InsertStringToDisplay(&crd_str, "90061"); 
 
     int c = 0;
     do{
