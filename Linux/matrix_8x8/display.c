@@ -179,7 +179,7 @@ void InsertStartBitSeg(void){
     }while(true);
 }
 
-int CheckEnd(unsigned char data){
+int CheckEndBit(unsigned char data){
     return (data & 0x01) ? 1 : 0;
 }
 
@@ -193,24 +193,35 @@ int ShiftOneBit(bool stop){
         /* Буфер сдвига  */
         unsigned char shiftBuffer[4];
         
-        /* Сдвиг влево по 1 биту построчно _col - сегмент (колонка), row - строка */
+        /* Сдвиг вправо по 1 биту построчно _col - сегмент (колонка), row - строка */
         for(int i = row; i < _col; i++) {
-            shiftBuffer[nx] = CheckEnd(displayNew[i]); 
+            shiftBuffer[nx] = CheckEndBit(displayNew[i]); 
             displayNew[i] = displayNew[i] >> 1;  
             row++; nx++;
         }
 
         /* Переносит Bit[1]_last -> Bit[7]_next*/
         InsertLastBitToNextSeg(row - col, _col, shiftBuffer);
+        /* Переносит (копирует) последний бит массива на нулевой display[0] |= disply[3] & 1 */
         InsertStartBitSeg();
         
         if(stop)
             /* Проверяет достигла ли строка x = 31 */
-            if(CheckEnd(displayNew[lastSegment])){ exit = 1; } 
+            if(CheckEndBit(displayNew[lastSegment])){ exit = 1; } 
 
         
     }while(count--);
     return exit;
+}
+
+void ShiftLongString(unsigned char * longStr){
+    int i = 0;
+    do{
+        /* Создаем символ и откусываем Bit[0] */
+        
+        i++;
+    }while(longStr[i] != '\0');
+    printf("\n");
 }
 
 void ClearDisplay(void){
