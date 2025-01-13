@@ -12,4 +12,3 @@ extern const unsigned char simvol_d_dot[8];
 extern const unsigned char simvol_space[8];
 extern const unsigned char simvol_dot[8];
 extern const unsigned char simvol_dash[8];
-extern const unsigned char simvol_git[8];

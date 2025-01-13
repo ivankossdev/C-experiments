@@ -14,6 +14,8 @@
 #define NOT_STOP false
 #define DOT_ON true
 #define DOT_OFF false
+#define LOOP_ON true
+#define LOOP_OFF false
 
 typedef struct{
     int x;
@@ -29,7 +31,7 @@ void InsertDotToDisplay(TCrd * crd, bool dotOn);
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert);
 void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape);
 void InsertStringToDisplay(TCrd * crd_ ,char * str);
-int ShiftOneBit(bool stop);
+int ShiftOneBit(bool stop,  bool loop);
 void ShiftLongString(char * longStr);
 void ClearDisplay(void);
 

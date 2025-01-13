@@ -170,6 +170,7 @@ void InsertLastBitToNextSeg(int row, int col, unsigned char * nextCol){
     }
 }
 
+
 void InsertStartBitSeg(void){
     int index = 4; int countDisplay = 0; int count = 3;
     do{
@@ -179,11 +180,13 @@ void InsertStartBitSeg(void){
     }while(true);
 }
 
+
 int CheckEndBit(unsigned char data){
     return (data & 0x01) ? 1 : 0;
 }
 
-int ShiftOneBit(bool stop){
+
+int ShiftOneBit(bool stop, bool loop){
     int row = 0; int col = 4; int count = 7; 
     int exit = 0;
     do{
@@ -203,7 +206,7 @@ int ShiftOneBit(bool stop){
         /* Переносит Bit[1]_last -> Bit[7]_next*/
         InsertLastBitToNextSeg(row - col, _col, shiftBuffer);
         /* Переносит (копирует) последний бит массива на нулевой display[0] |= disply[3] & 1 */
-        InsertStartBitSeg();
+        if(loop) InsertStartBitSeg();
         
         if(stop)
             /* Проверяет достигла ли строка x = 31 */
@@ -214,29 +217,33 @@ int ShiftOneBit(bool stop){
     return exit;
 }
 
+
 void ShiftLongString(char * longStr){
-    int strLenght = (int)strlen(longStr) - 1;
+    int lenght = (int)strlen(longStr) - 1; int _wSimvol = 0;
     unsigned char tmp[8] = {'\0'};
     TCrd cord;
     cord.x = 0; cord.y = 0; 
 
     do{
-        
-        for(int wSimvol  = 0; wSimvol < 6; wSimvol++){
+        /* Устанавливаем ширину символа */
+        _wSimvol = longStr[lenght] == '1' ?  5 : 6;  
+        for(int wSimvol  = 0; wSimvol < _wSimvol; wSimvol++){
             for(int i = 0; i < 8; i++){
                 /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
-                tmp[i] = ((GetSimvolArray(longStr[strLenght])[i] >> wSimvol) & 1) << 7;
+                tmp[i] = ((GetSimvolArray(longStr[lenght])[i] >> wSimvol) & 1) << 7;
             }
             
             InsertShapeToDisplay(&cord, tmp, 8, DOT_ON); 
-            ShiftOneBit(STOP);
+            ShiftOneBit(STOP, LOOP_OFF);
+            
             ShowDisplayNew(displayNew);
-                        usleep(200000);
+            usleep(80000);
             system("clear");
         }
     }
-    while(strLenght--);
+    while(lenght--);
 }
+
 
 void ClearDisplay(void){
     int c = SIZE - 1;

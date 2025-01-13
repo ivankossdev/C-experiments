@@ -32,7 +32,7 @@ void TestShiftOneShape(void){
             }
         }
         if(i > 0){
-            usleep(200000);
+            usleep(80000);
             system("clear");
         }
     }
@@ -40,19 +40,16 @@ void TestShiftOneShape(void){
 
 int main(int argc, char* argv[]) {
     system("clear");
-    ShiftLongString("90061");
-    TCrd crd_str;
-    crd_str.x = 0; crd_str.y = 0;
-    // InsertStringToDisplay(&crd_str, "90061"); 
+    ShiftLongString(".01234-56 789:");
 
     int c = 0;
     do{
         ShowDisplayNew(displayNew);
-        if(c > 32) { usleep(500000); system("clear"); break; }
-        usleep(200000);
+        if(c >= 30) { usleep(500000); system("clear"); break; }
+        usleep(80000);
         system("clear");
         c++;
-    }while(ShiftOneBit(NOT_STOP) != 1);
+    }while(ShiftOneBit(NOT_STOP, LOOP_OFF) != 1);
 
     ClearDisplay();
     TestShiftOneShape();
