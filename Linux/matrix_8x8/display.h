@@ -23,10 +23,8 @@ typedef struct{
 } TCrd;
 
 extern unsigned char displayNew[SIZE];
-void PrintString(char str[], bool slp);
 char * CreateString(unsigned char myInt);
 void ShowDisplayNew(void);
-char * PrintBits(unsigned char * _array, int length);
 void InsertDotToDisplay(TCrd * crd, bool dotOn);
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert);
 void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape);
