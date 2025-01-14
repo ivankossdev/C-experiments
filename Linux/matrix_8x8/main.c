@@ -55,7 +55,7 @@ int main(int argc, char* argv[]) {
         usleep(80000);
         system("clear");
         c++;
-    }while(ShiftOneBit(NOT_STOP, LOOP_OFF) != 1);
+    }while(ShiftRightOneBit(NOT_STOP, LOOP_OFF) != 1);
 
     ClearDisplay();
     TestShiftOneShape();

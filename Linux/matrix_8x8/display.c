@@ -22,24 +22,6 @@ unsigned char displayNew[SIZE] = {
 }; 
 
 
-void PrintString(char str[], bool slp){
-
-    int i = 0;
-    unsigned char * simvol;
-    system("clear");
-    do{
-        simvol = GetSimvolArray(str[i]);
-        printf("%s", PrintBits(Rotate(simvol, 8), 8));
-        if(slp){
-            sleep(1);
-            system("clear");
-        }
-        i++;
-    }while(str[i] != '\0');
-    free(simvol);
-}
-
-
 char * CreateString(unsigned char myInt){
     char buffer[2] = {'\0'}; 
     char * outData = calloc(9, sizeof(unsigned char));
@@ -65,33 +47,6 @@ void ShowDisplayNew(void){
     }
     printf("\n");
 }
-
-
-char * PrintBits(unsigned char * _array, int length){
-    int lengthBuffer = (int)strlen("[ ] 0b") + 1;
-    char * buffer = calloc((size_t)lengthBuffer, sizeof(unsigned char));
-    char * out = calloc((size_t)127, sizeof(unsigned char));
-
-    for(int i = 0; i < length; i++){
-
-        sprintf(buffer, "[%c] 0b", i + '0');
-        strncat(out, buffer, lengthBuffer);
-
-        for(int item = 7; item >=0; item--){
-            if((*(_array + i) >> item) & 1) { sprintf(buffer, "1"); strncat(out, buffer, 1); }
-            else { sprintf(buffer, "0"); strncat(out, buffer, 1); }
-        }
-
-        sprintf(buffer, "\n");
-        strncat(out, buffer, 1);
-    }
-    sprintf(buffer, "\n");
-    strncat(out, buffer, 1);
-    free(buffer); 
-    
-    return out;
-}
-
 
 void InsertDotToDisplay(TCrd * crd, bool dotOn){
     int xCoord = 7 - crd->x; 
@@ -186,7 +141,7 @@ int CheckEndBit(unsigned char data){
 }
 
 
-int ShiftOneBit(bool stop, bool loop){
+int ShiftRightOneBit(bool stop, bool loop){
     int row = 0; int col = 4; int count = 7; 
     int exit = 0;
     do{
@@ -234,7 +189,7 @@ void ShiftLongString(char * longStr){
             }
             
             InsertShapeToDisplay(&cord, tmp, 8, DOT_ON); 
-            ShiftOneBit(STOP, LOOP_OFF);
+            ShiftRightOneBit(STOP, LOOP_OFF);
             
             ShowDisplayNew();
             usleep(80000);
