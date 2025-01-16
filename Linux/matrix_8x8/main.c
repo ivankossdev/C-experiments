@@ -25,16 +25,16 @@ void PrintFig(unsigned char * fig){
     printf("\n");
 }
 
-int GetShiftStep(unsigned char * fig){
-    int shift = 0;
-    while(1){
-        for(int i = 0; i < 8; i++){
-            if((fig[i] << shift) & 0b10000000) return shift;
-        }
-        shift++;
-    }
+// int GetWidthShapeSegment(unsigned char * fig){
+//     int shift = 0;
+//     while(1){
+//         for(int i = 0; i < 8; i++){
+//             if((fig[i] << shift) & 0b10000000) return 8 - shift;
+//         }
+//         shift++;
+//     }
     
-}
+// }
 
 void TestShiftOneShape(void){
     TCrd crd;
@@ -56,6 +56,7 @@ void TestShiftOneShape(void){
 
 int main(int argc, char* argv[]) {
     system("clear");
+
     /* Скрываем курсор */
     system("echo \e[?25l"); 
 
@@ -78,8 +79,6 @@ int main(int argc, char* argv[]) {
     /* Показываем курсор */
     system("echo \e[?25h");
 
-    PrintFig((unsigned char*)simvol_dot);
-    printf("%d\n", GetShiftStep((unsigned char*)simvol_dot));
 	return 0;
 } 
 

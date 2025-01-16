@@ -104,14 +104,23 @@ void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape){
     InsertShapeToDisplay(crd_, shape, cntShape, DOT_OFF); 
 }
 
+int GetWidthShapeSegment(unsigned char * fig){
+    int shift = 0;
+    while(1){
+        for(int i = 0; i < 8; i++){
+            if((fig[i] << shift) & 0b10000000) return 8 - shift;
+        }
+        shift++;
+    }
+}
 
 void InsertStringToDisplay(TCrd * crd_ ,char * str){
     /* Вставляет сторку по кординатам x y*/
     int i = 0;
     do{
         InsertShapeToDisplay(crd_, GetSimvolArray(str[i]), 8, DOT_ON); 
-        if(str[i] == '1') crd_->x += 4; /* Ширина символов "1" 3 точки */
-        else crd_->x += 6;              /* Ширина символов остальные 5 точек */
+        /* Ширина символов */
+        crd_->x = GetWidthShapeSegment(GetSimvolArray(str[i])) + 1;
         i++;
     }while(str[i] != '\0');
 }
