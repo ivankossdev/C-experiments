@@ -19,6 +19,22 @@ unsigned char fig1[8] = {
     0b00000000
 };
 
+void PrintFig(unsigned char * fig){
+    for(int i = 0; i < 8; i++)
+        printf("%s\n", CreateString(fig[i]));
+    printf("\n");
+}
+
+int GetShiftStep(unsigned char * fig){
+    int shift = 0;
+    while(1){
+        for(int i = 0; i < 8; i++){
+            if((fig[i] << shift) & 0b10000000) return shift;
+        }
+        shift++;
+    }
+    
+}
 
 void TestShiftOneShape(void){
     TCrd crd;
@@ -61,6 +77,9 @@ int main(int argc, char* argv[]) {
     TestShiftOneShape();
     /* Показываем курсор */
     system("echo \e[?25h");
+
+    PrintFig((unsigned char*)simvol_dot);
+    printf("%d\n", GetShiftStep((unsigned char*)simvol_dot));
 	return 0;
 } 
 
