@@ -3,7 +3,7 @@
 
 // gcc main.c -o main -lncurses
 
-void main(int argc,char *argv[])
+int main(int argc,char *argv[])
 {
   // инициализация (должна быть выполнена 
   // перед использованием ncurses)
@@ -21,4 +21,5 @@ void main(int argc,char *argv[])
   getch(); // ждём нажатия символа
   
   endwin(); // завершение работы с ncurses
+  return 0;
 }

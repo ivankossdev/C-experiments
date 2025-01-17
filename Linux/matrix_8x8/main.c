@@ -25,17 +25,6 @@ void PrintFig(unsigned char * fig){
     printf("\n");
 }
 
-// int GetWidthShapeSegment(unsigned char * fig){
-//     int shift = 0;
-//     while(1){
-//         for(int i = 0; i < 8; i++){
-//             if((fig[i] << shift) & 0b10000000) return 8 - shift;
-//         }
-//         shift++;
-//     }
-    
-// }
-
 void TestShiftOneShape(void){
     TCrd crd;
     
@@ -81,8 +70,6 @@ void TestRunString(char str[]){
 int main(int argc, char* argv[]) {
     system("clear");
     TestRunString("0123456789 .-:");
-
-
 	return 0;
 } 
 
