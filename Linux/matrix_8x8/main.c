@@ -54,16 +54,14 @@ void TestShiftOneShape(void){
     }
 }
 
-int main(int argc, char* argv[]) {
-    system("clear");
-
+void TestRunString(char str[]){
     /* Скрываем курсор */
     system("echo \e[?25l"); 
 
     printf("\033[10d \033[10G hello led\n");
     sleep(2);
     system("clear");
-    ShiftLongString("0123456789 .-:");
+    ShiftLongString(str); // "0123456789 .-:"
 
     int c = 0;
     do{
@@ -78,6 +76,12 @@ int main(int argc, char* argv[]) {
     TestShiftOneShape();
     /* Показываем курсор */
     system("echo \e[?25h");
+}
+
+int main(int argc, char* argv[]) {
+    system("clear");
+    TestRunString("0123456789 .-:");
+
 
 	return 0;
 } 
