@@ -40,6 +40,16 @@ const char* palette[256] = {
 
 static unsigned char fire[WIDTH * HEIGHT];
 
+void line_blur(int offset, int step, int nsteps) {
+    uint8_t circ[3] = {0, fire[offset], fire[offset+step]};
+    uint8_t beg = 1;
+    for (int i=0; i<nsteps; i++) {
+        fire[offset] = (circ[0]+circ[1]+circ[2])/3;
+        circ[(beg+++2)%3] = i+2<nsteps ? fire[offset+2*step] : 0;
+        offset += step;
+    }
+}
+
 int main() {
     printf("\033[2J"); // clear screen
     for (;;) {
@@ -47,8 +57,29 @@ int main() {
 
         // rendering body
         {
-            fire[rand()%(WIDTH*HEIGHT)] = 255;
-        }
+            for (int j = 1; j<HEIGHT; j++)        // scroll up
+                for (int i = 0; i<WIDTH; i++)
+                    fire[i+(j-1)*WIDTH] = fire[i+j*WIDTH] ;
+
+            for (int j = 0; j<HEIGHT; j++)
+                line_blur(j*WIDTH, 1, WIDTH);
+
+            for (int i = 0; i<WIDTH; i++)
+                line_blur(i, WIDTH, HEIGHT);
+            // fire[rand()%(WIDTH*HEIGHT)] = 255;
+
+            for (int i = 0; i<WIDTH; i++) {       // add heat to the bed
+                int idx = i+(HEIGHT-1)*WIDTH;
+                if (!(rand()%32))
+                    fire[idx] = 128+rand()%128;   // sparks
+                else
+                    fire[idx] = fire[idx]<16 ? 16 : fire[idx];
+            }
+            
+            for (int i = 0; i< WIDTH*HEIGHT; i++) // cool
+                if (rand()%2 && fire[i]>0)
+                    fire[i]--;
+            }
 
         for (int j = 0; j<HEIGHT; j++) {      // show the buffer
             for (int i = 0; i<WIDTH; i++)
