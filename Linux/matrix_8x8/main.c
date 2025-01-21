@@ -74,7 +74,8 @@ void PrintAndHideString(char *str){
     printf("\033[2J");
     /* Переносим курсор в домашнюю позицию */
     printf("\033[H");
-
+    /* Скрываем курсор */
+    printf("\033[?25l");
     printf("%s\n", str);
     usleep(250000);
     for(int i = 0; i <= (int)strlen(str); i++){
@@ -85,6 +86,8 @@ void PrintAndHideString(char *str){
         printf("\033[%d;%dH \n", row, col + i);
         usleep(100000);
     }
+    /* Показываем курсор */
+    printf("\033[?25h");
 }
 
 int main(int argc, char* argv[]) {
