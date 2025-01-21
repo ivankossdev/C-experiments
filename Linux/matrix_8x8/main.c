@@ -67,14 +67,30 @@ void TestRunString(char str[]){
     system("echo \e[?25h");
 }
 
-int main(int argc, char* argv[]) {
-    system("clear");
-    // TestRunString("0123456789 .-:");
-    for(int i = 0; i < 4; i++){
-        printf("\033[0;%dH%d\n", i * 5, i);
-        usleep(500000);
-    }
+void PrintAndHideString(char *str){
     
+    int row = 1, col = 0;
+    /* очищаем экран */ 
+    printf("\033[2J");
+    /* Переносим курсор в домашнюю позицию */
+    printf("\033[H");
+
+    printf("%s\n", str);
+    usleep(250000);
+    for(int i = 0; i <= (int)strlen(str); i++){
+        printf("\033[%d;%dH*\n", row, col + i);
+        usleep(100000);
+    }
+    for(int i = 0; i <= (int)strlen(str); i++){
+        printf("\033[%d;%dH \n", row, col + i);
+        usleep(100000);
+    }
+}
+
+int main(int argc, char* argv[]) {
+    // system("clear");
+    // TestRunString("0123456789 .-:");
+    PrintAndHideString("hello led");
 	return 0;
 } 
 

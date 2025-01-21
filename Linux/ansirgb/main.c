@@ -79,7 +79,7 @@ int main() {
             for (int i = 0; i< WIDTH*HEIGHT; i++) // cool
                 if (rand()%2 && fire[i]>0)
                     fire[i]--;
-            }
+        }
 
         for (int j = 0; j<HEIGHT; j++) {      // show the buffer
             for (int i = 0; i<WIDTH; i++)
