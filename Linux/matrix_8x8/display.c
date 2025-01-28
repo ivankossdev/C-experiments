@@ -111,6 +111,7 @@ int GetWidthShapeSegment(unsigned char * fig){
             if((fig[i] << shift) & 0b10000000) return 8 - shift;
         }
         shift++;
+        if (shift >= 8) return 8; 
     }
 }
 

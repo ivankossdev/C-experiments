@@ -32,5 +32,6 @@ void InsertStringToDisplay(TCrd * crd_ ,char * str);
 int ShiftRightOneBit(bool stop,  bool loop);
 void ShiftLongString(char * longStr);
 void ClearDisplay(void);
+int GetWidthShapeSegment(unsigned char * fig);
 
 #endif	/* DISPLAY_H */
