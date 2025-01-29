@@ -92,7 +92,8 @@ void PrintAndHideString(char *str){
 
 int main(int argc, char* argv[]) {
     system("clear");
-    TestRunString("0123456789 .-:");
+    // PrintFig((unsigned char *)simvol_F);
+    TestRunString("ABCDEDF 0123456789 .-:");
     PrintAndHideString("0123456789 .-:");
 	return 0;
 } 

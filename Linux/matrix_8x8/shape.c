@@ -84,6 +84,12 @@ unsigned char * GetSimvolArray(char num){
         case '.': simvol = (unsigned char * )simvol_dot; break;
         case ':': simvol = (unsigned char * )simvol_d_dot; break;
         case '-': simvol = (unsigned char * )simvol_dash; break;
+        case 'A': simvol = (unsigned char * )simvol_A; break;
+        case 'B': simvol = (unsigned char * )simvol_B; break;
+        case 'C': simvol = (unsigned char * )simvol_C; break;
+        case 'D': simvol = (unsigned char * )simvol_D; break;
+        case 'E': simvol = (unsigned char * )simvol_E; break;
+        case 'F': simvol = (unsigned char * )simvol_F; break;
 		default: * simvol = 0xff;
 	}
 
