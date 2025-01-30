@@ -95,7 +95,7 @@ int main(int argc, char* argv[]) {
     system("clear");
     // PrintFig((unsigned char *)simvol_n); 
     /* 1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz */
-    TestRunString("Ww Yy");
+    TestRunString("Ww Yy Aa");
     // PrintAndHideString("0123456789 .-:");
 	return 0;
 } 
