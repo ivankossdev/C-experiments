@@ -47,9 +47,6 @@ void TestRunString(char str[]){
     /* Скрываем курсор */
     system("echo \e[?25l"); 
 
-    printf("\033[10d \033[10G hello led\n");
-    sleep(2);
-    system("clear");
     ShiftLongString(str); // "0123456789 .-:"
 
     int c = 0;
@@ -88,12 +85,16 @@ void PrintAndHideString(char *str){
     }
     /* Показываем курсор */
     printf("\033[?25h");
+
+    printf("\033[10d \033[10G hello led\n");
+    sleep(2);
+    system("clear");
 }
 
 int main(int argc, char* argv[]) {
     system("clear");
-    // PrintFig((unsigned char *)simvol_W);
-    TestRunString("0123456789 .-: ABCDEFIJKLMNOPRSTUVWYZ");
-    PrintAndHideString("0123456789 .-:");
+    PrintFig((unsigned char *)simvol_h);
+    // TestRunString("1234567890 Aa Bb Cc Dd Ee Ff Gg Hh");
+    // PrintAndHideString("0123456789 .-:");
 	return 0;
 } 

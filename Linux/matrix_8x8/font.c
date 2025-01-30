@@ -33,10 +33,48 @@ const unsigned char simvol_N[8] = {0b00010001, 0b00010001, 0b00011001, 0b0001010
 const unsigned char simvol_O[8] = {0b00001110, 0b00010001, 0b00010001, 0b00010001, 0b00010001, 0b00010001, 0b00001110, 0b00000000};
 const unsigned char simvol_P[8] = {0b00011110, 0b00010001, 0b00010001, 0b00011110, 0b00010000, 0b00010000, 0b00010000, 0b00000000};
 const unsigned char simvol_R[8] = {0b00011110, 0b00010001, 0b00010001, 0b00011110, 0b00010100, 0b00010010, 0b00010001, 0b00000000};
-const unsigned char simvol_S[8] = {0b00001110, 0b00010001, 0b00001000, 0b00000100, 0b00000010, 0b00010001, 0b00001110, 0b00000000};
+const unsigned char simvol_S[8] = {0b00001110, 0b00010001, 0b00010000, 0b00001110, 0b00000001, 0b00010001, 0b00001110, 0b00000000};
 const unsigned char simvol_T[8] = {0b00011111, 0b00000100, 0b00000100, 0b00000100, 0b00000100, 0b00000100, 0b00000100, 0b00000000};
 const unsigned char simvol_U[8] = {0b00010001, 0b00010001, 0b00010001, 0b00010001, 0b00010001, 0b00010001, 0b00001110, 0b00000000};
 const unsigned char simvol_V[8] = {0b00010001, 0b00010001, 0b00010001, 0b00010001, 0b00010001, 0b00001010, 0b00000100, 0b00000000};
 const unsigned char simvol_W[8] = {0b00010001, 0b00010001, 0b00010001, 0b00010101, 0b00010101, 0b00010101, 0b00001111, 0b00000000};
 const unsigned char simvol_Y[8] = {0b00010001, 0b00010001, 0b00001010, 0b00000100, 0b00000100, 0b00000100, 0b00000100, 0b00000000};
 const unsigned char simvol_Z[8] = {0b00011111, 0b00000001, 0b00000010, 0b00000100, 0b00001000, 0b00010000, 0b00011111, 0b00000000};
+
+/* Small char */
+const unsigned char simvol_a[8] = {0b00000000, 0b00000000, 0b00001110, 0b00000001, 0b00001111, 0b00010001, 0b00001111, 0b00000000};
+const unsigned char simvol_b[8] = {0b00010000, 0b00010000, 0b00010000, 0b00010110, 0b00011001, 0b00010001, 0b00011110, 0b00000000};
+const unsigned char simvol_c[8] = {0b00000000, 0b00000000, 0b00000000, 0b00001110, 0b00010000, 0b00010001, 0b00001110, 0b00000000};
+const unsigned char simvol_d[8] = {0b00000001, 0b00000001, 0b00000001, 0b00001101, 0b00010011, 0b00010001, 0b00001111, 0b00000000};
+const unsigned char simvol_e[8] = {0b00000000, 0b00000000, 0b00001110, 0b00010001, 0b00011111, 0b00010000, 0b00001110, 0b00000000};
+const unsigned char simvol_f[8] = {0b00000110, 0b00001001, 0b00001000, 0b00011100, 0b00001000, 0b00001000, 0b00001000, 0b00000000};
+const unsigned char simvol_g[8] = {0b00000000, 0b00000000, 0b00001111, 0b00010001, 0b00001111, 0b00000001, 0b00001110, 0b00000000};
+const unsigned char simvol_h[8] = {0b00010000, 0b00010000, 0b00010110, 0b00011001, 0b00010001, 0b00010001, 0b00010001, 0b00000000};
+const unsigned char simvol_i[8] = {};
+const unsigned char simvol_j[8] = {};
+const unsigned char simvol_k[8] = {};
+const unsigned char simvol_l[8] = {};
+const unsigned char simvol_m[8] = {};
+const unsigned char simvol_n[8] = {};
+const unsigned char simvol_o[8] = {};
+const unsigned char simvol_p[8] = {};
+const unsigned char simvol_r[8] = {};
+const unsigned char simvol_s[8] = {};
+const unsigned char simvol_t[8] = {};
+const unsigned char simvol_u[8] = {};
+const unsigned char simvol_v[8] = {};
+const unsigned char simvol_w[8] = {};
+const unsigned char simvol_y[8] = {};
+const unsigned char simvol_z[8] = {};
+
+// 0b00000000
+// 0b00000000
+// 0b00000000
+// 0b00000000
+// 0b00000000
+// 0b00000000
+// 0b00000000
+// 0b00000000
+
+
+// 
