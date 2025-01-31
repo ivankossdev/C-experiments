@@ -203,10 +203,13 @@ void ShiftLongString(char * str){
     unsigned char tmp[8] = {'\0'};
     TCrd cord;
     cord.x = 0; cord.y = 0; 
+    
     /* Основной цикл чтения строки str */
     do{
         /* Устанавливаем ширину символа */
         _wSimvol = GetWidthShapeSegment(GetLatlArray(str[countSimvols])) + 1;
+
+        /* Добавить проверку на символ UTF-16 */
         
         for(int wSimvol  = 0; wSimvol < _wSimvol; wSimvol++){
             for(int i = 0; i < 8; i++){
