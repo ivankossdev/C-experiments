@@ -65,3 +65,8 @@ extern const unsigned char simvol_z[8];
 extern const unsigned char cyr_d090[8]; // А
 extern const unsigned char cyr_d091[8]; // Б
 extern const unsigned char cyr_d092[8]; // В
+extern const unsigned char cyr_d093[8]; // Г
+extern const unsigned char cyr_d094[8]; // Д
+extern const unsigned char cyr_d095[8]; // Е
+extern const unsigned char cyr_d096[8]; // Ж
+extern const unsigned char cyr_d097[8]; // З
