@@ -98,17 +98,19 @@ int main(int argc, char* argv[]) {
     system("clear");
     // PrintFig((unsigned char *)simvol_n); 
     /* 1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz */
-    // TestRunString("А Б В");
-    char str[16] = "Аа Aa Бб";
-    
+    // TestRunString("1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz");
+    // "абвгдежзиклмнопрстуфхцчшщъьэюя";
+    char str[256] = "AaАБВ";
     int i = 0;
-    
     do{
         if(ChecktDubleChar(str[i])){
-            printf("%s ", CreateString(str[i])); i++; printf("%s\n", CreateString(str[i]));
+            unsigned short int arrNum = 0;
+            arrNum |=  str[i] << 8; i++; 
+            arrNum |= str[i] & 0xff;
+            PrintFig(GetCyrilicArray(arrNum));
         }
         else{
-            printf("%s \'%c\'\n", CreateString(str[i]), str[i]);
+            PrintFig(GetLatlArray(str[i]));
         }
         i++;
     }while(str[i] != '\0');

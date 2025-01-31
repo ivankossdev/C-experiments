@@ -119,9 +119,9 @@ void InsertStringToDisplay(TCrd * crd_ ,char * str){
     /* Вставляет сторку по кординатам x y*/
     int i = 0;
     do{
-        InsertShapeToDisplay(crd_, GetSimvolArray(str[i]), 8, DOT_ON); 
+        InsertShapeToDisplay(crd_, GetLatlArray(str[i]), 8, DOT_ON); 
         /* Ширина символов */
-        crd_->x = GetWidthShapeSegment(GetSimvolArray(str[i])) + 1;
+        crd_->x = GetWidthShapeSegment(GetLatlArray(str[i])) + 1;
         i++;
     }while(str[i] != '\0');
 }
@@ -195,7 +195,7 @@ void ShiftLongString(char * longStr){
         for(int wSimvol  = 0; wSimvol < _wSimvol; wSimvol++){
             for(int i = 0; i < 8; i++){
                 /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
-                tmp[i] = ((GetSimvolArray(longStr[lenght])[i] >> wSimvol) & 1) << 7;
+                tmp[i] = ((GetLatlArray(longStr[lenght])[i] >> wSimvol) & 1) << 7;
             }
             
             InsertShapeToDisplay(&cord, tmp, 8, DOT_ON); 

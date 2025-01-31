@@ -66,75 +66,87 @@ unsigned char * LeftShiftArray(unsigned char * _array, int length){
 }
 
 
-unsigned char * GetSimvolArray(char num){
+unsigned char * GetLatlArray(char num){
 	unsigned char * simvol = calloc(8, sizeof(unsigned char));
 
 	switch(num){
-		case '0': simvol = (unsigned char * )simvol_0; break;
-		case '1': simvol = (unsigned char * )simvol_1; break;
-		case '2': simvol = (unsigned char * )simvol_2; break;
-		case '3': simvol = (unsigned char * )simvol_3; break;
-		case '4': simvol = (unsigned char * )simvol_4; break;
-		case '5': simvol = (unsigned char * )simvol_5; break;
-		case '6': simvol = (unsigned char * )simvol_6; break;
-		case '7': simvol = (unsigned char * )simvol_7; break;
-		case '8': simvol = (unsigned char * )simvol_8; break;
-		case '9': simvol = (unsigned char * )simvol_9; break;
-        case ' ': simvol = (unsigned char * )simvol_space; break;
-        case '.': simvol = (unsigned char * )simvol_dot; break;
-        case ':': simvol = (unsigned char * )simvol_d_dot; break;
-        case '-': simvol = (unsigned char * )simvol_dash; break;
-        case 'A': simvol = (unsigned char * )simvol_A; break;
-        case 'B': simvol = (unsigned char * )simvol_B; break;
-        case 'C': simvol = (unsigned char * )simvol_C; break;
-        case 'D': simvol = (unsigned char * )simvol_D; break;
-        case 'E': simvol = (unsigned char * )simvol_E; break;
-        case 'F': simvol = (unsigned char * )simvol_F; break;
-        case 'G': simvol = (unsigned char * )simvol_G; break;
-        case 'H': simvol = (unsigned char * )simvol_H; break;
-        case 'I': simvol = (unsigned char * )simvol_I; break;
-        case 'J': simvol = (unsigned char * )simvol_J; break;
-        case 'K': simvol = (unsigned char * )simvol_K; break;
-        case 'L': simvol = (unsigned char * )simvol_L; break;
-        case 'M': simvol = (unsigned char * )simvol_M; break;
-        case 'N': simvol = (unsigned char * )simvol_N; break;
-        case 'O': simvol = (unsigned char * )simvol_O; break;
-        case 'P': simvol = (unsigned char * )simvol_P; break;
-        case 'R': simvol = (unsigned char * )simvol_R; break;
-        case 'S': simvol = (unsigned char * )simvol_S; break;
-        case 'T': simvol = (unsigned char * )simvol_T; break;
-        case 'U': simvol = (unsigned char * )simvol_U; break;
-        case 'V': simvol = (unsigned char * )simvol_V; break;
-        case 'W': simvol = (unsigned char * )simvol_W; break;
-        case 'X': simvol = (unsigned char * )simvol_X; break;
-        case 'Y': simvol = (unsigned char * )simvol_Y; break;
-        case 'Z': simvol = (unsigned char * )simvol_Z; break;
-        case 'a': simvol = (unsigned char * )simvol_a; break;
-        case 'b': simvol = (unsigned char * )simvol_b; break;
-        case 'c': simvol = (unsigned char * )simvol_c; break;
-        case 'd': simvol = (unsigned char * )simvol_d; break;
-        case 'e': simvol = (unsigned char * )simvol_e; break;
-        case 'f': simvol = (unsigned char * )simvol_f; break;
-        case 'g': simvol = (unsigned char * )simvol_g; break;
-        case 'h': simvol = (unsigned char * )simvol_h; break;
-        case 'i': simvol = (unsigned char * )simvol_i; break;
-        case 'j': simvol = (unsigned char * )simvol_j; break;
-        case 'k': simvol = (unsigned char * )simvol_k; break;
-        case 'l': simvol = (unsigned char * )simvol_l; break;
-        case 'm': simvol = (unsigned char * )simvol_m; break;
-        case 'n': simvol = (unsigned char * )simvol_n; break;
-        case 'o': simvol = (unsigned char * )simvol_o; break;
-        case 'p': simvol = (unsigned char * )simvol_p; break;
-        case 'r': simvol = (unsigned char * )simvol_r; break;
-        case 's': simvol = (unsigned char * )simvol_s; break;
-        case 't': simvol = (unsigned char * )simvol_t; break;
-        case 'u': simvol = (unsigned char * )simvol_u; break;
-        case 'v': simvol = (unsigned char * )simvol_v; break;
-        case 'w': simvol = (unsigned char * )simvol_w; break;
-        case 'x': simvol = (unsigned char * )simvol_x; break;
-        case 'y': simvol = (unsigned char * )simvol_y; break;
-        case 'z': simvol = (unsigned char * )simvol_z; break;
+		case '0': simvol = (unsigned char *)simvol_0; break;
+		case '1': simvol = (unsigned char *)simvol_1; break;
+		case '2': simvol = (unsigned char *)simvol_2; break;
+		case '3': simvol = (unsigned char *)simvol_3; break;
+		case '4': simvol = (unsigned char *)simvol_4; break;
+		case '5': simvol = (unsigned char *)simvol_5; break;
+		case '6': simvol = (unsigned char *)simvol_6; break;
+		case '7': simvol = (unsigned char *)simvol_7; break;
+		case '8': simvol = (unsigned char *)simvol_8; break;
+		case '9': simvol = (unsigned char *)simvol_9; break;
+        case ' ': simvol = (unsigned char *)simvol_space; break;
+        case '.': simvol = (unsigned char *)simvol_dot; break;
+        case ':': simvol = (unsigned char *)simvol_d_dot; break;
+        case '-': simvol = (unsigned char *)simvol_dash; break;
+        case 'A': simvol = (unsigned char *)simvol_A; break;
+        case 'B': simvol = (unsigned char *)simvol_B; break;
+        case 'C': simvol = (unsigned char *)simvol_C; break;
+        case 'D': simvol = (unsigned char *)simvol_D; break;
+        case 'E': simvol = (unsigned char *)simvol_E; break;
+        case 'F': simvol = (unsigned char *)simvol_F; break;
+        case 'G': simvol = (unsigned char *)simvol_G; break;
+        case 'H': simvol = (unsigned char *)simvol_H; break;
+        case 'I': simvol = (unsigned char *)simvol_I; break;
+        case 'J': simvol = (unsigned char *)simvol_J; break;
+        case 'K': simvol = (unsigned char *)simvol_K; break;
+        case 'L': simvol = (unsigned char *)simvol_L; break;
+        case 'M': simvol = (unsigned char *)simvol_M; break;
+        case 'N': simvol = (unsigned char *)simvol_N; break;
+        case 'O': simvol = (unsigned char *)simvol_O; break;
+        case 'P': simvol = (unsigned char *)simvol_P; break;
+        case 'R': simvol = (unsigned char *)simvol_R; break;
+        case 'S': simvol = (unsigned char *)simvol_S; break;
+        case 'T': simvol = (unsigned char *)simvol_T; break;
+        case 'U': simvol = (unsigned char *)simvol_U; break;
+        case 'V': simvol = (unsigned char *)simvol_V; break;
+        case 'W': simvol = (unsigned char *)simvol_W; break;
+        case 'X': simvol = (unsigned char *)simvol_X; break;
+        case 'Y': simvol = (unsigned char *)simvol_Y; break;
+        case 'Z': simvol = (unsigned char *)simvol_Z; break;
+        case 'a': simvol = (unsigned char *)simvol_a; break;
+        case 'b': simvol = (unsigned char *)simvol_b; break;
+        case 'c': simvol = (unsigned char *)simvol_c; break;
+        case 'd': simvol = (unsigned char *)simvol_d; break;
+        case 'e': simvol = (unsigned char *)simvol_e; break;
+        case 'f': simvol = (unsigned char *)simvol_f; break;
+        case 'g': simvol = (unsigned char *)simvol_g; break;
+        case 'h': simvol = (unsigned char *)simvol_h; break;
+        case 'i': simvol = (unsigned char *)simvol_i; break;
+        case 'j': simvol = (unsigned char *)simvol_j; break;
+        case 'k': simvol = (unsigned char *)simvol_k; break;
+        case 'l': simvol = (unsigned char *)simvol_l; break;
+        case 'm': simvol = (unsigned char *)simvol_m; break;
+        case 'n': simvol = (unsigned char *)simvol_n; break;
+        case 'o': simvol = (unsigned char *)simvol_o; break;
+        case 'p': simvol = (unsigned char *)simvol_p; break;
+        case 'r': simvol = (unsigned char *)simvol_r; break;
+        case 's': simvol = (unsigned char *)simvol_s; break;
+        case 't': simvol = (unsigned char *)simvol_t; break;
+        case 'u': simvol = (unsigned char *)simvol_u; break;
+        case 'v': simvol = (unsigned char *)simvol_v; break;
+        case 'w': simvol = (unsigned char *)simvol_w; break;
+        case 'x': simvol = (unsigned char *)simvol_x; break;
+        case 'y': simvol = (unsigned char *)simvol_y; break;
+        case 'z': simvol = (unsigned char *)simvol_z; break;
 		default: * simvol = 0xff;
+	}
+
+    return simvol;
+}
+
+unsigned char * GetCyrilicArray(int ch){
+	unsigned char * simvol = calloc(8, sizeof(unsigned char));
+
+	switch(ch){
+        case 0xd090: simvol = (unsigned char *)cyr_d090; break;
+        case 0xd091: simvol = (unsigned char *)cyr_d091; break;
+        case 0xd092: simvol = (unsigned char *)cyr_d092; break;
 	}
 
     return simvol;
