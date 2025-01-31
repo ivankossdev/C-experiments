@@ -97,8 +97,8 @@ int main(int argc, char* argv[]) {
     /* 1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz */
     // TestRunString("1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz");
     // "абвгдежзиклмнопрстуфхцчшщъьэюя";
-    // TestRunString("АБВ");
-    char str[256] = "AaАБВ";
+    // TestRunString("Б");
+    char str[256] = "АБВ";
     int i = 0;
     do{
         if(ChecktDubleChar(str[i])){

@@ -134,7 +134,7 @@ unsigned char * GetLatlArray(char num){
         case 'x': simvol = (unsigned char *)simvol_x; break;
         case 'y': simvol = (unsigned char *)simvol_y; break;
         case 'z': simvol = (unsigned char *)simvol_z; break;
-		default: * simvol = 0xff;
+		default: * simvol = 0x1f;
 	}
 
     return simvol;
