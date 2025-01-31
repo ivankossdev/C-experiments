@@ -187,9 +187,19 @@ int ChecktDubleChar(char ch){
     return (ch >> 8) & 1; 
 }
 
+int GetLenStr(char *str){
+    int i = 0, count = 0;
+    do{
+        if(ChecktDubleChar(str[i])){ i++; count++; }
+        else{ count++; }
+        i++;
+    }while(str[i] != '\0');
+    
+    return count;
+}
 
 void ShiftLongString(char * str){
-    int countSimvols = (int)strlen(str) - 1; int _wSimvol = 0;
+    int countSimvols = GetLenStr(str) - 1; int _wSimvol = 0;
     unsigned char tmp[8] = {'\0'};
     TCrd cord;
     cord.x = 0; cord.y = 0; 
