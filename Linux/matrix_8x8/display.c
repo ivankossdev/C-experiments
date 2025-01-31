@@ -188,20 +188,20 @@ int ChecktDubleChar(char ch){
 }
 
 
-void ShiftLongString(char * longStr){
-    int lenght = (int)strlen(longStr) - 1; int _wSimvol = 0;
+void ShiftLongString(char * str){
+    int countSimvols = (int)strlen(str) - 1; int _wSimvol = 0;
     unsigned char tmp[8] = {'\0'};
     TCrd cord;
     cord.x = 0; cord.y = 0; 
-
+    /* Основной цикл чтения строки str */
     do{
         /* Устанавливаем ширину символа */
-        _wSimvol = GetWidthShapeSegment(GetLatlArray(longStr[lenght])) + 1;
+        _wSimvol = GetWidthShapeSegment(GetLatlArray(str[countSimvols])) + 1;
         
         for(int wSimvol  = 0; wSimvol < _wSimvol; wSimvol++){
             for(int i = 0; i < 8; i++){
                 /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
-                tmp[i] = ((GetLatlArray(longStr[lenght])[i] >> wSimvol) & 1) << 7;
+                tmp[i] = ((GetLatlArray(str[countSimvols])[i] >> wSimvol) & 1) << 7;
             }
             
             InsertShapeToDisplay(&cord, tmp, 8, DOT_ON); 
@@ -212,7 +212,7 @@ void ShiftLongString(char * longStr){
             system("clear");
         }
     }
-    while(lenght--);
+    while(countSimvols--);
 }
 
 
