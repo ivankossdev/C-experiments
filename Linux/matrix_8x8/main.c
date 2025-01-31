@@ -90,9 +90,6 @@ void PrintAndHideString(char *str){
     system("clear");
 }
 
-int ChecktDubleChar(char ch){
-    return (ch >> 8) & 1; 
-}
 
 int main(int argc, char* argv[]) {
     system("clear");
@@ -100,6 +97,7 @@ int main(int argc, char* argv[]) {
     /* 1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz */
     // TestRunString("1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz");
     // "абвгдежзиклмнопрстуфхцчшщъьэюя";
+    // TestRunString("АБВ");
     char str[256] = "AaАБВ";
     int i = 0;
     do{

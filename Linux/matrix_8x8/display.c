@@ -183,6 +183,11 @@ int ShiftRightOneBit(bool stop, bool loop){
 }
 
 
+int ChecktDubleChar(char ch){
+    return (ch >> 8) & 1; 
+}
+
+
 void ShiftLongString(char * longStr){
     int lenght = (int)strlen(longStr) - 1; int _wSimvol = 0;
     unsigned char tmp[8] = {'\0'};
@@ -191,11 +196,28 @@ void ShiftLongString(char * longStr){
 
     do{
         /* Устанавливаем ширину символа */
-        _wSimvol = longStr[lenght] == '1' ?  5 : 6;  
+        _wSimvol = GetWidthShapeSegment(GetLatlArray(longStr[lenght])) + 1;
+
+        /*
+            Нужно добавить расчет ширины символа кириллицы
+        
+        */ 
+
         for(int wSimvol  = 0; wSimvol < _wSimvol; wSimvol++){
             for(int i = 0; i < 8; i++){
-                /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
-                tmp[i] = ((GetLatlArray(longStr[lenght])[i] >> wSimvol) & 1) << 7;
+                
+                if(ChecktDubleChar(longStr[lenght])) {
+                    unsigned short int arrNum = 0;
+                    arrNum |=  longStr[lenght] << 8; i++; 
+                    arrNum |= longStr[lenght] & 0xff;
+                    /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
+                    tmp[i] = ((GetCyrilicArray(arrNum)[i] >> wSimvol) & 1) << 7;
+                    
+                }
+                else{
+                    /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
+                    tmp[i] = ((GetLatlArray(longStr[lenght])[i] >> wSimvol) & 1) << 7;
+                }
             }
             
             InsertShapeToDisplay(&cord, tmp, 8, DOT_ON); 

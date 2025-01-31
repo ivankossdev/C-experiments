@@ -30,6 +30,7 @@ void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert
 void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape);
 void InsertStringToDisplay(TCrd * crd_ ,char * str);
 int ShiftRightOneBit(bool stop,  bool loop);
+int ChecktDubleChar(char ch);
 void ShiftLongString(char * longStr);
 void ClearDisplay(void);
 int GetWidthShapeSegment(unsigned char * fig);
