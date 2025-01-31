@@ -59,7 +59,6 @@ void TestRunString(char str[]){
     }while(ShiftRightOneBit(NOT_STOP, LOOP_OFF) != 1);
 
     ClearDisplay();
-    TestShiftOneShape();
     /* Показываем курсор */
     system("echo \e[?25h");
 }
@@ -91,11 +90,28 @@ void PrintAndHideString(char *str){
     system("clear");
 }
 
+int ChecktDubleChar(char ch){
+    return (ch >> 8) & 1; 
+}
+
 int main(int argc, char* argv[]) {
     system("clear");
     // PrintFig((unsigned char *)simvol_n); 
     /* 1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz */
-    TestRunString("Ww Yy Aa");
-    // PrintAndHideString("0123456789 .-:");
+    // TestRunString("А Б В");
+    char str[16] = "Аа Aa Бб";
+    
+    int i = 0;
+    
+    do{
+        if(ChecktDubleChar(str[i])){
+            printf("%s ", CreateString(str[i])); i++; printf("%s\n", CreateString(str[i]));
+        }
+        else{
+            printf("%s \'%c\'\n", CreateString(str[i]), str[i]);
+        }
+        i++;
+    }while(str[i] != '\0');
+
 	return 0;
 } 

@@ -62,3 +62,6 @@ extern const unsigned char simvol_w[8];
 extern const unsigned char simvol_x[8];
 extern const unsigned char simvol_y[8];
 extern const unsigned char simvol_z[8];
+extern const unsigned char cyr_A[8];
+extern const unsigned char cyr_B[8];
+extern const unsigned char cyr_V[8];
