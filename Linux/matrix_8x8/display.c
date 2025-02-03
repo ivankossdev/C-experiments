@@ -199,22 +199,39 @@ int GetLenStr(char *str){
 }
 
 void ShiftLongString(char * str){
-    int countSimvols = GetLenStr(str) - 1; int _wSimvol = 0;
+    int countSimvols = (int)strlen(str) - 1; int _wSimvol = 0;
     unsigned char tmp[8] = {'\0'};
     TCrd cord;
     cord.x = 0; cord.y = 0; 
+    bool utf_8 = true;
     
     /* Основной цикл чтения строки str */
     do{
-        /* Устанавливаем ширину символа */
-        _wSimvol = GetWidthShapeSegment(GetLatlArray(str[countSimvols])) + 1;
 
-        /* Добавить проверку на символ UTF-16 */
+        /* Проверка символа на UTF-16 */
+        unsigned short int arrNum = 0;
+        if(ChecktDubleChar(str[countSimvols])){
+            countSimvols--;
+            arrNum |= str[countSimvols] << 8; 
+            arrNum |= str[countSimvols + 1] & 0xff;
+            /* Устанавливаем ширину символа */
+            _wSimvol = GetWidthShapeSegment(GetCyrilicArray(arrNum)) + 1;
+            utf_8 = false;
+        }
+        else{
+            /* Устанавливаем ширину символа */
+            _wSimvol = GetWidthShapeSegment(GetLatlArray(str[countSimvols])) + 1;
+        }
         
         for(int wSimvol  = 0; wSimvol < _wSimvol; wSimvol++){
             for(int i = 0; i < 8; i++){
                 /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
-                tmp[i] = ((GetLatlArray(str[countSimvols])[i] >> wSimvol) & 1) << 7;
+                if(utf_8){
+                    tmp[i] = ((GetLatlArray(str[countSimvols])[i] >> wSimvol) & 1) << 7;
+                }
+                else{
+                    tmp[i] = ((GetCyrilicArray(arrNum)[i] >> wSimvol) & 1) << 7;
+                }
             }
             
             InsertShapeToDisplay(&cord, tmp, 8, DOT_ON); 
@@ -224,6 +241,7 @@ void ShiftLongString(char * str){
             usleep(80000);
             system("clear");
         }
+        utf_8 = true;
     }
     while(countSimvols--);
 }

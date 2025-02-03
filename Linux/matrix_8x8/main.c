@@ -54,9 +54,8 @@ int main(int argc, char* argv[]) {
     // "абвгдежзиклмнопрстуфхцчшщъьэюя";
 
     char str[256] = "АБВygd";
-    printf("Len str = %d sim\n", GetLenStr(str));
-
-    PrintSimvReverseUtf_8_16(str);
+    TestRunString(str);
+    // PrintSimvReverseUtf_8_16(str);
 
 	return 0;
 } 
