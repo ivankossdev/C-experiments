@@ -56,3 +56,29 @@ void TestRunString(char str[]){
 }
 
 
+void PrintAndHideString(char *str){
+    
+    int row = 1, col = 0;
+    /* очищаем экран */ 
+    printf("\033[2J");
+    /* Переносим курсор в домашнюю позицию */
+    printf("\033[H");
+    /* Скрываем курсор */
+    printf("\033[?25l");
+    printf("%s\n", str);
+    usleep(250000);
+    for(int i = 0; i <= (int)strlen(str); i++){
+        printf("\033[%d;%dH*\n", row, col + i);
+        usleep(100000);
+    }
+    for(int i = 0; i <= (int)strlen(str); i++){
+        printf("\033[%d;%dH \n", row, col + i);
+        usleep(100000);
+    }
+    /* Показываем курсор */
+    printf("\033[?25h");
+
+    printf("\033[10d \033[10G hello led\n");
+    sleep(2);
+    system("clear");
+}

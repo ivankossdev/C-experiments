@@ -13,5 +13,6 @@
 void PrintFig(unsigned char * fig);
 void TestShiftOneShape(void);
 void TestRunString(char str[]);
+void PrintAndHideString(char *str);
 
 #endif	/* EXP_FUNC_H */
