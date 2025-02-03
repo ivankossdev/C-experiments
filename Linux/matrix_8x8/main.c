@@ -26,15 +26,37 @@ void PrintSimvUtf_8_16(char *str){
     }while(str[i] != '\0');
 }
 
+void PrintSimvReverseUtf_8_16(char * str){
+    /* Читаем строку с последнего символа */
+    int lenStr = (int)strlen(str) - 1; 
+    do{
+        /* Проверяем символ на наличие битов 0b11000000 */
+
+        if(ChecktDubleChar(str[lenStr])){
+            unsigned short int arrNum = 0;
+            lenStr--;
+            arrNum |= str[lenStr] << 8; 
+            arrNum |= str[lenStr + 1] & 0xff;
+            PrintFig(GetCyrilicArray(arrNum));
+        }
+        else{
+            PrintFig(GetLatlArray(str[lenStr]));
+        }
+        
+    }while(lenStr--);
+}
+
 int main(int argc, char* argv[]) {
     system("clear");
     // PrintFig((unsigned char *)simvol_n); 
     /* 1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz */
     // TestRunString("1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz");
     // "абвгдежзиклмнопрстуфхцчшщъьэюя";
-    TestRunString("asd");
+
     char str[256] = "АБВygd";
     printf("Len str = %d sim\n", GetLenStr(str));
-    PrintSimvUtf_8_16(str);
+
+    PrintSimvReverseUtf_8_16(str);
+
 	return 0;
 } 
