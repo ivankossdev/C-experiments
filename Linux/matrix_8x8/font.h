@@ -70,3 +70,9 @@ extern const unsigned char cyr_d094[8]; // Д
 extern const unsigned char cyr_d095[8]; // Е
 extern const unsigned char cyr_d096[8]; // Ж
 extern const unsigned char cyr_d097[8]; // З
+extern const unsigned char cyr_d098[8]; // И
+extern const unsigned char cyr_d099[8]; // Й
+extern const unsigned char cyr_d09a[8]; // К
+extern const unsigned char cyr_d09b[8];
+extern const unsigned char cyr_d09c[8];
+extern const unsigned char cyr_d09d[8];

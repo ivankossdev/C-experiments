@@ -37,6 +37,7 @@ void PrintSimvReverseUtf_8_16(char * str){
             lenStr--;
             arrNum |= str[lenStr] << 8; 
             arrNum |= str[lenStr + 1] & 0xff;
+            printf("%x\n", arrNum);
             PrintFig(GetCyrilicArray(arrNum));
         }
         else{
@@ -53,7 +54,7 @@ int main(int argc, char* argv[]) {
     // TestRunString("1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz");
     // "абвгдежзиклмнопрстуфхцчшщъьэюя";
 
-    char str[256] = "АБВygd";
+    char str[256] = "АБВГДЕЖЗИЙКЛМН";
     TestRunString(str);
     // PrintSimvReverseUtf_8_16(str);
 
