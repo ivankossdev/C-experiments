@@ -84,6 +84,7 @@ unsigned char * GetLatlArray(char num){
         case '.': simvol = (unsigned char *)simvol_dot; break;
         case ':': simvol = (unsigned char *)simvol_d_dot; break;
         case '-': simvol = (unsigned char *)simvol_dash; break;
+        case ',': simvol = (unsigned char *)simvol_zap; break;
         case 'A': simvol = (unsigned char *)simvol_A; break;
         case 'B': simvol = (unsigned char *)simvol_B; break;
         case 'C': simvol = (unsigned char *)simvol_C; break;
@@ -106,6 +107,7 @@ unsigned char * GetLatlArray(char num){
         case 'U': simvol = (unsigned char *)simvol_U; break;
         case 'V': simvol = (unsigned char *)simvol_V; break;
         case 'W': simvol = (unsigned char *)simvol_W; break;
+        case 'Q': simvol = (unsigned char *)simvol_Q; break;
         case 'X': simvol = (unsigned char *)simvol_X; break;
         case 'Y': simvol = (unsigned char *)simvol_Y; break;
         case 'Z': simvol = (unsigned char *)simvol_Z; break;
@@ -131,6 +133,7 @@ unsigned char * GetLatlArray(char num){
         case 'u': simvol = (unsigned char *)simvol_u; break;
         case 'v': simvol = (unsigned char *)simvol_v; break;
         case 'w': simvol = (unsigned char *)simvol_w; break;
+        case 'q': simvol = (unsigned char *)simvol_q; break;
         case 'x': simvol = (unsigned char *)simvol_x; break;
         case 'y': simvol = (unsigned char *)simvol_y; break;
         case 'z': simvol = (unsigned char *)simvol_z; break;
