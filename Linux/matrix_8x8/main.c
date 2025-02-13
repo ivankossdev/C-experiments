@@ -54,9 +54,9 @@ int main(int argc, char* argv[]) {
     // TestRunString("1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz");
     // "абвгдежзиклмнопрстуфхцчшщъьэюя";
 
-    char str[256] = "Qq, Qq, Qq,";
-    TestRunString(str);
-    // PrintSimvReverseUtf_8_16(str);
+    char str[256] = "ПРСТ";
+    // TestRunString(str);
+    PrintSimvUtf_8_16(str);
 
 	return 0;
 } 

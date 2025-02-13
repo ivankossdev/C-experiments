@@ -76,6 +76,11 @@ extern const unsigned char cyr_d097[8]; // З
 extern const unsigned char cyr_d098[8]; // И
 extern const unsigned char cyr_d099[8]; // Й
 extern const unsigned char cyr_d09a[8]; // К
-extern const unsigned char cyr_d09b[8];
-extern const unsigned char cyr_d09c[8];
-extern const unsigned char cyr_d09d[8];
+extern const unsigned char cyr_d09b[8]; // Л
+extern const unsigned char cyr_d09c[8]; // М
+extern const unsigned char cyr_d09d[8]; // Н
+extern const unsigned char cyr_d09e[8]; // О
+extern const unsigned char cyr_d09f[8]; // П
+extern const unsigned char cyr_d0a0[8]; // Р
+extern const unsigned char cyr_d0a1[8]; // С
+extern const unsigned char cyr_d0a2[8]; // Т

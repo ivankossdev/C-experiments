@@ -161,6 +161,11 @@ unsigned char * GetCyrilicArray(int ch){
         case 0xd09b: simvol = (unsigned char *)cyr_d09b; break; // Л
         case 0xd09c: simvol = (unsigned char *)cyr_d09c; break; // М
         case 0xd09d: simvol = (unsigned char *)cyr_d09d; break; // Н
+        case 0xd09e: simvol = (unsigned char *)cyr_d09e; break; // О
+        case 0xd09f: simvol = (unsigned char *)cyr_d09f; break; // П
+        case 0xd0a0: simvol = (unsigned char *)cyr_d0a0; break; // Р
+        case 0xd0a1: simvol = (unsigned char *)cyr_d0a1; break; // С
+        case 0xd0a2: simvol = (unsigned char *)cyr_d0a2; break; // Т
 
         default: * simvol = 0b10001011;
 	}
