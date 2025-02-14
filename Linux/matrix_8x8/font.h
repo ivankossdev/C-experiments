@@ -84,3 +84,10 @@ extern const unsigned char cyr_d09f[8]; // П
 extern const unsigned char cyr_d0a0[8]; // Р
 extern const unsigned char cyr_d0a1[8]; // С
 extern const unsigned char cyr_d0a2[8]; // Т
+extern const unsigned char cyr_d0a3[8]; // У
+extern const unsigned char cyr_d0a4[8]; // Ф
+extern const unsigned char cyr_d0a5[8]; // Х
+extern const unsigned char cyr_d0a6[8]; // Ц
+extern const unsigned char cyr_d0a7[8]; // Ч
+extern const unsigned char cyr_d0a8[8]; // Ш 
+extern const unsigned char cyr_d0a9[8]; // Щ
