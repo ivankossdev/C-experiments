@@ -173,12 +173,23 @@ unsigned char * GetCyrilicArray(int ch){
         case 0xd0a7: simvol = (unsigned char *)cyr_d0a7; break; // Ч
         case 0xd0a8: simvol = (unsigned char *)cyr_d0a8; break; // Ш
         case 0xd0a9: simvol = (unsigned char *)cyr_d0a9; break; // Щ
-        case 0xd0aa: simvol = (unsigned char *)cyr_d0aa; break; //
-        case 0xd0ab: simvol = (unsigned char *)cyr_d0ab; break; //
-        case 0xd0ac: simvol = (unsigned char *)cyr_d0ac; break; //
-        case 0xd0ad: simvol = (unsigned char *)cyr_d0ad; break; //
-        case 0xd0ae: simvol = (unsigned char *)cyr_d0ae; break; //
-        case 0xd0af: simvol = (unsigned char *)cyr_d0af; break; //
+        case 0xd0aa: simvol = (unsigned char *)cyr_d0aa; break; // Ъ
+        case 0xd0ab: simvol = (unsigned char *)cyr_d0ab; break; // Ы
+        case 0xd0ac: simvol = (unsigned char *)cyr_d0ac; break; // Ь
+        case 0xd0ad: simvol = (unsigned char *)cyr_d0ad; break; // Э
+        case 0xd0ae: simvol = (unsigned char *)cyr_d0ae; break; // Ю
+        case 0xd0af: simvol = (unsigned char *)cyr_d0af; break; // Я
+        case 0xd0b0: simvol = (unsigned char *)cyr_d0b0; break; // а
+        case 0xd0b1: simvol = (unsigned char *)cyr_d0b1; break; // б
+        case 0xd0b2: simvol = (unsigned char *)cyr_d0b2; break; // в
+        case 0xd0b3: simvol = (unsigned char *)cyr_d0b3; break; // г
+        case 0xd0b4: simvol = (unsigned char *)cyr_d0b4; break; // д
+        case 0xd0b5: simvol = (unsigned char *)cyr_d0b5; break; // е
+        case 0xd0b6: simvol = (unsigned char *)cyr_d0b6; break; // ж
+        case 0xd0b7: simvol = (unsigned char *)cyr_d0b7; break; // з
+        case 0xd0b8: simvol = (unsigned char *)cyr_d0b8; break; // и
+        case 0xd0b9: simvol = (unsigned char *)cyr_d0b9; break; // й
+        case 0xd0ba: simvol = (unsigned char *)cyr_d0ba; break; // к
 
         default: * simvol = 0b10001011;
 	}

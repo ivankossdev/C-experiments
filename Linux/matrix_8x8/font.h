@@ -91,9 +91,20 @@ extern const unsigned char cyr_d0a6[8]; // Ц
 extern const unsigned char cyr_d0a7[8]; // Ч
 extern const unsigned char cyr_d0a8[8]; // Ш 
 extern const unsigned char cyr_d0a9[8]; // Щ
-extern const unsigned char cyr_d0aa[8]; // 
-extern const unsigned char cyr_d0ab[8]; //
-extern const unsigned char cyr_d0ac[8]; //
-extern const unsigned char cyr_d0ad[8]; //
-extern const unsigned char cyr_d0ae[8]; //
-extern const unsigned char cyr_d0af[8]; //
+extern const unsigned char cyr_d0aa[8]; // Ъ
+extern const unsigned char cyr_d0ab[8]; // Ы
+extern const unsigned char cyr_d0ac[8]; // Ь
+extern const unsigned char cyr_d0ad[8]; // Э
+extern const unsigned char cyr_d0ae[8]; // Ю
+extern const unsigned char cyr_d0af[8]; // Я
+extern const unsigned char cyr_d0b0[8]; // а
+extern const unsigned char cyr_d0b1[8]; // б 
+extern const unsigned char cyr_d0b2[8]; // в
+extern const unsigned char cyr_d0b3[8]; // г
+extern const unsigned char cyr_d0b4[8]; // д
+extern const unsigned char cyr_d0b5[8]; // е
+extern const unsigned char cyr_d0b6[8]; // ж
+extern const unsigned char cyr_d0b7[8]; // з
+extern const unsigned char cyr_d0b8[8]; // и
+extern const unsigned char cyr_d0b9[8]; // й
+extern const unsigned char cyr_d0ba[8]; // к
