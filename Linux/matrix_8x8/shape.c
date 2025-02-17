@@ -195,6 +195,22 @@ unsigned char * GetCyrilicArray(int ch){
         case 0xd0bd: simvol = (unsigned char *)cyr_d0bd; break; // н
         case 0xd0be: simvol = (unsigned char *)cyr_d0be; break; // о
         case 0xd0bf: simvol = (unsigned char *)cyr_d0bf; break; // п
+        case 0xd180: simvol = (unsigned char *)cyr_d180; break; // р
+        case 0xd181: simvol = (unsigned char *)cyr_d181; break; // с
+        case 0xd182: simvol = (unsigned char *)cyr_d182; break; // т
+        case 0xd183: simvol = (unsigned char *)cyr_d183; break; // у
+        case 0xd184: simvol = (unsigned char *)cyr_d184; break; // ф
+        case 0xd185: simvol = (unsigned char *)cyr_d185; break; // х
+        case 0xd186: simvol = (unsigned char *)cyr_d186; break; // ц
+        case 0xd187: simvol = (unsigned char *)cyr_d187; break; // ч
+        case 0xd188: simvol = (unsigned char *)cyr_d188; break; // ш
+        case 0xd189: simvol = (unsigned char *)cyr_d189; break; // щ
+        case 0xd18a: simvol = (unsigned char *)cyr_d18a; break; // ъ
+        case 0xd18b: simvol = (unsigned char *)cyr_d18b; break; // ы
+        case 0xd18c: simvol = (unsigned char *)cyr_d18c; break; // ь
+        case 0xd18d: simvol = (unsigned char *)cyr_d18d; break; // э
+        case 0xd18e: simvol = (unsigned char *)cyr_d18e; break; // ю
+        case 0xd18f: simvol = (unsigned char *)cyr_d18f; break; // я
 
         default: * simvol = 0b10001011;
 	}

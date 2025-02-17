@@ -52,9 +52,8 @@ int main(int argc, char* argv[]) {
     // PrintFig((unsigned char *)simvol_n); 
     /* 1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz */
     // TestRunString("1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz");
-    // "абвгдежзиклмнопрстуфхцчшщъьэюя";
 
-    char str[256] = "абвгдежзиклмноп";
+    char str[256] = "абвгдежзиклмнопрстуфхцчшщъыьэюя";
     TestRunString(str);
     // PrintSimvUtf_8_16(str);
 
