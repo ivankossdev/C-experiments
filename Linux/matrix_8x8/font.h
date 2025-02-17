@@ -108,3 +108,8 @@ extern const unsigned char cyr_d0b7[8]; // з
 extern const unsigned char cyr_d0b8[8]; // и
 extern const unsigned char cyr_d0b9[8]; // й
 extern const unsigned char cyr_d0ba[8]; // к
+extern const unsigned char cyr_d0bb[8]; // л
+extern const unsigned char cyr_d0bc[8]; // м
+extern const unsigned char cyr_d0bd[8]; // н
+extern const unsigned char cyr_d0be[8]; // о
+extern const unsigned char cyr_d0bf[8]; // п
