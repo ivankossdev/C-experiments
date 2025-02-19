@@ -13,7 +13,9 @@ extern const unsigned char simvol_space[8];
 extern const unsigned char simvol_dot[8];
 extern const unsigned char simvol_dash[8];
 extern const unsigned char simvol_zap[8];
-extern const unsigned char simvol_vz[8];
+extern const unsigned char simvol_0x21[8]; // !
+extern const unsigned char simvol_0x22[8]; // "
+extern const unsigned char simvol_0x23[8]; // #
 extern const unsigned char simvol_A[8];
 extern const unsigned char simvol_B[8];
 extern const unsigned char simvol_C[8];
