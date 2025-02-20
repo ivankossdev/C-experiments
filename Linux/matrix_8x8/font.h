@@ -8,14 +8,17 @@ extern const unsigned char s_6[8];
 extern const unsigned char s_7[8];
 extern const unsigned char s_8[8];
 extern const unsigned char s_9[8];
-extern const unsigned char s_0x3a[8]; // :  
 extern const unsigned char s_0x20[8]; // space ' '    
-extern const unsigned char s_0x2e[8]; // . 
-extern const unsigned char s_0x2d[8]; // - 
-extern const unsigned char s_0x2c[8]; // , 
 extern const unsigned char s_0x21[8]; // ! 
 extern const unsigned char s_0x22[8]; // " 
 extern const unsigned char s_0x23[8]; // # 
+extern const unsigned char s_0x24[8]; // $
+extern const unsigned char s_0x25[8]; // %
+extern const unsigned char s_0x2a[8]; // * 
+extern const unsigned char s_0x2c[8]; // , 
+extern const unsigned char s_0x2d[8]; // - 
+extern const unsigned char s_0x2e[8]; // . 
+extern const unsigned char s_0x3a[8]; // :  
 extern const unsigned char s_A[8];
 extern const unsigned char s_B[8];
 extern const unsigned char s_C[8];

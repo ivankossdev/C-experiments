@@ -80,11 +80,6 @@ unsigned char * GetLatlArray(char num){
 		case '7': s = (unsigned char *)s_7; break;
 		case '8': s = (unsigned char *)s_8; break;
 		case '9': s = (unsigned char *)s_9; break;
-        case ' ': s = (unsigned char *)s_0x20; break;
-        case '.': s = (unsigned char *)s_0x2e; break;
-        case ':': s = (unsigned char *)s_0x3a; break;
-        case '-': s = (unsigned char *)s_0x2d; break;
-        case ',': s = (unsigned char *)s_0x2c; break;
         case 'A': s = (unsigned char *)s_A; break;
         case 'B': s = (unsigned char *)s_B; break;
         case 'C': s = (unsigned char *)s_C; break;
@@ -137,9 +132,17 @@ unsigned char * GetLatlArray(char num){
         case 'x': s = (unsigned char *)s_x; break;
         case 'y': s = (unsigned char *)s_y; break;
         case 'z': s = (unsigned char *)s_z; break;
+        case ' ': s = (unsigned char *)s_0x20; break;
         case '!': s = (unsigned char *)s_0x21; break;
         case '\"': s = (unsigned char *)s_0x22; break;
         case '#': s = (unsigned char *)s_0x23; break;
+        case '$': s = (unsigned char *)s_0x24; break;
+        case '%': s = (unsigned char *)s_0x25; break;
+        case '*': s = (unsigned char *)s_0x2a; break;
+        case ',': s = (unsigned char *)s_0x2c; break;
+        case '-': s = (unsigned char *)s_0x2d; break;
+        case '.': s = (unsigned char *)s_0x2e; break;
+        case ':': s = (unsigned char *)s_0x3a; break;
 		default: * s = 0x1f;
 	}
 
