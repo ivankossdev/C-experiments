@@ -1,73 +1,73 @@
-extern const unsigned char simvol_0[8];
-extern const unsigned char simvol_1[8];
-extern const unsigned char simvol_2[8];
-extern const unsigned char simvol_3[8];
-extern const unsigned char simvol_4[8];
-extern const unsigned char simvol_5[8];
-extern const unsigned char simvol_6[8];
-extern const unsigned char simvol_7[8];
-extern const unsigned char simvol_8[8];
-extern const unsigned char simvol_9[8];
-extern const unsigned char simvol_d_dot[8];
-extern const unsigned char simvol_space[8];
-extern const unsigned char simvol_dot[8];
-extern const unsigned char simvol_dash[8];
-extern const unsigned char simvol_zap[8];
-extern const unsigned char simvol_0x21[8]; // !
-extern const unsigned char simvol_0x22[8]; // "
-extern const unsigned char simvol_0x23[8]; // #
-extern const unsigned char simvol_A[8];
-extern const unsigned char simvol_B[8];
-extern const unsigned char simvol_C[8];
-extern const unsigned char simvol_D[8];
-extern const unsigned char simvol_E[8];
-extern const unsigned char simvol_F[8];
-extern const unsigned char simvol_G[8];
-extern const unsigned char simvol_H[8];
-extern const unsigned char simvol_I[8];
-extern const unsigned char simvol_J[8];
-extern const unsigned char simvol_K[8];
-extern const unsigned char simvol_L[8];
-extern const unsigned char simvol_M[8];
-extern const unsigned char simvol_N[8];
-extern const unsigned char simvol_O[8];
-extern const unsigned char simvol_P[8];
-extern const unsigned char simvol_R[8];
-extern const unsigned char simvol_S[8];
-extern const unsigned char simvol_T[8];
-extern const unsigned char simvol_U[8];
-extern const unsigned char simvol_V[8];
-extern const unsigned char simvol_W[8];
-extern const unsigned char simvol_Q[8];
-extern const unsigned char simvol_X[8];
-extern const unsigned char simvol_Y[8];
-extern const unsigned char simvol_Z[8];
-extern const unsigned char simvol_a[8];
-extern const unsigned char simvol_b[8];
-extern const unsigned char simvol_c[8];
-extern const unsigned char simvol_d[8];
-extern const unsigned char simvol_e[8];
-extern const unsigned char simvol_f[8];
-extern const unsigned char simvol_g[8];
-extern const unsigned char simvol_h[8];
-extern const unsigned char simvol_i[8];
-extern const unsigned char simvol_j[8];
-extern const unsigned char simvol_k[8];
-extern const unsigned char simvol_l[8];
-extern const unsigned char simvol_m[8];
-extern const unsigned char simvol_n[8];
-extern const unsigned char simvol_o[8];
-extern const unsigned char simvol_p[8];
-extern const unsigned char simvol_r[8];
-extern const unsigned char simvol_s[8];
-extern const unsigned char simvol_t[8];
-extern const unsigned char simvol_u[8];
-extern const unsigned char simvol_v[8];
-extern const unsigned char simvol_w[8];
-extern const unsigned char simvol_q[8];
-extern const unsigned char simvol_x[8];
-extern const unsigned char simvol_y[8];
-extern const unsigned char simvol_z[8];
+extern const unsigned char s_0[8];
+extern const unsigned char s_1[8];
+extern const unsigned char s_2[8];
+extern const unsigned char s_3[8];
+extern const unsigned char s_4[8];
+extern const unsigned char s_5[8];
+extern const unsigned char s_6[8];
+extern const unsigned char s_7[8];
+extern const unsigned char s_8[8];
+extern const unsigned char s_9[8];
+extern const unsigned char s_0x3a[8]; // :  
+extern const unsigned char s_0x20[8]; // space ' '    
+extern const unsigned char s_0x2e[8]; // . 
+extern const unsigned char s_0x2d[8]; // - 
+extern const unsigned char s_0x2c[8]; // , 
+extern const unsigned char s_0x21[8]; // ! 
+extern const unsigned char s_0x22[8]; // " 
+extern const unsigned char s_0x23[8]; // # 
+extern const unsigned char s_A[8];
+extern const unsigned char s_B[8];
+extern const unsigned char s_C[8];
+extern const unsigned char s_D[8];
+extern const unsigned char s_E[8];
+extern const unsigned char s_F[8];
+extern const unsigned char s_G[8];
+extern const unsigned char s_H[8];
+extern const unsigned char s_I[8];
+extern const unsigned char s_J[8];
+extern const unsigned char s_K[8];
+extern const unsigned char s_L[8];
+extern const unsigned char s_M[8];
+extern const unsigned char s_N[8];
+extern const unsigned char s_O[8];
+extern const unsigned char s_P[8];
+extern const unsigned char s_R[8];
+extern const unsigned char s_S[8];
+extern const unsigned char s_T[8];
+extern const unsigned char s_U[8];
+extern const unsigned char s_V[8];
+extern const unsigned char s_W[8];
+extern const unsigned char s_Q[8];
+extern const unsigned char s_X[8];
+extern const unsigned char s_Y[8];
+extern const unsigned char s_Z[8];
+extern const unsigned char s_a[8];
+extern const unsigned char s_b[8];
+extern const unsigned char s_c[8];
+extern const unsigned char s_d[8];
+extern const unsigned char s_e[8];
+extern const unsigned char s_f[8];
+extern const unsigned char s_g[8];
+extern const unsigned char s_h[8];
+extern const unsigned char s_i[8];
+extern const unsigned char s_j[8];
+extern const unsigned char s_k[8];
+extern const unsigned char s_l[8];
+extern const unsigned char s_m[8];
+extern const unsigned char s_n[8];
+extern const unsigned char s_o[8];
+extern const unsigned char s_p[8];
+extern const unsigned char s_r[8];
+extern const unsigned char s_s[8];
+extern const unsigned char s_t[8];
+extern const unsigned char s_u[8];
+extern const unsigned char s_v[8];
+extern const unsigned char s_w[8];
+extern const unsigned char s_q[8];
+extern const unsigned char s_x[8];
+extern const unsigned char s_y[8];
+extern const unsigned char s_z[8];
 extern const unsigned char cyr_d090[8]; // А
 extern const unsigned char cyr_d091[8]; // Б
 extern const unsigned char cyr_d092[8]; // В

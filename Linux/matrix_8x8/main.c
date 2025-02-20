@@ -54,8 +54,8 @@ int main(int argc, char* argv[]) {
     // TestRunString("1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz");
     // абвгдежзиклмнопрстуфхцчшщъыьэюя
     char str[256] = "\"102#\"";
-    TestRunString(str);
+    // TestRunString(str);
     // PrintSimvUtf_8_16(str);
-
+    printf("0x%x\n", '-');
 	return 0;
 } 
