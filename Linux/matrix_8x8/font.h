@@ -14,10 +14,15 @@ extern const unsigned char s_0x22[8]; // "
 extern const unsigned char s_0x23[8]; // # 
 extern const unsigned char s_0x24[8]; // $
 extern const unsigned char s_0x25[8]; // %
+extern const unsigned char s_0x26[8]; // &
+extern const unsigned char s_0x27[8]; // '
+extern const unsigned char s_0x28[8]; // (
+extern const unsigned char s_0x29[8]; // )
 extern const unsigned char s_0x2a[8]; // * 
 extern const unsigned char s_0x2c[8]; // , 
 extern const unsigned char s_0x2d[8]; // - 
 extern const unsigned char s_0x2e[8]; // . 
+extern const unsigned char s_0x2f[8]; // / 
 extern const unsigned char s_0x3a[8]; // :  
 extern const unsigned char s_A[8];
 extern const unsigned char s_B[8];
