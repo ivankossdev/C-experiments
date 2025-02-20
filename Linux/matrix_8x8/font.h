@@ -19,6 +19,7 @@ extern const unsigned char s_0x27[8]; // '
 extern const unsigned char s_0x28[8]; // (
 extern const unsigned char s_0x29[8]; // )
 extern const unsigned char s_0x2a[8]; // * 
+extern const unsigned char s_0x2b[8]; // +
 extern const unsigned char s_0x2c[8]; // , 
 extern const unsigned char s_0x2d[8]; // - 
 extern const unsigned char s_0x2e[8]; // . 
