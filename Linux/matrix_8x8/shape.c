@@ -149,6 +149,15 @@ unsigned char * GetLatlArray(char num){
         case '.': buffer = (unsigned char *)s_0x2e; break;
         case '/': buffer = (unsigned char *)s_0x2f; break;
         case ':': buffer = (unsigned char *)s_0x3a; break;
+        case ';': buffer = (unsigned char *)s_0x3b; break;
+        case '<': buffer = (unsigned char *)s_0x3c; break;
+        case '=': buffer = (unsigned char *)s_0x3d; break;
+        case '>': buffer = (unsigned char *)s_0x3e; break;
+        case '?': buffer = (unsigned char *)s_0x3f; break;
+        case '@': buffer = (unsigned char *)s_0x40; break;
+        case '\\': buffer = (unsigned char *)s_0x5c; break;
+        case '^': buffer = (unsigned char *)s_0x5e; break;
+        case '|': buffer = (unsigned char *)s_0x7c; break;
 		default: * buffer = 0x1f;
 	}
 

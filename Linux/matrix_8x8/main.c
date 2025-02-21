@@ -49,13 +49,9 @@ void PrintSimvReverseUtf_8_16(char * str){
 
 int main(int argc, char* argv[]) {
     system("clear");
-    // PrintFig((unsigned char *)simvol_n); 
-    /* 1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz */
-    // TestRunString("1234567890 Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk Ll Mm Nn Oo Pp Rr Ss Tt Uu Vv Ww Xx Yy Zz");
-    // абвгдежзиклмнопрстуфхцчшщъыьэюя
-    char str[256] = "http://9-127.ru";
-    TestRunString(str);
+     char str[256] = "@\\@";
+     TestRunString(str);
     // PrintSimvUtf_8_16(str);
-    // printf("0x%x\n", '/');
+    printf("0x%x\n", '\\');
 	return 0;
 } 

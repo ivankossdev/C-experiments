@@ -25,6 +25,15 @@ extern const unsigned char s_0x2d[8]; // -
 extern const unsigned char s_0x2e[8]; // . 
 extern const unsigned char s_0x2f[8]; // / 
 extern const unsigned char s_0x3a[8]; // :  
+extern const unsigned char s_0x3b[8]; // ;
+extern const unsigned char s_0x3c[8]; // <
+extern const unsigned char s_0x3d[8]; // =
+extern const unsigned char s_0x3e[8]; // >
+extern const unsigned char s_0x3f[8]; // ?
+extern const unsigned char s_0x40[8]; // @
+extern const unsigned char s_0x5c[8]; // '\'
+extern const unsigned char s_0x5e[8]; // ^
+extern const unsigned char s_0x7c[8]; // |
 extern const unsigned char s_A[8];
 extern const unsigned char s_B[8];
 extern const unsigned char s_C[8];
