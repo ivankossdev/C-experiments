@@ -49,9 +49,14 @@ void PrintSimvReverseUtf_8_16(char * str){
 
 int main(int argc, char* argv[]) {
     system("clear");
-     char str[256] = "@\\@";
-     TestRunString(str);
+    int i = 138, c0 = 0, c1 = 0, c2 = 0; 
+    c2 = (i / 100) | 0x30;
+    c1 = (i / 10 % 10) | 0x30; 
+    c0 = (i % 10) | 0x30;
+    char str[256] = {'\0'};
+    sprintf(str, "%c%c%c",c2, c1, c0);
+    TestRunString(str);
     // PrintSimvUtf_8_16(str);
-    printf("0x%x\n", '\\');
+    // printf("0x%x\n", '\\');
 	return 0;
 } 
