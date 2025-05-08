@@ -1,8 +1,7 @@
-#!/usr/bin/bash
+#!/bin/bash
 
-clear;
-
-make clear;
-make;
-echo"";
-./main
+clear; # clear terminal
+make clean #make application
+make
+echo""
+./app

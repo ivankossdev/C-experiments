@@ -12,4 +12,4 @@ $(TARGET): $(OBJ)
 $(PREF_OBJ)%.o: $(PREF_SRC)%.c
 	$(CC) -c $< -o $@ 
 clean:
-	rm -f *.o $(TARGET)
+	rm -f $(PREF_OBJ)*.o $(TARGET)
