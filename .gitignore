@@ -8,4 +8,6 @@ Linux/matrix_8x8/*.o
 Linux/ansirgb/main
 Linux/ansirgb/*.o
 /Linux/gen_image/obj/*.o
+/Linux/gen_image/app
+/Linux/gen_image/*.bmp
 .DS_Store
