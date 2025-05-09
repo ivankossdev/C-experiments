@@ -44,58 +44,13 @@ typedef struct {
 void generate_image_data (FILE *file) {
     //Генерируем случайные данные для заполнения изображения
     uint8_t data[WIDTH * HEIGH * 3]; //Ширина * высота * количество каналов цвета
-    uint8_t color = 0;
-    uint8_t a = 0;
-    //printf ("%d", sizeof(data));
-    for (int i = 0; i < sizeof(data); i += 1) {
 
-        if ( i%( WIDTH * 37 ) <= rand() % 1200 ) {
-            data[i] = a * ( 42 & color >> 1 );
-            data[ i + 1 ] = a * ( 2 & color >> 1);
-            data[ i + 2 ] = a * ( 42 & color >> 1);
-            }
-        else {
-            if ( i % 9876 == 0) {
-                a += ( rand() % 50 );
-                color += rand() % 8;
-            }
-            if (i%11 == 0) {
-                a+=27;
-                color +=rand() % 12;
-            }
-            if (i%888 < 50) {
-                a+=180;
-                color +=99;
-            }
-        }
-    }
+    printf ("size data array %d\n", (int)sizeof(data));
 
-
-    for (int i = 0; i < ( sizeof(data) / 7 ) * 5; i += 3) {
-
-     if ( i % (WIDTH * 3) <= rand() % 2000) {
-        data[i] = color * (a << 2 * ((color >> 2) | (a >> 2)) & ( 20 | 5 >> a | (color << 3)));
-        data[ i + 1] = (color >> 6 | color | a >> (color >> 16)) * 10 +((a >> 11) & 7);
-        data[ i + 2] = 11 | (color & data[ i + 1] + (a << 2));
-        }
-        else {
-            if (i % 9876 == 0) {
-                a += (rand() % 50);
-                color += rand() % 8;
-            }
-            if (i % 11 == 0) {
-                a += 27;
-                color +=rand() % 12;
-            }
-            if (i % 888 < 50) {
-                a += 180;
-                color += 99;
-            }
-
-            data[i] = (((color*9)&(a>>4))|(color*5&a>>7)|(a*3&color/1024)-1);
-            data[ i + 1 ] = color >> 10 & data[i] - a * 4;
-            data[ i + 2 ] = (data[ i + 2 ] & 12) + 71;
-        }
+    for (int i = 0; i < sizeof(data); i += 3) {
+        data[i] = 255;
+        data[i + 1] = 32;
+        data[i + 2] = 127;
     }
 
     // Записываем данные изображения в файл
