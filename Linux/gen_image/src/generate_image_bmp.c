@@ -2,8 +2,8 @@
 #include <stdlib.h>
 #include <stdint.h>
 
-#define WIDTH 64
-#define HEIGH 48
+#define WIDTH 640
+#define HEIGH 480
 
 #pragma pack(push, 1)
 
@@ -63,10 +63,22 @@ int main() {
     0, sizeof(BMPHeader) + sizeof(BMPInfoHeader)};
 
     //Создаем и заполняем заголовок информации BMP
-    BMPInfoHeader infoHeader = { sizeof(BMPInfoHeader), WIDTH, HEIGH, 1, 24, 0, 0, 2755, 2755, 0, 0 };
+    BMPInfoHeader infoHeader = { 
+        sizeof(BMPInfoHeader), // headerSize
+        WIDTH,                 // width
+        HEIGH,                 // height
+        1,                     // planes
+        24,                    // bitsPerPixel
+        0,                     // compression
+        0,                     // imageSize
+        2755,                  // xResolution
+        2755,                  // yResolution
+        0,                     // colorsUsed
+        0                      // importantColors
+     };
 
     //Создаем файл BMP
-    FILE *file = fopen("image.bmp", "wb");
+    FILE *file = fopen("image_640x480.bmp", "wb");
 
     //Записываем заголовки в файл
     fwrite(&header, sizeof(header), 1, file);
