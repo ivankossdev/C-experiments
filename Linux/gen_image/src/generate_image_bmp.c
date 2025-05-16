@@ -46,6 +46,7 @@ void generate_image_data (FILE *file) {
     uint8_t data[WIDTH * HEIGH * 3]; //Ширина * высота * количество каналов цвета
 
     printf ("size data array %d\n", (int)sizeof(data));
+    printf ("%d\n", (int)(sizeof(BMPHeader) + sizeof(BMPInfoHeader)));
 
     for (int i = 0; i < sizeof(data); i += 3) {
         data[i] = 255;
@@ -59,8 +60,11 @@ void generate_image_data (FILE *file) {
 
 int main() {
     //Создаем и заполняем заголовок файла BMP
-    BMPHeader header = {{'B', 'M'}, sizeof(BMPHeader) + sizeof(BMPInfoHeader),
-    0, sizeof(BMPHeader) + sizeof(BMPInfoHeader)};
+    BMPHeader header = {
+        {'B', 'M'}, 
+        sizeof(BMPHeader) + sizeof(BMPInfoHeader),
+        0, 
+        sizeof(BMPHeader) + sizeof(BMPInfoHeader)};
 
     //Создаем и заполняем заголовок информации BMP
     BMPInfoHeader infoHeader = { 
