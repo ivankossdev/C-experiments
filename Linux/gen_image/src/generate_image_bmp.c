@@ -41,17 +41,16 @@ typedef struct {
 #pragma pack(pop)
 
 
-void generate_image_data (FILE *file) {
-    //Генерируем случайные данные для заполнения изображения
+void generate_image_data (FILE *file, uint8_t blue, uint8_t green, uint8_t red) {
+    
     uint8_t data[WIDTH * HEIGH * 3]; //Ширина * высота * количество каналов цвета
 
-    printf ("size data array %d\n", (int)sizeof(data));
-    printf ("%d\n", (int)(sizeof(BMPHeader) + sizeof(BMPInfoHeader)));
+    printf ("size %d byte\n", (int)sizeof(data));
 
     for (int i = 0; i < sizeof(data); i += 3) {
-        data[i] = 255;
-        data[i + 1] = 32;
-        data[i + 2] = 127;
+        data[i] = blue;         // Синий
+        data[i + 1] = green;    // Зеленый 
+        data[i + 2] = red;      // Красный
     }
 
     // Записываем данные изображения в файл
@@ -61,24 +60,24 @@ void generate_image_data (FILE *file) {
 int main() {
     //Создаем и заполняем заголовок файла BMP
     BMPHeader header = {
-        {'B', 'M'}, 
-        sizeof(BMPHeader) + sizeof(BMPInfoHeader),
-        0, 
-        sizeof(BMPHeader) + sizeof(BMPInfoHeader)};
+        {'B', 'M'},                                 // [ 2 байта ]
+        sizeof(BMPHeader) + sizeof(BMPInfoHeader),  // [ 4 байта ] 
+        0,                                          // [ 4 байта ] 
+        sizeof(BMPHeader) + sizeof(BMPInfoHeader)}; // [ 4 байта ] 
 
     //Создаем и заполняем заголовок информации BMP
     BMPInfoHeader infoHeader = { 
-        sizeof(BMPInfoHeader), // headerSize
-        WIDTH,                 // width
-        HEIGH,                 // height
-        1,                     // planes
-        24,                    // bitsPerPixel
-        0,                     // compression
-        0,                     // imageSize
-        2755,                  // xResolution
-        2755,                  // yResolution
-        0,                     // colorsUsed
-        0                      // importantColors
+        sizeof(BMPInfoHeader),                      // [ 4 байта ] headerSize
+        WIDTH,                                      // [ 4 байта ] width
+        HEIGH,                                      // [ 4 байта ] height
+        1,                                          // [ 2 байта ] planes
+        24,                                         // [ 2 байта ] bitsPerPixel
+        0,                                          // [ 4 байта ] compression
+        0,                                          // [ 4 байта ] imageSize
+        2755,                                       // [ 4 байта ] xResolution
+        2755,                                       // [ 4 байта ] yResolution
+        0,                                          // [ 4 байта ] colorsUsed
+        0                                           // [ 4 байта ] importantColors
      };
 
     //Создаем файл BMP
@@ -88,7 +87,7 @@ int main() {
     fwrite(&header, sizeof(header), 1, file);
     fwrite(&infoHeader, sizeof(infoHeader), 1, file);
 
-    generate_image_data(file);
+    generate_image_data(file, 0x7f, 0x0f, 0xff);
 
     // Закрываем файл
     fclose(file);
