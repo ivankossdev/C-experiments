@@ -4,12 +4,16 @@
 
 void Divider();
 void Segments(int seg);
+void Proportion(int pr);
 
 int main() {
     printf("Start Programm\n");
-    Segments(12800);
-    
+    for(int i = 0; i < 126; i++){
+        Proportion(i);
+    }
+    // Segments(12800);
     // Divider();
+
     return 0;
 }
 
@@ -31,4 +35,16 @@ void Segments(int seg){
         
         wtd++;
     }
+}
+
+void Proportion(int proc){
+    /*
+     50     100            45 * 100
+    ---- = -----  ->   x = --------
+     45      x                50       
+    
+    50 * x = 45 * 100 
+    */
+    int x = proc * 100 / 125; 
+    printf("%d\n", x);
 }
