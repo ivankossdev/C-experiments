@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
 
 char rawString[25] = {'\0'};
 int hexCharToInt(char c);
@@ -27,13 +28,16 @@ int hexCharToInt(char c) {
 }
 
 void hexToBin (char* data){
+    
     for(int i = 0; i < (int)strlen(data); i++){
+        int bin0 = 0; int bin1 = 0; 
         if(!(i % 2)){
-            printf("[%d", hexCharToInt(rawString[i]));
+            bin0 |= hexCharToInt(rawString[i]); 
         }
         else{
-            printf("%d] ", hexCharToInt(rawString[i]));
+            bin1 |= hexCharToInt(rawString[i]); 
         }
+        printf("%x", bin0 | bin1);
     }
     printf("\n");
 }
