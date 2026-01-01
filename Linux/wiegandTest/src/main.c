@@ -28,16 +28,20 @@ int hexCharToInt(char c) {
 }
 
 void hexToBin (char* data){
-    
+
     for(int i = 0; i < (int)strlen(data); i++){
-        int bin0 = 0; int bin1 = 0; 
+        int bin0 = 0; int bin1 = 0; int c = 0;
         if(!(i % 2)){
             bin0 |= hexCharToInt(rawString[i]); 
+            
         }
         else{
             bin1 |= hexCharToInt(rawString[i]); 
+            c++;
         }
         printf("%x", bin0 | bin1);
+        if(i % 2)
+            printf(" ");
     }
     printf("\n");
 }
