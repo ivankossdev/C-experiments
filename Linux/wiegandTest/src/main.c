@@ -5,12 +5,12 @@
 
 char rawString[25] = {'\0'};
 int hexCharToInt(char c);
-int* hexToBin (char* data); 
+int* hexToIntArray (char* data); 
 
 int main() {
     strcpy(rawString, "1A0000000000000002363647");
     printf("Raw data [%s]\n", rawString);
-    int* data = hexToBin(rawString);
+    int* data = hexToIntArray(rawString);
     for(int i = 0; i < 12; i++){
         printf("%x ", data[i]);
     }
@@ -31,18 +31,17 @@ int hexCharToInt(char c) {
     return -1; 
 }
 
-int* hexToBin (char* data){
+int* hexToIntArray (char* data){
 
     int* outData = calloc(12, sizeof(int));
     int arrayCount = 0;
     for(int i = 0; i < (int)strlen(data); i++){
         if(!(i % 2))
             outData[arrayCount] = hexCharToInt(rawString[i]) << 4;
-        else 
+        else {
             outData[arrayCount] |= hexCharToInt(rawString[i]);
-        
-        if(i % 2) 
             arrayCount++;
+        }
     }
     return outData; 
 }
