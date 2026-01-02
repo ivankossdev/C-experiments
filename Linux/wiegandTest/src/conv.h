@@ -5,6 +5,7 @@
 
 int hexCharToInt(char c);
 int* hexToIntArray (char* data); 
+void IntToBin(int* data);
 extern char rawString[25];
 
 #endif

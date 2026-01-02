@@ -30,3 +30,13 @@ int* hexToIntArray (char* data){
     }
     return outData; 
 }
+
+void IntToBin(int* data){
+    for(int i = 0; i < 12; i++){           // Перебор массива int* data
+        for(int i__ = 7; i__ >= 0; i__--){ // 
+            printf("%d", (data[i] >> i__) & 0x01);
+        }
+        printf(" ");
+    }
+    printf("\n");
+}
