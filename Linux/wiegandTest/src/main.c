@@ -6,8 +6,18 @@
 int main() {
     strcpy(rawString, "1A0000000000000002363647");
     printf("Raw data\n%s\n", rawString);
-    IntToBin(hexToIntArray(rawString));
+    unsigned char* toBin = IntToBin(hexToIntArray(rawString));
+
+    for(int i = 0; i < LEN_BYTE * LEN_HEX_ARRAY; i++){
+        printf("%d", toBin[i]);
+    }
+    printf("\n");
+
     return 0;
+}
+
+void getFacilityCode(){
+
 }
 
 // 1A0000000000000002363647 -> D71B1B23                                         1 - не четное к-во бит| четное к-во бит 1               

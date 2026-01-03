@@ -18,7 +18,7 @@ int hexCharToInt(char c) {
 /* Преобразует строку в массив int 24 байта в 12 байт int */
 int* hexToIntArray (char* data){
 
-    int* outData = calloc(12, sizeof(int));
+    int* outData = calloc(LEN_HEX_ARRAY, sizeof(int));
     int arrayCount = 0;
     for(int i = 0; i < (int)strlen(data); i++){
         if(!(i % 2))
@@ -31,12 +31,13 @@ int* hexToIntArray (char* data){
     return outData; 
 }
 
-void IntToBin(int* data){
-    for(int i = 0; i < 12; i++){           // Перебор массива int* data
-        for(int i__ = 7; i__ >= 0; i__--){ // 
-            printf("%d", (data[i] >> i__) & 0x01);
+unsigned char* IntToBin(int* data){
+    unsigned char* _data = calloc(LEN_BYTE * LEN_HEX_ARRAY, sizeof(unsigned char));
+    for(int i = 0, i_ = 0; i < LEN_HEX_ARRAY; i++){           // Перебор массива int* data
+        for(int i__ = LEN_BYTE - 1; i__ >= 0; i__--){         // Перебор целого числа побитово
+            _data[i_] = (data[i] >> i__) & 0x01;
+            i_++; 
         }
-        printf(" ");
     }
-    printf("\n");
+    return _data;
 }
