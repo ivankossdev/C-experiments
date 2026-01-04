@@ -17,8 +17,8 @@
 
 
 typedef enum {
-    FACILITY,
-    NUMBER
+    FACILITY_CODE,
+    CARD_NUMBER
 } CardData;
 
 int hexCharToInt(char c);

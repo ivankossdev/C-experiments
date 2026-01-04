@@ -57,8 +57,8 @@ void transformation(char *inputData){
     printf("Raw data wiegand %d\n%s\n",intArray[0], rawString);
     char *toBin = IntToBin(intArray);
     print12ByteString(toBin);
-    getCardData(intArray, FACILITY);
-    getCardData(intArray, NUMBER);
+    getCardData(intArray, FACILITY_CODE);
+    getCardData(intArray, CARD_NUMBER);
 }
 
 void getCardData(int *data, CardData card){
@@ -67,8 +67,9 @@ void getCardData(int *data, CardData card){
             if(pos >= 7 && pos < 31)
             {
                 switch(card){
-                    case FACILITY: if(pos <= 14) printf("%d", (data[i + ADDRES] >> i__) & 0x01); break;
-                    case NUMBER: if(pos > 14) printf("%d", (data[i + ADDRES] >> i__) & 0x01); break;
+                    case FACILITY_CODE: if(pos <= 14) printf("%d", (data[i + ADDRES] >> i__) & 0x01); break;
+                    case CARD_NUMBER: if(pos > 14) printf("%d", (data[i + ADDRES] >> i__) & 0x01); break;
+                    default: printf("Error param\n");
                 }
             }
             pos++;

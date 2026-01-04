@@ -10,4 +10,5 @@ Linux/ansirgb/*.o
 /Linux/gen_image/obj/*.o
 /Linux/gen_image/app
 /Linux/gen_image/*.bmp
+/Linux/wiegandTest/obj/*.o
 .DS_Store

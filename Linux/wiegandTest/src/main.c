@@ -10,8 +10,8 @@ int main() {
         transformation(p[i]);
         // strcpy(rawString, p[i]);
         // int *intArray = hexToIntArray(rawString); 
-        // getRawData(intArray, FACILITY);
-        // getRawData(intArray, NUMBER);
+        // getRawData(intArray, FACILITY_CODE);
+        // getRawData(intArray, CARD_NUMBER);
     }
 
     return 0;
