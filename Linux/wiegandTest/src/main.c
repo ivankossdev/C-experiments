@@ -3,14 +3,14 @@
 #include <string.h>
 #include "conv.h"
 
+char *p[2] = { "1A0000000000000002363647", "1A00000000000000005295B2" };
+
 int main() {
-    strcpy(rawString, "1A0000000000000002363647");
-    printf("Raw data\n%s\n", rawString);
-    char* toBin = IntToBin(hexToIntArray(rawString));
-    print12ByteString(toBin);
+    for(int i = 0; i < 2; i++){
+        transformation(p[i]);
+    }
     return 0;
 }
 
-void getFacilityCode(){
 
-}
+

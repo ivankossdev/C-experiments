@@ -14,9 +14,10 @@
 // 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 1000101 1 | 00101001  0100 | 1010 11011001 |
 
 int hexCharToInt(char c);
-int* hexToIntArray (char* data); 
-char* IntToBin(int* data);
-void print12ByteString(char* data);
+int *hexToIntArray (char *data); 
+char *IntToBin(int *data);
+void print12ByteString(char *data);
+void transformation(char *inputData);
 extern char rawString[25];
 
 #endif
