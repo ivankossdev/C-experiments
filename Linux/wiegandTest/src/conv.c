@@ -65,19 +65,26 @@ void transformation(char *inputData){
 void getCardData(int *data, CardData card){
 
     int internalData = 0; 
-
-    for(int i = 0, pos = 0; i < 4; i++){               // Перебор массива int* data
-        for(int i__ = LEN_BYTE - 1; i__ >= 0; i__--){  // Перебор целого числа побитово
+    int fCodeCnt = 7;
+    int crdCnt = 15; 
+    
+    for(int i = 0, pos = 0; i < 4; i++){                // Перебор массива int* data
+        for(int i__ = LEN_BYTE - 1;  i__ >= 0; i__--){  // Перебор целого числа побитово
             if(pos >= 7 && pos < 31)
             {
                 switch(card){
                     case FACILITY_CODE: 
                         if(pos <= 14){
-                            
-                            printf("%d", (data[i + ADDRES] >> i__) & 0x01);  
+                            internalData |=  ((data[i + ADDRES] >> i__) & 0x01) << fCodeCnt; 
+                            fCodeCnt--;
                         }  
                         break;
-                    case CARD_NUMBER: if(pos > 14) printf("%d", (data[i + ADDRES] >> i__) & 0x01); break;
+                    case CARD_NUMBER: 
+                        if(pos > 14) {
+                            internalData |=  ((data[i + ADDRES] >> i__) & 0x01) << crdCnt; 
+                            crdCnt--;
+                        } 
+                        break;
                     default: printf("Error param\n");
                 }
             }
@@ -85,12 +92,10 @@ void getCardData(int *data, CardData card){
         }
     }
 
-    if(FACILITY_CODE){
-        printf("\nFacility code %d", internalData);
-    } else if(CARD_NUMBER){
-        printf("\nNumber card %d", internalData);
+    if(card == FACILITY_CODE){
+        printf("FACILITY_CODE %d", internalData);
+    } else if(card == CARD_NUMBER){
+        printf("CARD_NUMBER %d", internalData);
     }
     printf("\n");
 }
-
-//00011011 0001101100100011
