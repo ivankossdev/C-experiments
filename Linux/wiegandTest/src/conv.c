@@ -31,7 +31,7 @@ int* hexToIntArray (char *data){
     return outData; 
 }
 
-/* Преобразует 12 байтный массив в строку bin с пробелами */
+/* Преобразует 12 байтный массив в строку bin */
 char* IntToBin(int *data){
     char* _data = calloc(LEN_BYTE * LEN_HEX_ARRAY, sizeof(char));
     for(int i = 0, i_ = 0; i < LEN_HEX_ARRAY; i++){           // Перебор массива int* data
@@ -57,11 +57,11 @@ void transformation(char *inputData){
     printf("Raw data wiegand %d\n%s\n",intArray[0], rawString);
     char *toBin = IntToBin(intArray);
     print12ByteString(toBin);
-    getFacility(intArray);
 }
 
 void getFacility(int *data){
     for(int i = 0; i < 4; i++){
-        printf("[%d] %d \n", i + ADDRES, data[i + ADDRES]);
+        printf("[%d - 0x%x] ", i + ADDRES, data[i + ADDRES]);
     }
+    printf("\n\n");
 }
