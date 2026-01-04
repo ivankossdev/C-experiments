@@ -57,4 +57,11 @@ void transformation(char *inputData){
     printf("Raw data wiegand %d\n%s\n",intArray[0], rawString);
     char *toBin = IntToBin(intArray);
     print12ByteString(toBin);
+    getFacility(intArray);
+}
+
+void getFacility(int *data){
+    for(int i = 0; i < 4; i++){
+        printf("[%d] %d \n", i + ADDRES, data[i + ADDRES]);
+    }
 }

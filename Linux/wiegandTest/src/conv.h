@@ -4,6 +4,7 @@
 #include <string.h>
 #define LEN_HEX_ARRAY 12
 #define LEN_BYTE 8 
+#define ADDRES 8
 
 // 1A0000000000000002363647 -> D71B1B23                                         1 - не четное к-во бит| четное к-во бит 1               
 // 00011010 00000000 00000000 00000000 00000000 00000000 00000000 00000000  000000 1 | 00011011  0001 | 1011 00100011 | 1
@@ -18,6 +19,7 @@ int *hexToIntArray (char *data);
 char *IntToBin(int *data);
 void print12ByteString(char *data);
 void transformation(char *inputData);
+void getFacility(int *data);
 extern char rawString[25];
 
 #endif
