@@ -57,12 +57,14 @@ void transformation(char *inputData){
     printf("Raw data wiegand %d\n%s\n",intArray[0], rawString);
     char *toBin = IntToBin(intArray);
     print12ByteString(toBin);
-    getCardData(intArray, FACILITY_CODE);
-    getCardData(intArray, CARD_NUMBER);
+    int fCode = getCardData(intArray, FACILITY_CODE);
+    int cNum = getCardData(intArray, CARD_NUMBER);
+    printf("FACILITY_CODE DEC %d, HEX 0x%x\n", fCode, fCode);
+    printf("CARD_NUMBER   DEC %d, HEX 0x%x\n", cNum, cNum);
     printf("\n");
 }
 
-void getCardData(int *data, CardData card){
+int getCardData(int *data, CardData card){
 
     int internalData = 0; 
     int fCodeCnt = 7;
@@ -85,17 +87,12 @@ void getCardData(int *data, CardData card){
                             crdCnt--;
                         } 
                         break;
-                    default: printf("Error param\n");
+                    default: internalData = -1;
                 }
             }
             pos++;
         }
     }
 
-    if(card == FACILITY_CODE){
-        printf("FACILITY_CODE %d", internalData);
-    } else if(card == CARD_NUMBER){
-        printf("CARD_NUMBER %d", internalData);
-    }
-    printf("\n");
+    return internalData;
 }

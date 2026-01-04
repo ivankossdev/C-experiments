@@ -3,12 +3,12 @@
 #include <string.h>
 #include "conv.h"
 
-char *p[2] = { "1A0000000000000002363647", "1A00000000000000005295B2" };
+char *rawCodeCards[2] = { "1A0000000000000002363647", "1A00000000000000005295B2" };
 
 int main() {
     for(int i = 0; i < 2; i++){
-        transformation(p[i]);
+        transformation(rawCodeCards[i]);
     }
-    
+
     return 0;
 }

@@ -24,7 +24,7 @@ int *hexToIntArray (char *data);
 char *IntToBin(int *data);
 void print12ByteString(char *data);
 void transformation(char *inputData);
-void getCardData(int *data, CardData card);
+int getCardData(int *data, CardData card);
 extern char rawString[25];
 
 #endif
