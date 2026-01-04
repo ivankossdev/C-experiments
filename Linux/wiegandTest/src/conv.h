@@ -17,7 +17,7 @@
 
 
 typedef enum {
-    FACILITY_CODE,
+    FACILITY_CODE = 1, 
     CARD_NUMBER
 } CardData;
 
