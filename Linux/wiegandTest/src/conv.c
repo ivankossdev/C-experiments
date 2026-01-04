@@ -57,19 +57,24 @@ void transformation(char *inputData){
     printf("Raw data wiegand %d\n%s\n",intArray[0], rawString);
     char *toBin = IntToBin(intArray);
     print12ByteString(toBin);
+    getCardData(intArray, FACILITY);
+    getCardData(intArray, NUMBER);
 }
 
-void getFacility(int *data){
-    for(int i = 0, pos = 0; i < 4; i++){           // Перебор массива int* data
-        for(int i__ = LEN_BYTE - 1; i__ >= 0; i__--){         // Перебор целого числа побитово
-            if(pos >= 5 && pos < 31)
+void getCardData(int *data, CardData card){
+    for(int i = 0, pos = 0; i < 4; i++){               // Перебор массива int* data
+        for(int i__ = LEN_BYTE - 1; i__ >= 0; i__--){  // Перебор целого числа побитово
+            if(pos >= 7 && pos < 31)
             {
-                printf("%d", (data[i + ADDRES] >> i__) & 0x01);
+                switch(card){
+                    case FACILITY: if(pos <= 14) printf("%d", (data[i + ADDRES] >> i__) & 0x01); break;
+                    case NUMBER: if(pos > 14) printf("%d", (data[i + ADDRES] >> i__) & 0x01); break;
+                }
             }
             pos++;
         }
-        printf(" ");
     }
-    
     printf("\n");
 }
+
+//00011011 0001101100100011
