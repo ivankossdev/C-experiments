@@ -60,8 +60,16 @@ void transformation(char *inputData){
 }
 
 void getFacility(int *data){
-    for(int i = 0; i < 4; i++){
-        printf("[%d - 0x%x] ", i + ADDRES, data[i + ADDRES]);
+    for(int i = 0, pos = 0; i < 4; i++){           // Перебор массива int* data
+        for(int i__ = LEN_BYTE - 1; i__ >= 0; i__--){         // Перебор целого числа побитово
+            if(pos >= 5 && pos < 31)
+            {
+                printf("%d", (data[i + ADDRES] >> i__) & 0x01);
+            }
+            pos++;
+        }
+        printf(" ");
     }
+    
     printf("\n");
 }
