@@ -32,9 +32,9 @@ int* hexToIntArray (char *data){
 }
 
 /* Преобразует 12 байтный массив в строку bin */
-char* IntToBin(int *data){
-    char* _data = calloc(LEN_BYTE * LEN_HEX_ARRAY, sizeof(char));
-    for(int i = 0, i_ = 0; i < LEN_HEX_ARRAY; i++){           // Перебор массива int* data
+char* IntToBin(int *data, size_t lenArray){
+    char* _data = calloc(LEN_BYTE * lenArray, sizeof(char));
+    for(int i = 0, i_ = 0; i < lenArray; i++){           // Перебор массива int* data
         for(int i__ = LEN_BYTE - 1; i__ >= 0; i__--){         // Перебор целого числа побитово
             _data[i_] = (data[i] >> i__) & 0x01;
             i_++; 
@@ -55,7 +55,7 @@ void transformation(char *inputData){
     strcpy(rawString, inputData);
     int *intArray = hexToIntArray(rawString); 
     printf("Raw data wiegand %d\n%s\n",intArray[0], rawString);
-    char *toBin = IntToBin(intArray);
+    char *toBin = IntToBin(intArray, LEN_HEX_ARRAY);
     print12ByteString(toBin);
 }
 

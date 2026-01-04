@@ -9,8 +9,8 @@ int main() {
     for(int i = 0; i < 2; i++){
         transformation(p[i]);
         // strcpy(rawString, p[i]);
-        int *intArray = hexToIntArray(rawString); 
-        getFacility(intArray);
+        // int *intArray = hexToIntArray(rawString); 
+        // getFacility(intArray);
     }
 
     return 0;

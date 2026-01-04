@@ -16,7 +16,7 @@
 
 int hexCharToInt(char c);
 int *hexToIntArray (char *data); 
-char *IntToBin(int *data);
+char *IntToBin(int *data, size_t lenArray);
 void print12ByteString(char *data);
 void transformation(char *inputData);
 void getFacility(int *data);
