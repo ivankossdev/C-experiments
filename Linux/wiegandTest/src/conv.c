@@ -73,27 +73,27 @@ int getCardData(int *data, CardData card){
     int fCodeCnt = 7;
     int crdCnt = 15; 
     
-    for(int i = 0, pos = 0; i < 4; i++){                // Перебор массива int* data
-        for(int i__ = LEN_BYTE - 1;  i__ >= 0; i__--){  // Перебор целого числа побитово
-            if(pos >= 7 && pos < 31)
+    for(int i = 0, bitPosition = 0; i < END_BYTES; i++){                // Перебор массива int* data
+        for(int i__ = LEN_BYTE - 1; i__ >= 0; i__--){  // Перебор целого числа побитово
+            if(bitPosition >= 7 && bitPosition < 31)
             {
                 switch(card){
                     case FACILITY_CODE: 
-                        if(pos <= 14){
-                            internalData |=  ((data[i + ADDRES] >> i__) & 0x01) << fCodeCnt; 
+                        if(bitPosition <= 14){
+                            internalData |= ((data[i + ADDRES] >> i__) & 0x01) << fCodeCnt; 
                             fCodeCnt--;
                         }  
                         break;
                     case CARD_NUMBER: 
-                        if(pos > 14) {
-                            internalData |=  ((data[i + ADDRES] >> i__) & 0x01) << crdCnt; 
+                        if(bitPosition > 14) {
+                            internalData |= ((data[i + ADDRES] >> i__) & 0x01) << crdCnt; 
                             crdCnt--;
                         } 
                         break;
                     default: internalData = -1;
                 }
             }
-            pos++;
+            bitPosition++;
         }
     }
 
