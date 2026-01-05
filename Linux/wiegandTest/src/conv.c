@@ -16,7 +16,7 @@ int hexCharToInt(char c) {
 }
 
 /* Преобразует строку в массив int 24 байта в 12 байт int */
-int* hexToIntArray (char *data){
+int *hexToIntArray (char *data){
 
     int* outData = calloc(LEN_HEX_ARRAY, sizeof(int));
     int arrayCount = 0;
@@ -32,7 +32,7 @@ int* hexToIntArray (char *data){
 }
 
 /* Преобразует 12 байтный массив в строку bin */
-char* IntToBin(int *data){
+char *IntToBin(int *data){
     char* _data = calloc(LEN_BYTE * LEN_HEX_ARRAY, sizeof(char));
     for(int i = 0, i_ = 0; i < LEN_HEX_ARRAY; i++){           // Перебор массива int* data
         for(int i__ = LEN_BYTE - 1; i__ >= 0; i__--){         // Перебор целого числа побитово
@@ -43,6 +43,7 @@ char* IntToBin(int *data){
     return _data;
 }
 
+/* Печатает 12 байтную строку побитово с разделением по 8 бит */ 
 void print12ByteString(char *data){
     for(int i = 0; i < LEN_HEX_ARRAY * LEN_BYTE; i++){
         printf("%d", data[i]);
@@ -51,12 +52,13 @@ void print12ByteString(char *data){
     printf("\n");
 }
 
+/* Функция выводит в консоль данные номера карты и фасилити код */
 void transformation(char *inputData){
     strcpy(rawString, inputData);
     int *intArray = hexToIntArray(rawString); 
     printf("Raw data wiegand %d\n%s\n",intArray[0], rawString);
-    char *toBin = IntToBin(intArray);
-    print12ByteString(toBin);
+    // char *toBin = IntToBin(intArray);
+    // print12ByteString(toBin);
     int fCode = getCardData(intArray, FACILITY_CODE);
     int cNum = getCardData(intArray, CARD_NUMBER);
     printf("FACILITY_CODE DEC %d, HEX 0x%x\n", fCode, fCode);
@@ -64,6 +66,7 @@ void transformation(char *inputData){
     printf("\n");
 }
 
+/* Получает фасилити код или номер карты */
 int getCardData(int *data, CardData card){
 
     int internalData = 0; 
