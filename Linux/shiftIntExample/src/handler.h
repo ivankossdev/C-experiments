@@ -5,7 +5,7 @@
 #define LEN_BYTE 8
 
 int getIntByte(int *dig, int shift);
-int *toWordCharInt(int dig);
+unsigned char *toWordCharInt(int dig);
 void printBits(char data);
 
 #endif /* _HANDLER_H_ */
