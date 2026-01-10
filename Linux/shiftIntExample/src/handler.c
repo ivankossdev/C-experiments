@@ -12,9 +12,9 @@ char *toWordCharInt(int dig){
     return result;
 }
 
-void printBitCharArray(char *data, int arrayPos){
+void printBitChar(char data){
     for(int i = LEN_BYTE - 1; i >= 0; i--){         
-        printf("%d", (data[arrayPos]>> i) & 0x01);
+        printf("%d", (data >> i) & 0x01);
     }
-    printf(" ");
+    printf(" ");  
 }
