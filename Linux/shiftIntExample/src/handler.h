@@ -7,5 +7,6 @@
 int getIntByte(int *dig, int shift);
 unsigned char *toWordCharInt(int dig);
 void printCharBit(char data);
+void decToSegment(int digital);
 
 #endif /* _HANDLER_H_ */

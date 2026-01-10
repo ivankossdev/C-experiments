@@ -5,11 +5,15 @@
 
 int main(int argc, char* argv[]) {
 
-    int digital = 0x8ff120fd; 
+    int digital = 1234567890; 
+    decToSegment(digital);
+    printf("\n");
+
     unsigned char *intWord = toWordCharInt(digital);
 
-    printf("0x%x\n", digital);
+    printf("HEX 0x%X DEC %d\n", digital, digital);
 
+    printf("BIN 0b");
     for(int x = 0; x < (int)sizeof(int); x++ ){
         printCharBit(intWord[x]);
     }
