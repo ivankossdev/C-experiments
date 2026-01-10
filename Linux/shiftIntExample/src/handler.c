@@ -22,7 +22,7 @@ void printCharBit(char data){
 void decToSegment(int digital){
     int i = 0; int x = 1; 
     do{
-        printf("[%d] %d\n",i, digital / x);
+        printf("[%d] %d\n",i, digital / x % 10);
         i++; x *= 10;
     } while( digital / x);
 }
