@@ -6,6 +6,6 @@
 
 int getIntByte(int *dig, int shift);
 unsigned char *toWordCharInt(int dig);
-void printBits(char data);
+void printCharBit(char data);
 
 #endif /* _HANDLER_H_ */

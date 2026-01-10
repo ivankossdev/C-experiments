@@ -12,7 +12,7 @@ unsigned char *toWordCharInt(int dig){
     return result;
 }
 
-void printBits(char data){
+void printCharBit(char data){
     for(int i = LEN_BYTE - 1; i >= 0; i--){         
         printf("%d", (data >> i) & 0x01);
     }

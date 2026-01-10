@@ -11,7 +11,7 @@ int main(int argc, char* argv[]) {
     printf("0x%x\n", digital);
 
     for(int x = 0; x < (int)sizeof(int); x++ ){
-        printBits(intWord[x]);
+        printCharBit(intWord[x]);
     }
     printf("\n");
     
