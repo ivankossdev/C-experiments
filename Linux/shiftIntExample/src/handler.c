@@ -19,10 +19,24 @@ void printCharBit(char data){
     printf(" ");  
 }
 
-void decToSegment(int digital){
+int countSegments(int digital){
     int i = 0; int x = 1; 
     do{
-        printf("[%d] %d\n",i, digital / x % 10);
         i++; x *= 10;
     } while( digital / x);
+    return i;
+}
+
+unsigned int *decToSegment(int digital){
+    int count = countSegments(digital);
+    unsigned int *seg = calloc((size_t)count, sizeof(unsigned int));
+    int x = 1; 
+
+    do{
+        count--;
+        seg[count] = digital / x % 10; 
+        x *= 10;
+    } while( digital / x);
+
+   return seg;  
 }
