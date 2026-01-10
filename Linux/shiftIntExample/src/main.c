@@ -5,14 +5,14 @@
 
 int main(int argc, char* argv[]) {
 
-    int digital = 0x8ff100ff; 
-    printf("%x \n", getIntByte(&digital, 0));
-    char *intWord = toWordCharInt(digital);
+    int digital = 0x8ff120fd; 
+    int *intWord = toWordCharInt(digital);
 
-    printf("0x%x\n", digital);
+    printf("0x%x\n\n", digital);
 
     for(int x = 0; x < (int)sizeof(int); x++ ){
-        printBitChar(intWord[x]);
+        printBits(intWord[x]);
+        printf("0x%x\n", (unsigned char)intWord[x]); 
     }
     printf("\n");
     
