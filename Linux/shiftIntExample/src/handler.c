@@ -1,13 +1,13 @@
 #include "handler.h"
 
-char getIntByte(int dig, int shift){
-    return (dig >> 8 * shift ) & 0xff; 
+int getIntByte(int *dig, int shift){
+    return (*dig >> 8 * shift ) & 0xff; 
 }
 
 char *toWordCharInt(int dig){
-    char *result = calloc(4, sizeof(int));
+    char *result = calloc(4, sizeof(char));
     for(int x = (int)sizeof(int) - 1, i = 0; x >= 0; x--, i++){
-        result[i] = getIntByte(dig, x);
+        result[i] = (char)((dig >> 8 * x ) & 0xff);
     }
     return result;
 }

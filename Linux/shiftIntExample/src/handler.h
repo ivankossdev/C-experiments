@@ -4,7 +4,7 @@
 
 #define LEN_BYTE 8
 
-char getIntByte(int dig, int shift);
+int getIntByte(int *dig, int shift);
 char *toWordCharInt(int dig);
 void printBitChar(char data);
 

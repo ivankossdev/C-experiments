@@ -6,6 +6,7 @@
 int main(int argc, char* argv[]) {
 
     int digital = 0x8ff100ff; 
+    printf("%x \n", getIntByte(&digital, 0));
     char *intWord = toWordCharInt(digital);
 
     printf("0x%x\n", digital);
