@@ -57,8 +57,8 @@ void transformation(char *inputData){
     strcpy(rawString, inputData);
     int *intArray = hexToIntArray(rawString); 
     printf("Raw data wiegand %d\n%s\n",intArray[0], rawString);
-    // char *toBin = IntToBin(intArray);
-    // print12ByteString(toBin);
+    char *toBin = IntToBin(intArray);
+    print12ByteString(toBin);
     int fCode = getCardData(intArray, FACILITY_CODE);
     int cNum = getCardData(intArray, CARD_NUMBER);
     printf("FACILITY_CODE DEC %d, HEX 0x%x\n", fCode, fCode);
