@@ -3,11 +3,13 @@
 #include <string.h>
 #include "conv.h"
 
-char *rawCodeCards[2] = { "1A0000000000000002363647", "1A00000000000000005295B2" };
+#define LEN_ARRAY 3
+
+char *rawCodeCards[LEN_ARRAY] = { "1A0000000000000002363647", "1A00000000000000005295B2", "1A0000000000000000045873" };
 
 int main(int argc, char* argv[]) {
     system("clear");
-    for(int i = 0; i < 2; i++){
+    for(int i = 0; i < LEN_ARRAY; i++){
         transformation(rawCodeCards[i]);
     }
 
