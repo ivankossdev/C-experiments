@@ -17,7 +17,7 @@ void PrintSimvReverseUtf_8_16(char *str) {
     while (pos > 0) {
 
         while (pos > 0 && ((str[pos - 1] & 0xC0) == 0x80)) pos--;
-        
+
         if (pos == 0) break;
         unsigned char first = str[pos - 1];
         int char_len = 1;
@@ -44,14 +44,6 @@ void PrintSimvReverseUtf_8_16(char *str) {
 
 int main(int argc, char* argv[]) {
     system("clear");
-    int i = 123, c0 = 0, c1 = 0, c2 = 0; 
-    c2 = (i / 100) | 0x30;
-    c1 = (i / 10 % 10) | 0x30; 
-    c0 = (i % 10) | 0x30;
-    char str[256] = {'\0'};
-    sprintf(str, "%c%c%c",c2, c1, c0);
-    TestRunString(str);
-    // PrintSimvUtf_8_16(str);
-    // printf("0x%x\n", '\\');
+    TestRunString("Hello led!");
 	return 0;
 } 

@@ -11,7 +11,6 @@ unsigned char ReverseChar(unsigned char ch);
 unsigned char * Reverse(unsigned char * array, int length);
 unsigned char * Rotate(unsigned char * array_, int length);
 unsigned char * LeftShiftArray(unsigned char * _array, int length);
-char * PrintBits(unsigned char * data, int length);
 unsigned char * GetLatlArray(char num);
 unsigned char * GetCyrilicArray(int ch);
 

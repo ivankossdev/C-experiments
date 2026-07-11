@@ -34,18 +34,27 @@ char * CreateString(unsigned char myInt){
 }
 
 
-void ShowDisplayNew(void){
-    printf("\n");
-    int c = 1;
-    for(int i = 0; i < SIZE; i++){
-        printf("%s", CreateString(displayNew[i]));
-        c++;
-        if(c > 4) {
-            c = 1;
-            printf("\n");
+void ShowDisplayNew(void) {
+    // Буфер для всего экрана: 8 строк * (4 колонки * 8 бит + 1 перевод строки) + 1 символ завершения
+    char buffer[512];
+    int pos = 0;
+
+    for (int row = 0; row < 8; row++) {
+        for (int col = 0; col < 4; col++) {
+            unsigned char byte = displayNew[row * 4 + col];
+            // Выводим биты слева направо (от старшего к младшему)
+            for (int bit = 7; bit >= 0; bit--) {
+                buffer[pos++] = (byte & (1 << bit)) ? '@' : '.';
+            }
         }
+        buffer[pos++] = '\n'; // переход на новую строку после каждой строки пикселей
     }
-    printf("\n");
+    buffer[pos] = '\0';
+
+    // Возвращаем курсор в начало экрана и выводим буфер
+    printf("\033[H");
+    printf("%s", buffer);
+    fflush(stdout); // сразу отправляем в терминал
 }
 
 void InsertDotToDisplay(TCrd * crd, bool dotOn){
@@ -180,13 +189,10 @@ int ShiftRightOneBit(bool stop, bool loop){
 }
 
 
-// int ChecktDubleChar(char ch){
-//     return (ch >> 8) & 1; 
-// }
-
 int ChecktDubleChar(char ch){
     return (ch & 0xE0) == 0xC0;
 }
+
 
 int GetLenStr(char *str){
     int i = 0, count = 0;
@@ -199,28 +205,21 @@ int GetLenStr(char *str){
     return count;
 }
 
+
 void ShiftLongString(char *str) {
     int len = (int)strlen(str);
-    int pos = len; // текущая позиция, начинаем с конца
+    int pos = len;
     unsigned char tmp[8] = {0};
     TCrd cord = {0, 0};
 
     while (pos > 0) {
-        // Пропускаем байты-продолжения (10xxxxxx)
-        while (pos > 0 && ((str[pos - 1] & 0xC0) == 0x80)) {
-            pos--;
-        }
-        if (pos == 0) break; // достигли начала строки
-
-        // Теперь pos-1 указывает на первый байт символа
+        while (pos > 0 && ((str[pos - 1] & 0xC0) == 0x80)) pos--;
+        if (pos == 0) break;
         unsigned char first = str[pos - 1];
         int char_len = 1;
-        if ((first & 0xE0) == 0xC0) char_len = 2;       // двухбайтовый
-        else if ((first & 0xF0) == 0xE0) char_len = 3;  // трёхбайтовый
-        else if ((first & 0xF8) == 0xF0) char_len = 4;  // четырёхбайтовый
-        // для однобайтовых char_len остаётся 1
-
-        // Проверка на выход за границы
+        if ((first & 0xE0) == 0xC0) char_len = 2;
+        else if ((first & 0xF0) == 0xE0) char_len = 3;
+        else if ((first & 0xF8) == 0xF0) char_len = 4;
         if (pos - char_len < 0) break;
 
         unsigned char *fig = NULL;
@@ -228,36 +227,29 @@ void ShiftLongString(char *str) {
         unsigned short arrNum = 0;
 
         if (char_len == 1) {
-            // Латинский символ или ASCII
             fig = GetLatlArray(str[pos - 1]);
             width = GetWidthShapeSegment(fig) + 1;
         } else if (char_len == 2) {
-            // Кириллица (два байта) — собираем как раньше в 0xD090
             arrNum = ((str[pos - 2] & 0xFF) << 8) | (str[pos - 1] & 0xFF);
             fig = GetCyrilicArray(arrNum);
             width = GetWidthShapeSegment(fig) + 1;
         } else {
-            // Для трёх- и четырёхбайтовых пока нет шрифтов, ставим пробел
             fig = GetLatlArray(' ');
             width = 1;
         }
 
         if (fig) {
-            // Вставляем символ по столбцам, сдвигая вправо
             for (int w = 0; w < width; w++) {
                 for (int i = 0; i < 8; i++) {
-                    tmp[i] = ((fig[i] >> w) & 1) << 7; // извлекаем бит в старшую позицию
+                    tmp[i] = ((fig[i] >> w) & 1) << 7;
                 }
                 InsertShapeToDisplay(&cord, tmp, 8, DOT_ON);
                 ShiftRightOneBit(STOP, LOOP_OFF);
-                ShowDisplayNew();
-                usleep(80000);
-                // system("clear");
-                printf("\033[2J\033[H"); // очистить экран и вернуть курсор в (0,0)
+                ShowDisplayNew();      // теперь только перерисовка
+                usleep(50000);         // можно уменьшить задержку для плавности
+                // system("clear");    // УБРАТЬ!
             }
         }
-
-        // Переходим к следующему символу в обратном порядке
         pos -= char_len;
     }
 }

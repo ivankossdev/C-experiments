@@ -30,7 +30,7 @@ void TestShiftOneShape(void){
         }
         if(i > 0){
             usleep(80000);
-            system("clear");
+            // system("clear");
         }
     }
 }
@@ -46,7 +46,7 @@ void TestRunString(char str[]){
         ShowDisplayNew();
         if(c >= 30) { usleep(500000); system("clear"); break; }
         usleep(80000);
-        system("clear");
+        // system("clear");
         c++;
     }while(ShiftRightOneBit(NOT_STOP, LOOP_OFF) != 1);
 
