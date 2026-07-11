@@ -10,10 +10,14 @@
 
 
 void PrintSimvReverseUtf_8_16(char *str) {
+
     int len = (int)strlen(str);
     int pos = len;
+
     while (pos > 0) {
+
         while (pos > 0 && ((str[pos - 1] & 0xC0) == 0x80)) pos--;
+        
         if (pos == 0) break;
         unsigned char first = str[pos - 1];
         int char_len = 1;

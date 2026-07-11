@@ -79,22 +79,19 @@ void InsertDotToDisplay(TCrd * crd, bool dotOn){
 
 
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert){
-    unsigned char * shArr = calloc((size_t)cArr, sizeof(unsigned char));
-    shArr = LeftShiftArray(arr, cArr);
     int tempY = crd->y;
     for(int iYcoord = 0; iYcoord < cArr; iYcoord++){
         int xPosition = 0;
         for(int shXcoord = 7; shXcoord >= 0; shXcoord--){
             int tempX = crd->x;
             crd->x += xPosition;
-            if((* (shArr + iYcoord) >> shXcoord) & 1) { InsertDotToDisplay(crd, insert); }
+            if((arr[iYcoord] >> shXcoord) & 1) { InsertDotToDisplay(crd, insert); }
             crd->x = tempX;
             xPosition++;
         }
         crd->y++;
     }
     crd->y = tempY;
-    free(shArr);
 }
 
 
