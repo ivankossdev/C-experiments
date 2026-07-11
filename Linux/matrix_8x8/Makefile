@@ -1,5 +1,6 @@
 TARGET = app
 CC = gcc
+CFLAGS = -Wall -Wextra -Wpedantic -O2
 
 PREF_SRC = ./src/
 PREF_OBJ = ./obj/
