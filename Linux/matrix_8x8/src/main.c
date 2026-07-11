@@ -9,47 +9,38 @@
 #include "exp_func.h"
 
 
-void PrintSimvUtf_8_16(char *str){
-    int i = 0;
-    do{
-        if(ChecktDubleChar(str[i])){
-            unsigned short int arrNum = 0;
-            arrNum |=  str[i] << 8; i++; 
-            arrNum |= str[i] & 0xff;
+void PrintSimvReverseUtf_8_16(char *str) {
+    int len = (int)strlen(str);
+    int pos = len;
+    while (pos > 0) {
+        while (pos > 0 && ((str[pos - 1] & 0xC0) == 0x80)) pos--;
+        if (pos == 0) break;
+        unsigned char first = str[pos - 1];
+        int char_len = 1;
+        if ((first & 0xE0) == 0xC0) char_len = 2;
+        else if ((first & 0xF0) == 0xE0) char_len = 3;
+        else if ((first & 0xF8) == 0xF0) char_len = 4;
+        if (pos - char_len < 0) break;
+
+        if (char_len == 1) {
+            PrintFig(GetLatlArray(str[pos - 1]));
+        } else if (char_len == 2) {
+            unsigned short arrNum = ((str[pos - 2] & 0xFF) << 8) | (str[pos - 1] & 0xFF);
             printf("%x\n", arrNum);
             PrintFig(GetCyrilicArray(arrNum));
+        } else {
+            // Для других длин — пропуск или вывод пробела
+            PrintFig(GetLatlArray(' '));
         }
-        else{
-            PrintFig(GetLatlArray(str[i]));
-        }
-        i++;
-    }while(str[i] != '\0');
+        pos -= char_len;
+    }
 }
 
-void PrintSimvReverseUtf_8_16(char * str){
-    /* Читаем строку с последнего символа */
-    int lenStr = (int)strlen(str) - 1; 
-    do{
-        /* Проверяем символ на наличие битов 0b11000000 */
 
-        if(ChecktDubleChar(str[lenStr])){
-            unsigned short int arrNum = 0;
-            lenStr--;
-            arrNum |= str[lenStr] << 8; 
-            arrNum |= str[lenStr + 1] & 0xff;
-            printf("%x\n", arrNum);
-            PrintFig(GetCyrilicArray(arrNum));
-        }
-        else{
-            PrintFig(GetLatlArray(str[lenStr]));
-        }
-        
-    }while(lenStr--);
-}
 
 int main(int argc, char* argv[]) {
     system("clear");
-    int i = 138, c0 = 0, c1 = 0, c2 = 0; 
+    int i = 123, c0 = 0, c1 = 0, c2 = 0; 
     c2 = (i / 100) | 0x30;
     c1 = (i / 10 % 10) | 0x30; 
     c0 = (i % 10) | 0x30;

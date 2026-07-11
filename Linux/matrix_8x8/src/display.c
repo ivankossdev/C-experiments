@@ -183,8 +183,12 @@ int ShiftRightOneBit(bool stop, bool loop){
 }
 
 
+// int ChecktDubleChar(char ch){
+//     return (ch >> 8) & 1; 
+// }
+
 int ChecktDubleChar(char ch){
-    return (ch >> 8) & 1; 
+    return (ch & 0xE0) == 0xC0;
 }
 
 int GetLenStr(char *str){
@@ -198,52 +202,67 @@ int GetLenStr(char *str){
     return count;
 }
 
-void ShiftLongString(char * str){
-    int countSimvols = (int)strlen(str) - 1; int _wSimvol = 0;
-    unsigned char tmp[8] = {'\0'};
-    TCrd cord;
-    cord.x = 0; cord.y = 0; 
-    bool utf_8 = true;
-    
-    /* Основной цикл чтения строки str */
-    do{
+void ShiftLongString(char *str) {
+    int len = (int)strlen(str);
+    int pos = len; // текущая позиция, начинаем с конца
+    unsigned char tmp[8] = {0};
+    TCrd cord = {0, 0};
 
-        /* Проверка символа на UTF-16 */
-        unsigned short int arrNum = 0;
-        if(ChecktDubleChar(str[countSimvols])){
-            countSimvols--;
-            arrNum |= str[countSimvols] << 8; 
-            arrNum |= str[countSimvols + 1] & 0xff;
-            /* Устанавливаем ширину символа */
-            _wSimvol = GetWidthShapeSegment(GetCyrilicArray(arrNum)) + 1;
-            utf_8 = false;
+    while (pos > 0) {
+        // Пропускаем байты-продолжения (10xxxxxx)
+        while (pos > 0 && ((str[pos - 1] & 0xC0) == 0x80)) {
+            pos--;
         }
-        else{
-            /* Устанавливаем ширину символа */
-            _wSimvol = GetWidthShapeSegment(GetLatlArray(str[countSimvols])) + 1;
+        if (pos == 0) break; // достигли начала строки
+
+        // Теперь pos-1 указывает на первый байт символа
+        unsigned char first = str[pos - 1];
+        int char_len = 1;
+        if ((first & 0xE0) == 0xC0) char_len = 2;       // двухбайтовый
+        else if ((first & 0xF0) == 0xE0) char_len = 3;  // трёхбайтовый
+        else if ((first & 0xF8) == 0xF0) char_len = 4;  // четырёхбайтовый
+        // для однобайтовых char_len остаётся 1
+
+        // Проверка на выход за границы
+        if (pos - char_len < 0) break;
+
+        unsigned char *fig = NULL;
+        int width = 0;
+        unsigned short arrNum = 0;
+
+        if (char_len == 1) {
+            // Латинский символ или ASCII
+            fig = GetLatlArray(str[pos - 1]);
+            width = GetWidthShapeSegment(fig) + 1;
+        } else if (char_len == 2) {
+            // Кириллица (два байта) — собираем как раньше в 0xD090
+            arrNum = ((str[pos - 2] & 0xFF) << 8) | (str[pos - 1] & 0xFF);
+            fig = GetCyrilicArray(arrNum);
+            width = GetWidthShapeSegment(fig) + 1;
+        } else {
+            // Для трёх- и четырёхбайтовых пока нет шрифтов, ставим пробел
+            fig = GetLatlArray(' ');
+            width = 1;
         }
-        
-        for(int wSimvol  = 0; wSimvol < _wSimvol; wSimvol++){
-            for(int i = 0; i < 8; i++){
-                /* Создаем символ и откусываем Bit[0] ->  Bit[7] с каждым шагом цикла и вставляем в displayNew*/
-                if(utf_8){
-                    tmp[i] = ((GetLatlArray(str[countSimvols])[i] >> wSimvol) & 1) << 7;
+
+        if (fig) {
+            // Вставляем символ по столбцам, сдвигая вправо
+            for (int w = 0; w < width; w++) {
+                for (int i = 0; i < 8; i++) {
+                    tmp[i] = ((fig[i] >> w) & 1) << 7; // извлекаем бит в старшую позицию
                 }
-                else{
-                    tmp[i] = ((GetCyrilicArray(arrNum)[i] >> wSimvol) & 1) << 7;
-                }
+                InsertShapeToDisplay(&cord, tmp, 8, DOT_ON);
+                ShiftRightOneBit(STOP, LOOP_OFF);
+                ShowDisplayNew();
+                usleep(80000);
+                // system("clear");
+                printf("\033[2J\033[H"); // очистить экран и вернуть курсор в (0,0)
             }
-            
-            InsertShapeToDisplay(&cord, tmp, 8, DOT_ON); 
-            ShiftRightOneBit(STOP, LOOP_OFF);
-            
-            ShowDisplayNew();
-            usleep(80000);
-            system("clear");
         }
-        utf_8 = true;
+
+        // Переходим к следующему символу в обратном порядке
+        pos -= char_len;
     }
-    while(countSimvols--);
 }
 
 
