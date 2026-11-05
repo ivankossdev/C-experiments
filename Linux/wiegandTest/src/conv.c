@@ -3,8 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-char rawString[25] = {'\0'};
-
 /* Преобразует символ char в int */
 int hexCharToInt(char c) {
     if (c >= '0' && c <= '9') {
@@ -25,9 +23,9 @@ int *hexToIntArray(char *data) {
     int arrayCount = 0;
     for (int i = 0; i < (int)strlen(data); i++) {
         if (!(i % 2))
-            outData[arrayCount] = hexCharToInt(rawString[i]) << 4;
+            outData[arrayCount] = hexCharToInt(data[i]) << 4;
         else {
-            outData[arrayCount] |= hexCharToInt(rawString[i]);
+            outData[arrayCount] |= hexCharToInt(data[i]);
             arrayCount++;
         }
     }
@@ -57,9 +55,8 @@ void print12ByteString(char *data) {
 
 /* Функция выводит в консоль данные номера карты и фасилити код */
 void transformation(char *inputData) {
-    strcpy(rawString, inputData);
-    int *intArray = hexToIntArray(rawString);
-    printf("Raw data wiegand %d\n%s\n", intArray[0], rawString);
+    int *intArray = hexToIntArray(inputData);
+    printf("Raw data wiegand %d\n%s\n", intArray[0], inputData);
     char *toBin = IntToBin(intArray);
     print12ByteString(toBin);
     int fCode = getCardData(intArray, FACILITY_CODE);

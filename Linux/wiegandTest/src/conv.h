@@ -25,6 +25,5 @@ char *IntToBin(int *data);
 void print12ByteString(char *data);
 void transformation(char *inputData);
 int getCardData(int *data, CardData card);
-extern char rawString[25];
 
 #endif /* CONV_H */
