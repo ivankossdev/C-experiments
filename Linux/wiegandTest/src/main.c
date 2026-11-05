@@ -16,9 +16,13 @@ static const char *rawCodeCards[LEN_ARRAY] = {
  *       В продакшене — использовать ANSI escape "\033[2J\033[H" вместо system(). */
 static void clear_screen(void) {
 #ifdef _WIN32
-    system("cls");
+    /* На Windows без system("cls") не обойтись (ANSI есть только в Win10+ с VT). */
+    if (system("cls") != 0) { /* очистка не удалась — не критично */ }
 #else
-    system("clear");
+    /* ANSI escape: очистить экран + курсор в левый верхний угол.
+     * Без system() — нет shell injection, нет fork(). */
+    printf("\033[2J\033[H");
+    fflush(stdout);
 #endif
 }
 
