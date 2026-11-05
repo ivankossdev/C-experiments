@@ -13,6 +13,15 @@ static int bounded_strlen(const char *data, int max_len) {
     return (int)(end - data);
 }
 
+/* Возвращает бит payload по позиции 0..31 (MSB-first внутри байта).
+ * bitPosition=0 — старший бит первого байта payload (data[PAYLOAD_OFFSET]).
+ * bitPosition=31 — младший бит последнего байта payload. */
+static int payload_bit(const int *data, int bitPosition) {
+    int byte_idx    = PAYLOAD_OFFSET + bitPosition / LEN_BYTE;
+    int bit_in_byte = LEN_BYTE - 1 - (bitPosition % LEN_BYTE);
+    return (data[byte_idx] >> bit_in_byte) & 0x01;
+}
+
 /* Преобразует символ char в int. Возвращает -1, если символ не hex. */
 int hexCharToInt(char c) {
     if (c >= '0' && c <= '9') {
@@ -49,7 +58,7 @@ int *hexToIntArray(const char *data) {
 
     int arrayCount = 0;
     for (int i = 0; i < HEX_STRING_LEN; i++) {
-        int v = hexCharToInt(data[i]);      /* v >= 0 — валидировано выше */
+        int v = hexCharToInt(data[i]);
         if (!(i % 2)) {
             outData[arrayCount] = v << 4;
         } else {
@@ -91,8 +100,40 @@ void print12ByteString(const char *data) {
     printf("\n");
 }
 
+/* Проверяет parity-биты кадра Wiegand 26-bit:
+ *   P0 (even parity, бит 6): P0 == XOR(bits[7..18]);
+ *   P1 (odd  parity, бит 31): P1 == NOT XOR(bits[19..30]).
+ * Возвращает 0 если обе корректны, -1 иначе (или при NULL). */
+int validate_wiegand_parity(const int *data) {
+    if (data == NULL) {
+        return -1;
+    }
+
+    /* P0: even parity над bits 7..18. */
+    int p0      = payload_bit(data, WIEGAND_PARITY_P0_BIT);
+    int xor_p0  = 0;
+    for (int b = WIEGAND_BIT_START; b <= WIEGAND_PARITY_P0_END; b++) {
+        xor_p0 ^= payload_bit(data, b);
+    }
+    if (p0 != xor_p0) {
+        return -1;
+    }
+
+    /* P1: odd parity над bits 19..30. */
+    int p1     = payload_bit(data, WIEGAND_PARITY_P1_BIT);
+    int xor_p1 = 0;
+    for (int b = WIEGAND_PARITY_P1_START; b <= WIEGAND_PARITY_P1_END; b++) {
+        xor_p1 ^= payload_bit(data, b);
+    }
+    if (p1 == xor_p1) {   /* odd: P1 должен быть противоположен XOR */
+        return -1;
+    }
+
+    return 0;
+}
+
 /* Функция выводит в консоль данные номера карты и фасилити код.
- * Возвращает 0 при успехе, -1 при ошибке. */
+ * Возвращает 0 при успехе, -1 при ошибке (в т.ч. при провале parity). */
 int transformation(const char *inputData) {
     int *intArray = hexToIntArray(inputData);
     if (intArray == NULL) {
@@ -108,6 +149,23 @@ int transformation(const char *inputData) {
         return -1;
     }
 
+    /* "Сырые" данные печатаем всегда — полезно для отладки. */
+    printf("Wiegand raw:");
+    for (int i = 0; i < LEN_HEX_ARRAY; i++) {
+        printf(" %02X", (unsigned)intArray[i]);
+    }
+    printf("\n");
+    print12ByteString(toBin);
+
+    /* Проверка parity: битый кадр отбраковываем. */
+    if (validate_wiegand_parity(intArray) != 0) {
+        fprintf(stderr, "transformation: Wiegand parity check failed, card rejected\n");
+        free(toBin);
+        free(intArray);
+        return -1;
+    }
+    printf("PARITY        OK (P0=even, P1=odd)\n");
+
     int fCode = 0;
     int cNum  = 0;
     if (getCardData(intArray, FACILITY_CODE, &fCode) != 0 ||
@@ -118,12 +176,6 @@ int transformation(const char *inputData) {
         return -1;
     }
 
-    printf("Wiegand raw:");
-    for (int i = 0; i < LEN_HEX_ARRAY; i++) {
-        printf(" %02X", (unsigned)intArray[i]);
-    }
-    printf("\n");
-    print12ByteString(toBin);
     printf("FACILITY_CODE DEC %d, HEX 0x%x\n", fCode, (unsigned)fCode);
     printf("CARD_NUMBER   DEC %d, HEX 0x%x\n", cNum,  (unsigned)cNum);
     printf("\n");

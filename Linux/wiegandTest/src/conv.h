@@ -13,14 +13,15 @@
 /* Смещение payload в массиве из 12 int: первые 8 байт — заголовок карты. */
 #define PAYLOAD_OFFSET  8
 
-/* Количество байт payload: 32 бита = facility(8) + card(16) + служебные(8). */
+/* Количество байт payload: 32 бита = 6 filler + P0 + facility(8) + card(16) + P1. */
 #define PAYLOAD_BYTES   4
 
-/* Границы битовых полей Wiegand в payload (0..31):
- *   биты 0..6   — служебные/чётность (7 бит);
+/* Границы битовых полей Wiegand 26-bit в payload (0..31):
+ *   биты 0..5   — заполнитель (6 бит);
+ *   бит 6       — P0, even parity (покрывает биты 7..18);
  *   биты 7..14  — FACILITY_CODE (8 бит);
  *   биты 15..30 — CARD_NUMBER   (16 бит);
- *   бит 31      — служебный/чётность (1 бит). */
+ *   бит 31      — P1, odd parity (покрывает биты 19..30). */
 #define WIEGAND_BIT_START     7
 #define WIEGAND_FACILITY_END  14
 #define WIEGAND_CARD_START    15
@@ -29,6 +30,15 @@
 /* Разрядность полей Wiegand. */
 #define FACILITY_BITS   8
 #define CARD_BITS       16
+
+/* Parity-биты 26-bit Wiegand и покрываемые ими диапазоны:
+ *   P0 (even) — бит 6 payload, покрывает биты 7..18 (facility + C0..C3);
+ *   P1 (odd)  — бит 31 payload, покрывает биты 19..30 (C4..C15). */
+#define WIEGAND_PARITY_P0_BIT    6
+#define WIEGAND_PARITY_P0_END    18
+#define WIEGAND_PARITY_P1_BIT    31
+#define WIEGAND_PARITY_P1_START  19
+#define WIEGAND_PARITY_P1_END    30
 
 // 1A0000000000000002363647 -> 1B1B23                                         1 - не четное к-во бит| четное к-во бит 1
 // 00011010 00000000 00000000 00000000 00000000 00000000 00000000 00000000  000000 1 | 00011011  0001 | 1011 00100011 | 1
@@ -49,5 +59,6 @@ char *IntToBin(const int *data);                                         /* NULL
 void print12ByteString(const char *data);
 int  transformation(const char *inputData);                              /* 0 = успех, -1 = ошибка */
 int  getCardData(const int *data, CardData card, int *out_value);        /* 0 = успех, -1 = ошибка */
+int  validate_wiegand_parity(const int *data);                           /* 0 = OK, -1 = ошибка parity */
 
 #endif /* CONV_H */
