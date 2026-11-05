@@ -27,7 +27,7 @@ int hexCharToInt(char c) {
 
 /* Преобразует hex-строку (ровно 24 символа, null-terminated) в массив из 12 int.
  * Возвращает NULL при невалидном входе или нехватке памяти. */
-int *hexToIntArray(char *data) {
+int *hexToIntArray(const char *data) {
     if (data == NULL) {
         return NULL;
     }
@@ -62,25 +62,25 @@ int *hexToIntArray(char *data) {
 
 /* Преобразует 12-байтный массив int в массив битов (по одному char на бит).
  * Возвращает NULL при невалидном входе или нехватке памяти. */
-char *IntToBin(int *data) {
+char *IntToBin(const int *data) {
     if (data == NULL) {
         return NULL;
     }
-    char *_data = calloc(LEN_BYTE * LEN_HEX_ARRAY, sizeof(char));
-    if (_data == NULL) {
+    char *bits = calloc(LEN_BYTE * LEN_HEX_ARRAY, sizeof(char));
+    if (bits == NULL) {
         return NULL;
     }
-    for (int i = 0, i_ = 0; i < LEN_HEX_ARRAY; i++) {
-        for (int i__ = LEN_BYTE - 1; i__ >= 0; i__--) {
-            _data[i_] = (data[i] >> i__) & 0x01;
-            i_++;
+    for (int byte_idx = 0, bit_idx = 0; byte_idx < LEN_HEX_ARRAY; byte_idx++) {
+        for (int bit = LEN_BYTE - 1; bit >= 0; bit--) {
+            bits[bit_idx] = (data[byte_idx] >> bit) & 0x01;
+            bit_idx++;
         }
     }
-    return _data;
+    return bits;
 }
 
 /* Печатает 12-байтную строку побитово с разделением по 8 бит */
-void print12ByteString(char *data) {
+void print12ByteString(const char *data) {
     if (data == NULL) {
         return;
     }
@@ -93,7 +93,7 @@ void print12ByteString(char *data) {
 
 /* Функция выводит в консоль данные номера карты и фасилити код.
  * Возвращает 0 при успехе, -1 при ошибке. */
-int transformation(char *inputData) {
+int transformation(const char *inputData) {
     int *intArray = hexToIntArray(inputData);
     if (intArray == NULL) {
         fprintf(stderr, "transformation: invalid input data (\"%s\")\n",
@@ -136,7 +136,7 @@ int transformation(char *inputData) {
 /* Извлекает FACILITY_CODE или CARD_NUMBER из payload.
  * Результат пишет в *out_value.
  * Возвращает 0 при успехе, -1 при ошибке (NULL-аргументы или неизвестный card). */
-int getCardData(int *data, CardData card, int *out_value) {
+int getCardData(const int *data, CardData card, int *out_value) {
     if (data == NULL || out_value == NULL) {
         return -1;
     }
@@ -145,19 +145,19 @@ int getCardData(int *data, CardData card, int *out_value) {
     int fCodeCnt = FACILITY_BITS - 1;
     int crdCnt   = CARD_BITS - 1;
 
-    for (int i = 0, bitPosition = 0; i < PAYLOAD_BYTES; i++) {
-        for (int i__ = LEN_BYTE - 1; i__ >= 0; i__--) {
+    for (int byte_idx = 0, bitPosition = 0; byte_idx < PAYLOAD_BYTES; byte_idx++) {
+        for (int bit = LEN_BYTE - 1; bit >= 0; bit--) {
             if (bitPosition >= WIEGAND_BIT_START && bitPosition < WIEGAND_BIT_END) {
                 switch (card) {
                     case FACILITY_CODE:
                         if (bitPosition <= WIEGAND_FACILITY_END) {
-                            internalData |= ((data[i + PAYLOAD_OFFSET] >> i__) & 0x01) << fCodeCnt;
+                            internalData |= ((data[byte_idx + PAYLOAD_OFFSET] >> bit) & 0x01) << fCodeCnt;
                             fCodeCnt--;
                         }
                         break;
                     case CARD_NUMBER:
                         if (bitPosition >= WIEGAND_CARD_START) {
-                            internalData |= ((data[i + PAYLOAD_OFFSET] >> i__) & 0x01) << crdCnt;
+                            internalData |= ((data[byte_idx + PAYLOAD_OFFSET] >> bit) & 0x01) << crdCnt;
                             crdCnt--;
                         }
                         break;

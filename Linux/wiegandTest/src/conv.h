@@ -44,10 +44,10 @@ typedef enum {
 } CardData;
 
 int  hexCharToInt(char c);
-int *hexToIntArray(char *data);                              /* NULL при ошибке/OOM          */
-char *IntToBin(int *data);                                   /* NULL при ошибке/OOM          */
-void print12ByteString(char *data);
-int  transformation(char *inputData);                        /* 0 = успех, -1 = ошибка        */
-int  getCardData(int *data, CardData card, int *out_value);  /* 0 = успех, -1 = ошибка        */
+int *hexToIntArray(const char *data);                                    /* NULL при ошибке/OOM */
+char *IntToBin(const int *data);                                         /* NULL при ошибке/OOM */
+void print12ByteString(const char *data);
+int  transformation(const char *inputData);                              /* 0 = успех, -1 = ошибка */
+int  getCardData(const int *data, CardData card, int *out_value);        /* 0 = успех, -1 = ошибка */
 
 #endif /* CONV_H */
