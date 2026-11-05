@@ -3,6 +3,17 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* Безопасная длина строки: ищет '\0' только в первых (max_len + 1) байтах.
+ * Возвращает длину или -1, если нуля в этом окне нет (т.е. вход длиннее max_len).
+ * Гарантирует, что не будет сканирования памяти дальше, чем max_len + 1 байт. */
+static int bounded_strlen(const char *data, int max_len) {
+    const char *end = memchr(data, '\0', (size_t)max_len + 1);
+    if (end == NULL) {
+        return -1;
+    }
+    return (int)(end - data);
+}
+
 /* Преобразует символ char в int. Возвращает -1, если символ не hex. */
 int hexCharToInt(char c) {
     if (c >= '0' && c <= '9') {
@@ -16,14 +27,16 @@ int hexCharToInt(char c) {
     return -1;
 }
 
-/* Преобразует hex-строку (ровно 24 символа) в массив из 12 int.
- * Возвращает NULL при невалидном входе или нехватке памяти. */
+/* Преобразует hex-строку (ровно 24 символа, null-terminated) в массив из 12 int.
+ * Возвращает NULL при невалидном входе или нехватке памяти.
+ * ВАЖНО: ожидает, что буфер inputData имеет размер >= HEX_STRING_LEN + 1
+ *        и завершается '\0' в пределах этого размера. */
 int *hexToIntArray(char *data) {
     if (data == NULL) {
         return NULL;
     }
 
-    if (strlen(data) != HEX_STRING_LEN) {
+    if (bounded_strlen(data, HEX_STRING_LEN) != HEX_STRING_LEN) {
         return NULL;
     }
 
@@ -76,6 +89,9 @@ char *IntToBin(int *data) {
 
 /* Печатает 12-байтную строку побитово с разделением по 8 бит */
 void print12ByteString(char *data) {
+    if (data == NULL) {
+        return;
+    }
     for (int i = 0; i < LEN_HEX_ARRAY * LEN_BYTE; i++) {
         printf("%d", data[i]);
         if (i % 8 == 7) printf(" ");
@@ -109,8 +125,8 @@ int transformation(char *inputData) {
     printf("CARD_NUMBER   DEC %d, HEX 0x%x\n", cNum, cNum);
     printf("\n");
 
-    /* NOTE: освобождение intArray и toBin на успешном пути —
-     *       добавим на шаге 5. */
+    free(toBin);
+    free(intArray);
     return 0;
 }
 
