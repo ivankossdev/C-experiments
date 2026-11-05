@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Преобразует символ char в int */
+/* Преобразует символ char в int. Возвращает -1, если символ не hex. */
 int hexCharToInt(char c) {
     if (c >= '0' && c <= '9') {
         return c - '0';
@@ -16,25 +16,55 @@ int hexCharToInt(char c) {
     return -1;
 }
 
-/* Преобразует строку в массив int 24 байта в 12 байт int */
+/* Преобразует hex-строку (ровно 24 символа) в массив из 12 int.
+ * Возвращает NULL при невалидном входе или нехватке памяти. */
 int *hexToIntArray(char *data) {
+    if (data == NULL) {
+        return NULL;
+    }
+
+    if (strlen(data) != HEX_STRING_LEN) {
+        return NULL;
+    }
+
+    /* Валидируем все символы до аллокации/сдвигов,
+     * чтобы исключить UB вида (-1) << 4. */
+    for (int i = 0; i < HEX_STRING_LEN; i++) {
+        if (hexCharToInt(data[i]) < 0) {
+            return NULL;
+        }
+    }
 
     int *outData = calloc(LEN_HEX_ARRAY, sizeof(int));
+    if (outData == NULL) {
+        return NULL;
+    }
+
     int arrayCount = 0;
-    for (int i = 0; i < (int)strlen(data); i++) {
-        if (!(i % 2))
-            outData[arrayCount] = hexCharToInt(data[i]) << 4;
-        else {
-            outData[arrayCount] |= hexCharToInt(data[i]);
+    for (int i = 0; i < HEX_STRING_LEN; i++) {
+        int v = hexCharToInt(data[i]);      /* v >= 0 — валидировано выше */
+        if (!(i % 2)) {
+            outData[arrayCount] = v << 4;
+        } else {
+            outData[arrayCount] |= v;
             arrayCount++;
         }
     }
     return outData;
 }
 
-/* Преобразует 12 байтный массив в строку bin */
+/* Преобразует 12-байтный массив int в массив битов (по одному char на бит).
+ * Возвращает NULL при невалидном входе или нехватке памяти. */
 char *IntToBin(int *data) {
+    if (data == NULL) {
+        return NULL;
+    }
+
     char *_data = calloc(LEN_BYTE * LEN_HEX_ARRAY, sizeof(char));
+    if (_data == NULL) {
+        return NULL;
+    }
+
     for (int i = 0, i_ = 0; i < LEN_HEX_ARRAY; i++) {         // Перебор массива int* data
         for (int i__ = LEN_BYTE - 1; i__ >= 0; i__--) {       // Перебор целого числа побитово
             _data[i_] = (data[i] >> i__) & 0x01;
@@ -44,7 +74,7 @@ char *IntToBin(int *data) {
     return _data;
 }
 
-/* Печатает 12 байтную строку побитово с разделением по 8 бит */
+/* Печатает 12-байтную строку побитово с разделением по 8 бит */
 void print12ByteString(char *data) {
     for (int i = 0; i < LEN_HEX_ARRAY * LEN_BYTE; i++) {
         printf("%d", data[i]);
@@ -53,17 +83,35 @@ void print12ByteString(char *data) {
     printf("\n");
 }
 
-/* Функция выводит в консоль данные номера карты и фасилити код */
-void transformation(char *inputData) {
+/* Функция выводит в консоль данные номера карты и фасилити код.
+ * Возвращает 0 при успехе, -1 при ошибке. */
+int transformation(char *inputData) {
     int *intArray = hexToIntArray(inputData);
-    printf("Raw data wiegand %d\n%s\n", intArray[0], inputData);
+    if (intArray == NULL) {
+        fprintf(stderr, "transformation: invalid input data (\"%s\")\n",
+                inputData != NULL ? inputData : "(null)");
+        return -1;
+    }
+
     char *toBin = IntToBin(intArray);
+    if (toBin == NULL) {
+        fprintf(stderr, "transformation: IntToBin failed\n");
+        free(intArray);
+        return -1;
+    }
+
+    printf("Raw data wiegand %d\n%s\n", intArray[0], inputData);
     print12ByteString(toBin);
+
     int fCode = getCardData(intArray, FACILITY_CODE);
-    int cNum = getCardData(intArray, CARD_NUMBER);
+    int cNum  = getCardData(intArray, CARD_NUMBER);
     printf("FACILITY_CODE DEC %d, HEX 0x%x\n", fCode, fCode);
     printf("CARD_NUMBER   DEC %d, HEX 0x%x\n", cNum, cNum);
     printf("\n");
+
+    /* NOTE: освобождение intArray и toBin на успешном пути —
+     *       добавим на шаге 5. */
+    return 0;
 }
 
 /* Получает фасилити код или номер карты */
