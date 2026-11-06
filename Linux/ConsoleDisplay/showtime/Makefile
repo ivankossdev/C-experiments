@@ -3,21 +3,24 @@
 #  Платформа: Linux, стандарт: C11, POSIX.1-2008
 # =========================================================
 
-CC       := gcc
-CFLAGS   ?= -std=c11 -Wall -Wextra -Wpedantic -O2
+CC := gcc
+CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2
 CPPFLAGS ?= -Iinclude -D_POSIX_C_SOURCE=200809L
-LDFLAGS  ?=
+LDFLAGS ?=
 
-TARGET   := build/bin/draw
-SRCDIR   := src
-INCDIR   := include
-OBJDIR   := build/obj
+TARGET := build/bin/draw
+SRCDIR := src
+INCDIR := include
+OBJDIR := build/obj
 
-SRCS     := $(wildcard $(SRCDIR)/*.c)
-OBJS     := $(patsubst $(SRCDIR)/%.c,$(OBJDIR)/%.o,$(SRCS))
-DEPS     := $(OBJS:.o=.d)
+SRCS := $(wildcard $(SRCDIR)/*.c)
+HDRS := $(wildcard $(INCDIR)/*.h)
+OBJS := $(patsubst $(SRCDIR)/%.c,$(OBJDIR)/%.o,$(SRCS))
+DEPS := $(OBJS:.o=.d)
 
-.PHONY: all run clean rebuild debug help
+CLANG_FORMAT ?= clang-format
+
+.PHONY: all run clean rebuild debug format check-format help
 
 # --- Сборка по умолчанию ---
 all: $(TARGET)
@@ -38,10 +41,17 @@ run: $(TARGET)
 	./$(TARGET)
 
 # --- Debug-сборка: ASan+UBSan для ловли выходов за границы и UB ---
-debug: CFLAGS  := -std=c11 -Wall -Wextra -Wpedantic -O0 -g \
-                  -fsanitize=address,undefined
+debug: CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -O0 -g \
+                 -fsanitize=address,undefined
 debug: LDFLAGS := -fsanitize=address,undefined
 debug: clean all
+
+# --- Форматирование ---
+format:
+	$(CLANG_FORMAT) -i $(SRCS) $(HDRS)
+
+check-format:
+	$(CLANG_FORMAT) --dry-run --Werror $(SRCS) $(HDRS)
 
 # --- Очистка ---
 clean:
@@ -51,8 +61,10 @@ rebuild: clean all
 
 # --- Справка ---
 help:
-	@echo "make           — сборка → build/bin/draw"
-	@echo "make run       — собрать (если надо) и запустить"
-	@echo "make debug     — пересборка с ASan+UBSan"
-	@echo "make clean     — удалить build/"
-	@echo "make rebuild   — clean + all"
+	@echo "make               — сборка → build/bin/draw"
+	@echo "make run           — собрать (если надо) и запустить"
+	@echo "make debug         — пересборка с ASan+UBSan"
+	@echo "make format        — прогнать clang-format по src/ и include/"
+	@echo "make check-format  — проверить, что код отформатирован (для CI)"
+	@echo "make clean         — удалить build/"
+	@echo "make rebuild       — clean + all"
