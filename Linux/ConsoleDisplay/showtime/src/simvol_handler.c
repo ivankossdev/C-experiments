@@ -3,58 +3,46 @@
 #include "draw.h"
 #include "font.h"
 
-void AddSimvol(const int *s, int posX, int posY){
-	int xCoord, yCoord, _posX, _posY, shift, dataShiftResult, arrayLine;
+/* Геометрия символа в пикселях кадра */
+#define GLYPH_W         5   /* ширина глифа */
+#define GLYPH_H_DATA    8   /* строк в массиве глифа (последняя 0x00) */
+#define GLYPH_BITS      5   /* значимых бит в строке глифа */
+#define GLYPH_X_OFFSET  2   /* левый отступ внутри клетки символа */
+#define CELL_W          6   /* шаг по X между символами (5 глиф + 1 зазор) */
 
-	posX *= 6;                 // 1 символ = 6 пикселей по X
-	_posX = posX + 6;
+/* Раскладка текстовых строк: верхний пиксель каждой из трёх строк.
+   Учитывает рамку pic (строки 0 и yR-1) и 1 пустую строку-разделитель. */
+#define TEXT_ROWS       3
+static const int ROW_BASE_Y[TEXT_ROWS] = { 1, 9, 17 };
 
-	posY *= 9;
+void AddSimvol(const int *s, int col, int row){
+    int gx, gy, x0, y0, shift;
 
-	if (posY == 0) posY = 1;   // отступ сверху
-	if (posY == 18) posY = 17; // отступ снизу
+    if (s == NULL) return;
+    if (row < 0 || row >= TEXT_ROWS) return;
 
-	_posY = posY + 7;
+    x0    = col * CELL_W + GLYPH_X_OFFSET;
+    y0    = ROW_BASE_Y[row];
+    shift = GLYPH_BITS - 1;
 
-	for(yCoord = posY, shift = 4, arrayLine = 0; yCoord <= _posY; yCoord++, arrayLine++){
-		for(xCoord = posX + 2; xCoord <= _posX; xCoord++ ){
-			dataShiftResult = (s[arrayLine] >> shift) & 0x01;
-			if(dataShiftResult == 1){
-				pic[yCoord][xCoord] = '@';
-			}
-			else{
-				pic[yCoord][xCoord] = ' ';
-			}
-			shift--;
-		}
-		shift = 4;
-	}
+    for (gy = 0; gy < GLYPH_H_DATA; gy++) {
+        for (gx = 0; gx < GLYPH_W; gx++) {
+            int bit = (s[gy] >> (shift - gx)) & 0x01;
+            pic[y0 + gy][x0 + gx] = bit ? '@' : ' ';
+        }
+    }
 }
 
-void SetSimvolPosition(char num, int posX, int posY){
-
-	switch(num){
-		case '0':  AddSimvol(simvol_0, posX, posY); break;
-		case '1':  AddSimvol(simvol_1, posX, posY); break;
-		case '2':  AddSimvol(simvol_2, posX, posY); break;
-		case '3':  AddSimvol(simvol_3, posX, posY); break;
-		case '4':  AddSimvol(simvol_4, posX, posY); break;
-		case '5':  AddSimvol(simvol_5, posX, posY); break;
-		case '6':  AddSimvol(simvol_6, posX, posY); break;
-		case '7':  AddSimvol(simvol_7, posX, posY); break;
-		case '8':  AddSimvol(simvol_8, posX, posY); break;
-		case '9':  AddSimvol(simvol_9, posX, posY); break;
-		case ':':  AddSimvol(simvol_d_dot, posX, posY); break;
-		case '.':  AddSimvol(simvol_dot, posX, posY); break;
-		case ' ':  AddSimvol(simvol_space, posX, posY); break;
-		case '-':  AddSimvol(simvol_dash, posX, posY); break;
-	}
+void SetSimvolPosition(char num, int col, int row){
+    const int *bits = FontGet(num);
+    if (bits != NULL) {
+        AddSimvol(bits, col, row);
+    }
 }
 
-void StringBuilder(char *str, int charXPosition, int num_string){
-	int str_lenght = strlen(str);
-	for(int i = 0; i < str_lenght; i++){
-		SetSimvolPosition(str[i], charXPosition, num_string);
-		charXPosition++;
-	}
+void StringBuilder(char *str, int col, int row){
+    int i, len = (int)strlen(str);
+    for (i = 0; i < len; i++) {
+        SetSimvolPosition(str[i], col + i, row);
+    }
 }
