@@ -11,23 +11,31 @@
 #define CELL_W          6   /* шаг по X между символами (5 глиф + 1 зазор) */
 
 /* Раскладка текстовых строк: верхний пиксель каждой из трёх строк.
-   Учитывает рамку pic (строки 0 и yR-1) и 1 пустую строку-разделитель. */
+   Строка 0 → y = 1..8, строка 1 → 9..16, строка 2 → 17..24.
+   Ровно три восьмипиксельных полосы, разделённых 1 пикселем «воздуха». */
 #define TEXT_ROWS       3
 static const int ROW_BASE_Y[TEXT_ROWS] = { 1, 9, 17 };
 
 void AddSimvol(const int *s, int col, int row){
-    int gx, gy, x0, y0, shift;
+    int gx, gy, x0, y0;
 
-    if (s == NULL) return;
-    if (row < 0 || row >= TEXT_ROWS) return;
+    if (s == NULL)                        return;
+    if (col < 0 || row < 0)               return;
+    if (row >= TEXT_ROWS)                 return;
 
-    x0    = col * CELL_W + GLYPH_X_OFFSET;
-    y0    = ROW_BASE_Y[row];
-    shift = GLYPH_BITS - 1;
+    x0 = col * CELL_W + GLYPH_X_OFFSET;
+    y0 = ROW_BASE_Y[row];
+
+    /* Глиф должен уместиться во внутренней области целиком.
+       Иначе — пропускаем (никаких обрезанных цифр и порчи памяти). */
+    if (x0                      <  INTERIOR_LEFT)   return;
+    if (x0 + GLYPH_W - 1        >  INTERIOR_RIGHT)  return;
+    if (y0                      <  INTERIOR_TOP)    return;
+    if (y0 + GLYPH_H_DATA - 1   >  INTERIOR_BOTTOM) return;
 
     for (gy = 0; gy < GLYPH_H_DATA; gy++) {
         for (gx = 0; gx < GLYPH_W; gx++) {
-            int bit = (s[gy] >> (shift - gx)) & 0x01;
+            int bit = (s[gy] >> (GLYPH_BITS - 1 - gx)) & 0x01;
             pic[y0 + gy][x0 + gx] = bit ? '@' : ' ';
         }
     }
