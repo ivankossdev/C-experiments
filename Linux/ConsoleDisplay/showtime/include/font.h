@@ -1,3 +1,6 @@
+#ifndef FONT_H
+#define FONT_H
+
 extern const int simvol_0[8];
 extern const int simvol_1[8];
 extern const int simvol_2[8];
@@ -12,3 +15,5 @@ extern const int simvol_d_dot[8];
 extern const int simvol_space[8];
 extern const int simvol_dot[8];
 extern const int simvol_dash[8];
+
+#endif /* FONT_H */

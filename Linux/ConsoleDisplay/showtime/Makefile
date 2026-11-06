@@ -1,12 +1,58 @@
-main: main.o simvol_handler.o draw.o font.o
-	gcc -o main main.o simvol_handler.o draw.o font.o
-main.o: main.c
-	gcc -c main.c
-simvol_handler.o: simvol_handler.c
-	gcc -c simvol_handler.c
-draw.o: draw.c
-	gcc -c draw.c
-font.o: font.c
-	gcc -c font.c
+# =========================================================
+#  Makefile для проекта draw (консольные часы ASCII)
+#  Платформа: Linux, стандарт: C11, POSIX.1-2008
+# =========================================================
+
+CC       := gcc
+CFLAGS   ?= -std=c11 -Wall -Wextra -Wpedantic -O2
+CPPFLAGS ?= -Iinclude -D_POSIX_C_SOURCE=200809L
+LDFLAGS  ?=
+
+TARGET   := build/bin/draw
+SRCDIR   := src
+INCDIR   := include
+OBJDIR   := build/obj
+
+SRCS     := $(wildcard $(SRCDIR)/*.c)
+OBJS     := $(patsubst $(SRCDIR)/%.c,$(OBJDIR)/%.o,$(SRCS))
+DEPS     := $(OBJS:.o=.d)
+
+.PHONY: all run clean rebuild debug help
+
+# --- Сборка по умолчанию ---
+all: $(TARGET)
+
+$(TARGET): $(OBJS) | build/bin
+	$(CC) $(OBJS) $(LDFLAGS) -o $@
+
+$(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+
+build/bin $(OBJDIR):
+	mkdir -p $@
+
+-include $(DEPS)
+
+# --- Запуск ---
+run: $(TARGET)
+	./$(TARGET)
+
+# --- Debug-сборка: ASan+UBSan для ловли выходов за границы и UB ---
+debug: CFLAGS  := -std=c11 -Wall -Wextra -Wpedantic -O0 -g \
+                  -fsanitize=address,undefined
+debug: LDFLAGS := -fsanitize=address,undefined
+debug: clean all
+
+# --- Очистка ---
 clean:
-	rm -f *.o main
+	rm -rf build
+
+rebuild: clean all
+
+# --- Справка ---
+help:
+	@echo "make           — сборка → build/bin/draw"
+	@echo "make run       — собрать (если надо) и запустить"
+	@echo "make debug     — пересборка с ASan+UBSan"
+	@echo "make clean     — удалить build/"
+	@echo "make rebuild   — clean + all"
