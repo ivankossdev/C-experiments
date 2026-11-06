@@ -1,3 +1,4 @@
+#include <errno.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,6 +19,35 @@ static void ShowTime(time_t mytime) {
 	char str[20];
 	strftime(str, sizeof(str), "%T", now);
 	StringBuilder(str, 4, 1);
+}
+
+/*
+ * Спим до начала следующей целой секунды CLOCK_REALTIME.
+ *
+ * TIMER_ABSTIME = ждём до абсолютной метки, а не «N секунд от сейчас».
+ * Это гарантирует отсутствие накопления дрейфа: даже если кадр занял
+ * несколько миллисекунд, следующий тик всё равно придёт ровно на
+ * границе секунды.
+ *
+ * При EINTR (прервали сигналом) повторяем с той же абсолютной меткой —
+ * досыпаем остаток. Для TIMER_ABSTIME аргумент rem игнорируется,
+ * так что повторный вызов с тем же `next` корректен.
+ */
+static void sleep_until_next_second(void) {
+	struct timespec next;
+	int rc;
+
+	if (clock_gettime(CLOCK_REALTIME, &next) != 0) {
+		/* На практике не бывает, но на всякий случай не крутим busy-loop. */
+		sleep(1);
+		return;
+	}
+	next.tv_sec += 1;
+	next.tv_nsec = 0;
+
+	do {
+		rc = clock_nanosleep(CLOCK_REALTIME, TIMER_ABSTIME, &next, NULL);
+	} while (rc == EINTR);
 }
 
 /* Восстановление терминала. Только async-signal-safe вызовы: write + _exit. */
@@ -52,7 +82,7 @@ int main(void) {
 		ShowTime(time(NULL));
 		DrawObj();
 		fflush(stdout);
-		sleep(1);
+		sleep_until_next_second();
 	}
 
 	return EXIT_SUCCESS; /* недостижимо */
