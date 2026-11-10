@@ -1,59 +1,65 @@
 #include <stdio.h>
+
 #include "array_handler.h"
 
-char pic[yR][xR] = {0};
+char pic[yR][xR + 1] = {0};
 
-void PrintObj(void){
+void PrintObj(void) {
     int i;
 
-    for(i = 0; i < yR; i++){
+    for (i = 0; i < yR; i++) {
         printf("%s\n", pic[i]);
     }
 }
 
-void Filling(int _y, int _x, char simv, int row){
-    int x, y, endString, inX, inY;
+/*
+ * Заливает внутренность кадра символом simv.
+ *
+ * row == 0  — залить всю внутренность (от строки 1 до height-2).
+ * row >  0  — залить от строки 1 до строки row включительно.
+ *
+ * row зажимается по допустимому диапазону, чтобы не выйти за pic.
+ */
+void Filling(int height, int width, char simv, int row) {
+    int x, y, y_end;
 
-    endString = _x - 1;
+    if (height > yR) height = yR;
+    if (width > xR) width = xR;
+    if (height < 3 || width < 3) return;
 
-    // Âíóòðåííèå êîîðäèíàòû ïîëÿ áåç ðàìêè
-    if(row == 0){
-
-        inY = _y - 1;
+    if (row <= 0) {
+        y_end = height - 2; /* до нижней рамки не включительно */
+    } else {
+        if (row > height - 2) row = height - 2;
+        y_end = row;
     }
-    else{
-        // Óñòàíîâêàñòðîêè äëÿ çàêðàøèâàíèÿ ñâåðõó
-        inY = row + 1;
-    }
 
-    inX = _x - 2;
-
-    for(y = 1; y < inY; y++){
-
-        for(x = 1; x < inX; x++ ){
-
+    for (y = 1; y <= y_end; y++) {
+        for (x = 1; x < width - 1; x++) {
             pic[y][x] = simv;
-            if (x == endString) pic[y][x] = '\0';
         }
     }
 }
 
-void InitFrame(int _y, int _x){
-    int x, y, endString;
+/*
+ * Рисует рамку height × width и расставляет '\0' в конце каждой строки.
+ * Параметры зажимаются по размеру буфера.
+ */
+void InitFrame(int height, int width) {
+    int x, y;
 
-    endString = _x - 1;
+    if (height > yR) height = yR;
+    if (width > xR) width = xR;
+    if (height < 3 || width < 3) return;
 
-    for(y = 0; y < _y; y++){
-        // Init string in array
-        for(x = 0; x < _x; x++ ){
-            if(y == 0 || y == _y - 1 || x == 0 || x == endString - 1){
+    for (y = 0; y < yR; y++) {
+        for (x = 0; x < xR; x++) {
+            if (y == 0 || y == height - 1 || x == 0 || x == width - 1) {
                 pic[y][x] = '#';
-            }
-            else{
+            } else {
                 pic[y][x] = ' ';
             }
-
-            if (x == endString) pic[y][x] = '\0';
         }
+        pic[y][xR] = '\0';
     }
 }
