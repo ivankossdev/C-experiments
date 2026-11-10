@@ -1,9 +1,0 @@
-﻿  simvol_handler.c
-E:\DevCPP\ConsoleDisplay\ConsoleDisplay\simvol_handler.c(68,19): warning C4267: инициализация: преобразование из "size_t" в "int"; возможна потеря данных
-E:\DevCPP\ConsoleDisplay\ConsoleDisplay\simvol_handler.c(113,3): warning C4013: Sleep: нет определения; предполагается "extern" с возвратом типа "int"
-E:\DevCPP\ConsoleDisplay\ConsoleDisplay\simvol_handler.c(83,15): warning C4267: инициализация: преобразование из "size_t" в "int"; возможна потеря данных
-  Создание кода
-  Previous IPDB and IOBJ mismatch, fall back to full compilation.
-  All 11 functions were compiled because no usable IPDB/IOBJ from previous compilation was found.
-  Создание кода завершено
-  ConsoleDisplay.vcxproj -> E:\DevCPP\ConsoleDisplay\x64\Release\ConsoleDisplay.exe
