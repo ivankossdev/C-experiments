@@ -1,2 +1,3 @@
-obj/test_conv.o: src/test_conv.c src/conv.h
-src/conv.h:
+obj/test_conv.o: src/test_conv.c src/hex_codec.h src/wiegand.h
+src/hex_codec.h:
+src/wiegand.h:

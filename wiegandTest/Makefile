@@ -1,14 +1,18 @@
 # --- компилятор и флаги ---
-CC       = gcc
-CSTD     = -std=c11
-WARN     = -Wall -Wextra -Werror
-CFLAGS   = $(CSTD) $(WARN) -g -O2 -MMD -MP
-SANFLAGS = $(CSTD) $(WARN) -g -O1 -fsanitize=address,undefined
-LDFLAGS  =
-LDLIBS   =
+CC          = gcc
+CSTD        = -std=c11
+WARN        = -Wall -Wextra -Wpedantic -Werror
+CPPFLAGS    = -Isrc
+CFLAGS      = $(CSTD) $(WARN) -g -O2 -MMD -MP
+SANFLAGS    = $(CSTD) $(WARN) -g -O1 -fsanitize=address,undefined \
+              -fno-omit-frame-pointer
+LDFLAGS     =
+LDLIBS      =
 
 # --- каталоги ---
-OBJ_DIR  = obj
+SRC_DIR     = src
+OBJ_DIR     = obj
+SAN_OBJ_DIR = obj_san
 
 # --- цели ---
 TARGET      = app
@@ -16,55 +20,74 @@ TEST_TARGET = test_conv
 SAN_TARGET  = test_conv_san
 
 # --- исходники ---
-SRC_COMMON = src/conv.c
-SRC_APP    = src/main.c
-SRC_TEST   = src/test_conv.c
+# Библиотечные модули: нужны и приложению, и тестам.
+LIB_SRC     = $(SRC_DIR)/hex_codec.c \
+              $(SRC_DIR)/wiegand.c
 
-OBJ_APP    = $(OBJ_DIR)/main.o    $(OBJ_DIR)/conv.o
-OBJ_TEST   = $(OBJ_DIR)/test_conv.o $(OBJ_DIR)/conv.o
+# Модуль отчётов: нужен только приложению (main.c).
+REPORT_SRC  = $(SRC_DIR)/card_report.c
 
-DEPS = $(OBJ_DIR)/main.d $(OBJ_DIR)/conv.d $(OBJ_DIR)/test_conv.d
+APP_SRC     = $(SRC_DIR)/main.c
+TEST_SRC    = $(SRC_DIR)/test_conv.c
 
-# --- цели по умолчанию ---
+# --- объектные файлы (обычная сборка) ---
+LIB_OBJ     = $(LIB_SRC:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
+REPORT_OBJ  = $(REPORT_SRC:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
+APP_OBJ     = $(APP_SRC:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
+TEST_OBJ    = $(TEST_SRC:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
+
+# --- объектные файлы (sanitizer) ---
+LIB_SAN_OBJ  = $(LIB_SRC:$(SRC_DIR)/%.c=$(SAN_OBJ_DIR)/%.o)
+TEST_SAN_OBJ = $(TEST_SRC:$(SRC_DIR)/%.c=$(SAN_OBJ_DIR)/%.o)
+
+# --- по умолчанию ---
 all: $(TARGET) $(TEST_TARGET)
 
 # --- основной бинарник ---
-$(TARGET): $(OBJ_APP)
+$(TARGET): $(APP_OBJ) $(REPORT_OBJ) $(LIB_OBJ)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-# --- тестовый бинарник ---
-$(TEST_TARGET): $(OBJ_TEST)
+# --- тесты (без card_report — он только печатает) ---
+$(TEST_TARGET): $(TEST_OBJ) $(LIB_OBJ)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 # --- санитайзер-версия тестов ---
-$(SAN_TARGET): $(SRC_TEST) $(SRC_COMMON) src/conv.h
-	$(CC) $(SANFLAGS) -o $@ $(SRC_TEST) $(SRC_COMMON) $(LDFLAGS) $(LDLIBS)
+$(SAN_TARGET): $(TEST_SAN_OBJ) $(LIB_SAN_OBJ)
+	$(CC) $(SANFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-# --- компиляция .c -> .o (с автозависимостями) ---
-$(OBJ_DIR)/%.o: src/%.c | $(OBJ_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
+# --- компиляция (обычная) ---
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(OBJ_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
-# --- создание каталога obj (order-only prerequisite) ---
-$(OBJ_DIR):
+# --- компиляция (sanitizer) ---
+$(SAN_OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(SAN_OBJ_DIR)
+	$(CC) $(CPPFLAGS) $(SANFLAGS) -c $< -o $@
+
+# --- создание каталогов ---
+$(OBJ_DIR) $(SAN_OBJ_DIR):
 	mkdir -p $@
 
-# --- запуск тестов ---
+# --- запуск ---
+run: $(TARGET)
+	./$(TARGET)
+
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
 
-# --- valgrind на тестах ---
 valgrind: $(TEST_TARGET)
-	valgrind --leak-check=full --error-exitcode=1 ./$(TEST_TARGET)
+	valgrind --leak-check=full --show-leak-kinds=all --error-exitcode=1 ./$(TEST_TARGET)
 
-# --- санитайзеры на тестах ---
 sanitize: $(SAN_TARGET)
 	./$(SAN_TARGET)
 
+# --- всё сразу ---
+check: test sanitize valgrind
+
 # --- очистка ---
 clean:
-	rm -rf $(OBJ_DIR) $(TARGET) $(TEST_TARGET) $(SAN_TARGET)
+	rm -rf $(OBJ_DIR) $(SAN_OBJ_DIR) $(TARGET) $(TEST_TARGET) $(SAN_TARGET)
 
-# --- автоподключение зависимостей по заголовкам ---
--include $(DEPS)
+# --- автозависимости (глоб по .d) ---
+-include $(wildcard $(OBJ_DIR)/*.d) $(wildcard $(SAN_OBJ_DIR)/*.d)
 
-.PHONY: all test valgrind sanitize clean
+.PHONY: all run test valgrind sanitize check clean

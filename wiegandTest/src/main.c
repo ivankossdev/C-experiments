@@ -1,7 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "conv.h"
+#include "card_report.h"
+#include "wiegand.h"
 
 #define LEN_ARRAY 3
 
@@ -17,13 +18,9 @@ static const char *compactCodes[LEN_ARRAY] = {
     "022C39"
 };
 
-/* Очистка экрана.
- * NOTE: system() — потенциальный security concern (shell injection),
- *       но для учебного проекта с фиксированной командой приемлемо.
- *       В продакшене — использовать ANSI escape "\033[2J\033[H" вместо system(). */
 static void clear_screen(void) {
 #ifdef _WIN32
-    if (system("cls") != 0) { /* очистка не удалась — не критично */ }
+    if (system("cls") != 0) { /* не критично */ }
 #else
     printf("\033[2J\033[H");
     fflush(stdout);
@@ -38,15 +35,20 @@ int main(int argc, char *argv[]) {
 
     printf("=== Forward: full -> compact ===\n");
     for (int i = 0; i < LEN_ARRAY; i++) {
-        if (transformation(rawCodeCards[i]) != 0) {
+        if (card_report_full(rawCodeCards[i]) != 0) {
             fprintf(stderr, "main: card %d failed\n", i);
+            continue;
+        }
+        char compact[WIEGAND_COMPACT_HEX_LEN + 1];
+        if (wiegand_full_to_compact(rawCodeCards[i], compact) == 0) {
+            printf("Compact code: %s\n\n", compact);
         }
     }
 
     printf("=== Reverse: compact -> full ===\n");
     for (int i = 0; i < LEN_ARRAY; i++) {
-        char *full = compactToFullHex(compactCodes[i]);
-        if (full == NULL) {
+        char full[WIEGAND_CARD_HEX_LEN + 1];
+        if (wiegand_compact_to_full(compactCodes[i], full) != 0) {
             fprintf(stderr, "main: reverse card %d failed\n", i);
             continue;
         }
@@ -57,7 +59,6 @@ int main(int argc, char *argv[]) {
             printf("  [MISMATCH: expected %s]", rawCodeCards[i]);
         }
         printf("\n");
-        free(full);
     }
 
     return 0;
