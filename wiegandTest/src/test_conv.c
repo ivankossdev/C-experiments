@@ -1,12 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "conv.h"
 
 static int checks_run    = 0;
 static int checks_failed = 0;
 
-/* Универсальная проверка: работает и в release-сборке (в отличие от assert),
- * печатает файл/строку/выражение при провале и не останавливает выполнение. */
 #define CHECK(cond) do { \
     checks_run++; \
     if (!(cond)) { \
@@ -17,7 +16,6 @@ static int checks_failed = 0;
 
 /* ---------- валидные карты ---------- */
 
-/* Карта 1: facility=27, card=6947, parity OK. */
 static void test_valid_card_1(void) {
     int *a = hexToIntArray("1A0000000000000002363647");
     CHECK(a != NULL);
@@ -34,7 +32,6 @@ static void test_valid_card_1(void) {
     free(a);
 }
 
-/* Карта 2: facility=41, card=19161, parity OK. */
 static void test_valid_card_2(void) {
     int *a = hexToIntArray("1A00000000000000005295B2");
     CHECK(a != NULL);
@@ -51,7 +48,6 @@ static void test_valid_card_2(void) {
     free(a);
 }
 
-/* Карта 3: facility=2, card=11321, parity OK. */
 static void test_valid_card_3(void) {
     int *a = hexToIntArray("1A0000000000000000045873");
     CHECK(a != NULL);
@@ -70,7 +66,6 @@ static void test_valid_card_3(void) {
 
 /* ---------- негативные: битая чётность ---------- */
 
-/* P0 испорчен: было 02, стало 00 (бит 6 сброшен) → even parity провален. */
 static void test_bad_p0(void) {
     int *a = hexToIntArray("1A0000000000000000363647");
     CHECK(a != NULL);
@@ -79,7 +74,6 @@ static void test_bad_p0(void) {
     free(a);
 }
 
-/* P1 испорчен: было 47, стало 46 (LSB сброшен) → odd parity провален. */
 static void test_bad_p1(void) {
     int *a = hexToIntArray("1A0000000000000002363646");
     CHECK(a != NULL);
@@ -94,9 +88,9 @@ static void test_invalid_inputs(void) {
     CHECK(hexToIntArray(NULL) == NULL);
     CHECK(hexToIntArray("") == NULL);
     CHECK(hexToIntArray("ZZ") == NULL);
-    CHECK(hexToIntArray("1A000000000000000236364") == NULL);    /* 23 символа */
-    CHECK(hexToIntArray("1A0000000000000002363647A") == NULL);  /* 25 символов */
-    CHECK(hexToIntArray("1A000000000000000236364G") == NULL);   /* 'G' — не hex */
+    CHECK(hexToIntArray("1A000000000000000236364") == NULL);
+    CHECK(hexToIntArray("1A0000000000000002363647A") == NULL);
+    CHECK(hexToIntArray("1A000000000000000236364G") == NULL);
 }
 
 /* ---------- защита от NULL и невалидного enum ---------- */
@@ -117,10 +111,8 @@ static void test_null_guards(void) {
     free(a);
 }
 
-/* ---------- IntToBin: точечная проверка битов ---------- */
+/* ---------- IntToBin ---------- */
 
-/* Payload[0]=0x02 → P0 (бит 6 payload) = 1.
- * Payload[3]=0x47 → P1 (бит 31 payload = LSB последнего байта) = 1. */
 static void test_int_to_bin(void) {
     int *a = hexToIntArray("1A0000000000000002363647");
     CHECK(a != NULL);
@@ -136,6 +128,141 @@ static void test_int_to_bin(void) {
     free(a);
 }
 
+/* ---------- intArrayToHex ---------- */
+
+static void test_intarray_to_hex(void) {
+    CHECK(intArrayToHex(NULL) == NULL);
+
+    int *a = hexToIntArray("1A0000000000000002363647");
+    CHECK(a != NULL);
+    if (a == NULL) return;
+
+    char *hex = intArrayToHex(a);
+    CHECK(hex != NULL);
+    if (hex != NULL) {
+        CHECK(strcmp(hex, "1A0000000000000002363647") == 0);
+        free(hex);
+    }
+    free(a);
+
+    /* Массив с выходом за диапазон байта должен давать NULL. */
+    int bad[LEN_HEX_ARRAY] = {0};
+    bad[5] = 0x100;
+    CHECK(intArrayToHex(bad) == NULL);
+    bad[5] = -1;
+    CHECK(intArrayToHex(bad) == NULL);
+}
+
+/* ---------- buildCardIntArray ---------- */
+
+static void test_build_card_int_array(void) {
+    /* Известные значения из примеров. */
+    int *a = buildCardIntArray(27, 6947);
+    CHECK(a != NULL);
+    if (a != NULL) {
+        CHECK(validate_wiegand_parity(a) == 0);
+        int f = -1, c = -1;
+        CHECK(getCardData(a, FACILITY_CODE, &f) == 0);
+        CHECK(f == 27);
+        CHECK(getCardData(a, CARD_NUMBER, &c) == 0);
+        CHECK(c == 6947);
+        free(a);
+    }
+
+    a = buildCardIntArray(41, 19161);
+    CHECK(a != NULL);
+    if (a != NULL) {
+        CHECK(validate_wiegand_parity(a) == 0);
+        free(a);
+    }
+
+    a = buildCardIntArray(2, 11321);
+    CHECK(a != NULL);
+    if (a != NULL) {
+        CHECK(validate_wiegand_parity(a) == 0);
+        free(a);
+    }
+
+    /* Границы. */
+    CHECK(buildCardIntArray(-1, 0) == NULL);
+    CHECK(buildCardIntArray(0x100, 0) == NULL);
+    CHECK(buildCardIntArray(0, -1) == NULL);
+    CHECK(buildCardIntArray(0, 0x10000) == NULL);
+
+    /* Краевые допустимые значения — валидные. */
+    a = buildCardIntArray(0, 0);
+    CHECK(a != NULL);
+    if (a != NULL) { CHECK(validate_wiegand_parity(a) == 0); free(a); }
+
+    a = buildCardIntArray(0xFF, 0xFFFF);
+    CHECK(a != NULL);
+    if (a != NULL) { CHECK(validate_wiegand_parity(a) == 0); free(a); }
+}
+
+/* ---------- compactToFullHex ---------- */
+
+static void test_compact_to_full(void) {
+    struct { const char *compact; const char *full; } cases[] = {
+        { "1B1B23", "1A0000000000000002363647" },
+        { "294AD9", "1A00000000000000005295B2" },
+        { "022C39", "1A0000000000000000045873" },
+        /* lowercase */
+        { "1b1b23", "1A0000000000000002363647" },
+        { "294ad9", "1A00000000000000005295B2" },
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+        char *full = compactToFullHex(cases[i].compact);
+        CHECK(full != NULL);
+        if (full != NULL) {
+            CHECK(strcmp(full, cases[i].full) == 0);
+            free(full);
+        }
+    }
+}
+
+static void test_compact_to_full_invalid(void) {
+    CHECK(compactToFullHex(NULL) == NULL);
+    CHECK(compactToFullHex("") == NULL);
+    CHECK(compactToFullHex("1B1B2") == NULL);      /* 5 символов */
+    CHECK(compactToFullHex("1B1B234") == NULL);    /* 7 символов */
+    CHECK(compactToFullHex("1B1B2G") == NULL);     /* 'G' — не hex */
+    CHECK(compactToFullHex("ZZZZZZ") == NULL);
+    CHECK(compactToFullHex("------") == NULL);
+}
+
+/* ---------- полный round-trip: full -> int -> hex ---------- */
+
+static void test_roundtrip_full_hex(void) {
+    static const char *cards[] = {
+        "1A0000000000000002363647",
+        "1A00000000000000005295B2",
+        "1A0000000000000000045873",
+    };
+    for (size_t i = 0; i < sizeof(cards) / sizeof(cards[0]); i++) {
+        int *a = hexToIntArray(cards[i]);
+        CHECK(a != NULL);
+        if (a == NULL) continue;
+
+        char *hex = intArrayToHex(a);
+        CHECK(hex != NULL);
+        if (hex != NULL) {
+            CHECK(strcmp(hex, cards[i]) == 0);
+            free(hex);
+        }
+        free(a);
+    }
+}
+
+/* ---------- reverse_transformation ---------- */
+
+static void test_reverse_transformation(void) {
+    CHECK(reverse_transformation("1B1B23") == 0);
+    CHECK(reverse_transformation("294AD9") == 0);
+    CHECK(reverse_transformation(NULL) == -1);
+    CHECK(reverse_transformation("ZZZZZZ") == -1);
+    CHECK(reverse_transformation("1B1B2") == -1);
+}
+
 /* ---------- точка входа ---------- */
 
 int main(void) {
@@ -147,6 +274,13 @@ int main(void) {
     test_invalid_inputs();
     test_null_guards();
     test_int_to_bin();
+
+    test_intarray_to_hex();
+    test_build_card_int_array();
+    test_compact_to_full();
+    test_compact_to_full_invalid();
+    test_roundtrip_full_hex();
+    test_reverse_transformation();
 
     if (checks_failed == 0) {
         printf("All tests passed: %d checks\n", checks_run);

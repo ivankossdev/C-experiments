@@ -22,6 +22,17 @@ static int payload_bit(const int *data, int bitPosition) {
     return (data[byte_idx] >> bit_in_byte) & 0x01;
 }
 
+/* Устанавливает бит payload по позиции 0..31 (MSB-first внутри байта). */
+static void set_payload_bit(int *data, int bitPosition, int value) {
+    int byte_idx    = PAYLOAD_OFFSET + bitPosition / LEN_BYTE;
+    int bit_in_byte = LEN_BYTE - 1 - (bitPosition % LEN_BYTE);
+    if (value & 1) {
+        data[byte_idx] |= (1 << bit_in_byte);
+    } else {
+        data[byte_idx] &= ~(1 << bit_in_byte);
+    }
+}
+
 /* Преобразует символ char в int. Возвращает -1, если символ не hex. */
 int hexCharToInt(char c) {
     if (c >= '0' && c <= '9') {
@@ -67,6 +78,108 @@ int *hexToIntArray(const char *data) {
         }
     }
     return outData;
+}
+
+/* Преобразует 12-байтный массив int в 24-символьную UPPERCASE hex-строку.
+ * Возвращает NULL при невалидном входе или нехватке памяти. */
+char *intArrayToHex(const int *data) {
+    if (data == NULL) {
+        return NULL;
+    }
+    for (int i = 0; i < LEN_HEX_ARRAY; i++) {
+        if (data[i] < 0 || data[i] > 0xFF) {
+            return NULL;
+        }
+    }
+
+    char *hex = malloc((size_t)HEX_STRING_LEN + 1);
+    if (hex == NULL) {
+        return NULL;
+    }
+    for (int i = 0; i < LEN_HEX_ARRAY; i++) {
+        snprintf(hex + i * 2, 3, "%02X", (unsigned)data[i]);
+    }
+    hex[HEX_STRING_LEN] = '\0';
+    return hex;
+}
+
+/* Собирает 12-байтный массив int для полного кода карты из facility и card.
+ * Заголовок фиксирован: 0x1A + 7 нулей. Payload заполняется согласно
+ * Wiegand 26-bit, включая корректные P0/P1.
+ * Возвращает NULL при невалидных аргументах или OOM. */
+int *buildCardIntArray(int facility, int card) {
+    if (facility < 0 || facility > 0xFF) {
+        return NULL;
+    }
+    if (card < 0 || card > 0xFFFF) {
+        return NULL;
+    }
+
+    int *data = calloc(LEN_HEX_ARRAY, sizeof(int));
+    if (data == NULL) {
+        return NULL;
+    }
+
+    /* Заголовок. */
+    data[0] = CARD_HEADER_BYTE0;
+    /* data[1..7] остаются нулями из calloc. */
+
+    /* Поля payload (MSB-first). Filler bits 0..5 — уже нули. */
+    for (int i = 0; i < FACILITY_BITS; i++) {
+        int bit_val = (facility >> (FACILITY_BITS - 1 - i)) & 1;
+        set_payload_bit(data, WIEGAND_BIT_START + i, bit_val);
+    }
+    for (int i = 0; i < CARD_BITS; i++) {
+        int bit_val = (card >> (CARD_BITS - 1 - i)) & 1;
+        set_payload_bit(data, WIEGAND_CARD_START + i, bit_val);
+    }
+
+    /* P0: even parity над битами 7..18. */
+    int p0 = 0;
+    for (int b = WIEGAND_BIT_START; b <= WIEGAND_PARITY_P0_END; b++) {
+        p0 ^= payload_bit(data, b);
+    }
+    set_payload_bit(data, WIEGAND_PARITY_P0_BIT, p0);
+
+    /* P1: odd parity над битами 19..30 → P1 = NOT XOR. */
+    int p1_xor = 0;
+    for (int b = WIEGAND_PARITY_P1_START; b <= WIEGAND_PARITY_P1_END; b++) {
+        p1_xor ^= payload_bit(data, b);
+    }
+    set_payload_bit(data, WIEGAND_PARITY_P1_BIT, p1_xor ^ 1);
+
+    return data;
+}
+
+/* Компакт-код ("1b1b23") → полный код ("1A0000000000000002363647").
+ * Возвращает malloc'd строку; освобождает вызывающий. NULL при ошибке. */
+char *compactToFullHex(const char *compact) {
+    if (compact == NULL) {
+        return NULL;
+    }
+    if (bounded_strlen(compact, COMPACT_CODE_LEN) != COMPACT_CODE_LEN) {
+        return NULL;
+    }
+
+    int vals[COMPACT_CODE_LEN];
+    for (int i = 0; i < COMPACT_CODE_LEN; i++) {
+        vals[i] = hexCharToInt(compact[i]);
+        if (vals[i] < 0) {
+            return NULL;
+        }
+    }
+
+    int facility = (vals[0] << 4) | vals[1];
+    int card     = (vals[2] << 12) | (vals[3] << 8) | (vals[4] << 4) | vals[5];
+
+    int *data = buildCardIntArray(facility, card);
+    if (data == NULL) {
+        return NULL;
+    }
+
+    char *hex = intArrayToHex(data);
+    free(data);
+    return hex;
 }
 
 /* Преобразует 12-байтный массив int в массив битов (по одному char на бит).
@@ -182,6 +295,22 @@ int transformation(const char *inputData) {
 
     free(toBin);
     free(intArray);
+    return 0;
+}
+
+/* Обратная конвертация: печатает полный код карты для заданного компакт-кода.
+ * Возвращает 0 при успехе, -1 при ошибке. */
+int reverse_transformation(const char *compactCode) {
+    char *fullHex = compactToFullHex(compactCode);
+    if (fullHex == NULL) {
+        fprintf(stderr, "reverse_transformation: invalid compact code (\"%s\")\n",
+                compactCode != NULL ? compactCode : "(null)");
+        return -1;
+    }
+
+    printf("Compact input:  %s\n", compactCode);
+    printf("Full card code: %s\n", fullHex);
+    free(fullHex);
     return 0;
 }
 

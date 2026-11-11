@@ -40,11 +40,18 @@
 #define WIEGAND_PARITY_P1_START  19
 #define WIEGAND_PARITY_P1_END    30
 
-// 1A0000000000000002363647 -> 1B1B23                                         1 - не четное к-во бит| четное к-во бит 1
+/* Длина "компактного" кода: 2 hex (facility) + 4 hex (card) = 6 символов. */
+#define COMPACT_CODE_LEN  6
+
+/* Первый байт заголовка полного кода карты.
+ * 0x1A == 26 — число значащих бит в Wiegand-кадре. */
+#define CARD_HEADER_BYTE0 0x1A
+
+// 1A0000000000000002363647 -> 1B1B23
 // 00011010 00000000 00000000 00000000 00000000 00000000 00000000 00000000  000000 1 | 00011011  0001 | 1011 00100011 | 1
 // 00011010 00000000 00000000 00000000 00000000 00000000 00000000 00000000  000000 1 | 00011011  0001101100100011 | 1
 
-// 1A00000000000000005295B2 -> 294AD9                                         0 - четное к-во бит   | не четное к-во бит 0
+// 1A00000000000000005295B2 -> 294AD9
 // 00011010 00000000 00000000 00000000 00000000 00000000 00000000 00000000  000000 0 | 00101001  0100 | 1010 11011001 | 0
 // 00011010 00000000 00000000 00000000 00000000 00000000 00000000 00000000  000000 0 | 00101001  0100101011011001 | 0
 
@@ -60,5 +67,11 @@ void print12ByteString(const char *data);
 int  transformation(const char *inputData);                              /* 0 = успех, -1 = ошибка */
 int  getCardData(const int *data, CardData card, int *out_value);        /* 0 = успех, -1 = ошибка */
 int  validate_wiegand_parity(const int *data);                           /* 0 = OK, -1 = ошибка parity */
+
+/* --- Обратная конвертация: compact -> full --- */
+char *intArrayToHex(const int *data);                                    /* NULL при ошибке/OOM */
+int  *buildCardIntArray(int facility, int card);                         /* NULL при ошибке/OOM */
+char *compactToFullHex(const char *compact);                             /* NULL при ошибке/OOM */
+int   reverse_transformation(const char *compactCode);                   /* 0 = успех, -1 = ошибка */
 
 #endif /* CONV_H */
