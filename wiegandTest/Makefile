@@ -21,8 +21,9 @@ SAN_TARGET  = test_conv_san
 
 # --- исходники ---
 # Библиотечные модули: нужны и приложению, и тестам.
-LIB_SRC     = $(SRC_DIR)/hex_codec.c \
-              $(SRC_DIR)/wiegand.c
+LIB_SRC = $(SRC_DIR)/hex_codec.c \
+          $(SRC_DIR)/wiegand.c \
+          $(SRC_DIR)/card_file.c        # <-- добавили
 
 # Модуль отчётов: нужен только приложению (main.c).
 REPORT_SRC  = $(SRC_DIR)/card_report.c

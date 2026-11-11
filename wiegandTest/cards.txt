@@ -1,0 +1,26 @@
+# Wiegand card test data
+#
+# Format: one code per line.
+#   - 6 hex chars  = compact (2 facility + 4 card)
+#   - 24 hex chars = full card frame
+# Lines starting with '#' are comments; blank lines are ignored.
+# Lowercase hex is accepted and normalized to UPPERCASE.
+
+# Full codes
+1A0000000000000002363647
+1A00000000000000005295B2
+1A0000000000000000045873
+
+# Equivalent compact codes (expanded on load)
+1B1B23
+294AD9
+022C39
+
+# Lowercase input is accepted
+1a0000000000000002363647
+
+# Parity-broken: P0 corrupted (will be rejected by card_report_full)
+1A0000000000000000363647
+
+# Malformed: not hex (skipped by loader with warning)
+ZZZZZZ

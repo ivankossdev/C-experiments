@@ -3,6 +3,7 @@
 #include <string.h>
 #include "hex_codec.h"
 #include "wiegand.h"
+#include "card_file.h" 
 
 static int checks_run    = 0;
 static int checks_failed = 0;
@@ -197,6 +198,103 @@ static void test_wiegand_to_bits(void) {
     CHECK(wiegand_to_bits(card, -1) == NULL);
 }
 
+/* ---------- card_file ---------- */
+
+static FILE *mkstream(const char *content) {
+    FILE *f = tmpfile();
+    if (f == NULL) return NULL;
+    fputs(content, f);
+    rewind(f);
+    return f;
+}
+
+static void test_card_file_stream_valid(void) {
+    FILE *f = mkstream(
+        "# comment\n"
+        "\n"
+        "1A0000000000000002363647\n"
+        "1B1B23\n"
+        "  1a00000000000000005295b2  \n");
+    CHECK(f != NULL);
+    if (f == NULL) return;
+
+    CardList list;
+    CHECK(card_file_load_stream(f, "test", &list) == 0);
+    fclose(f);
+
+    CHECK(list.count == 3);
+    if (list.count == 3) {
+        CHECK(strcmp(list.items[0].code, "1A0000000000000002363647") == 0);
+        CHECK(list.items[0].line_no == 3);
+        CHECK(strcmp(list.items[1].code, "1A0000000000000002363647") == 0);
+        CHECK(list.items[1].line_no == 4);
+        CHECK(strcmp(list.items[2].code, "1A00000000000000005295B2") == 0);
+        CHECK(list.items[2].line_no == 5);
+    }
+    card_list_free(&list);
+}
+
+static void test_card_file_stream_bad_lines(void) {
+    FILE *f = mkstream(
+        "1A0000000000000002363647\n"
+        "ZZZZZZ\n"
+        "12345\n"
+        "1A000000000000000236364Z\n"
+        "1B1B23 1A0000000000000002363647\n"   /* два токена — мусор */
+        "1B1B23\n");
+    CHECK(f != NULL);
+    if (f == NULL) return;
+
+    CardList list;
+    CHECK(card_file_load_stream(f, "test", &list) == 0);
+    fclose(f);
+
+    CHECK(list.count == 2);   /* только 1-я и последняя */
+    if (list.count == 2) {
+        CHECK(list.items[0].line_no == 1);
+        CHECK(list.items[1].line_no == 6);
+    }
+    card_list_free(&list);
+}
+
+static void test_card_file_stream_empty(void) {
+    FILE *f = mkstream("");
+    CHECK(f != NULL);
+    if (f == NULL) return;
+
+    CardList list;
+    CHECK(card_file_load_stream(f, "test", &list) == 0);
+    fclose(f);
+    CHECK(list.count == 0);
+    CHECK(list.items == NULL);
+    card_list_free(&list);
+}
+
+static void test_card_file_stream_comments_only(void) {
+    FILE *f = mkstream("# all comments\n# nothing else\n");
+    CHECK(f != NULL);
+    if (f == NULL) return;
+
+    CardList list;
+    CHECK(card_file_load_stream(f, "test", &list) == 0);
+    fclose(f);
+    CHECK(list.count == 0);
+    card_list_free(&list);
+}
+
+static void test_card_file_null_args(void) {
+    CardList list;
+    CHECK(card_file_load(NULL, &list) == -1);
+    CHECK(card_file_load_stream(NULL, "x", &list) == -1);
+
+    FILE *f = mkstream("1B1B23\n");
+    CHECK(card_file_load_stream(f, "x", NULL) == -1);
+    fclose(f);
+
+    CHECK(card_file_load("/nonexistent/path/xyz", &list) == -1);
+    card_list_free(NULL);   /* безопасно */
+}
+
 /* ---------- точка входа ---------- */
 
 int main(void) {
@@ -214,6 +312,12 @@ int main(void) {
 
     test_wiegand_to_bits();
 
+    test_card_file_stream_valid();
+    test_card_file_stream_bad_lines();
+    test_card_file_stream_empty();
+    test_card_file_stream_comments_only();
+    test_card_file_null_args();
+
     if (checks_failed == 0) {
         printf("All tests passed: %d checks\n", checks_run);
         return 0;
@@ -221,3 +325,4 @@ int main(void) {
     fprintf(stderr, "%d of %d checks failed\n", checks_failed, checks_run);
     return 1;
 }
+
