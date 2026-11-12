@@ -3,7 +3,7 @@
 #include <string.h>
 #include "hex_codec.h"
 #include "wiegand.h"
-#include "card_file.h" 
+#include "card_file.h"
 
 static int checks_run    = 0;
 static int checks_failed = 0;
@@ -35,15 +35,15 @@ static void test_hex_to_bytes(void) {
     CHECK(hex_to_bytes("1A2B3C", 6, buf) == 0);
     CHECK(buf[0] == 0x1A && buf[1] == 0x2B && buf[2] == 0x3C);
 
-    CHECK(hex_to_bytes("1a2b3c", 6, buf) == 0);   /* lowercase */
+    CHECK(hex_to_bytes("1a2b3c", 6, buf) == 0);
     CHECK(buf[0] == 0x1A);
 
     CHECK(hex_to_bytes(NULL, 6, buf) == -1);
     CHECK(hex_to_bytes("1A2B3C", 6, NULL) == -1);
-    CHECK(hex_to_bytes("1A2B3C", 3, buf) == -1);   /* нечётная длина */
-    CHECK(hex_to_bytes("1A2B3",   6, buf) == -1);  /* короче */
-    CHECK(hex_to_bytes("1A2B3C4", 6, buf) == -1);  /* длиннее */
-    CHECK(hex_to_bytes("1A2B3G",  6, buf) == -1);  /* не hex */
+    CHECK(hex_to_bytes("1A2B3C", 3, buf) == -1);
+    CHECK(hex_to_bytes("1A2B3",   6, buf) == -1);
+    CHECK(hex_to_bytes("1A2B3C4", 6, buf) == -1);
+    CHECK(hex_to_bytes("1A2B3G",  6, buf) == -1);
 }
 
 static void test_bytes_to_hex(void) {
@@ -62,7 +62,7 @@ static void test_bytes_to_hex(void) {
 static void test_wiegand_card(const char *hex, int expect_f, int expect_c) {
     uint8_t card[WIEGAND_CARD_BYTES];
     CHECK(hex_to_bytes(hex, WIEGAND_CARD_HEX_LEN, card) == 0);
-    CHECK(wiegand_validate_parity(card) == 0);
+    CHECK(wiegand_validate_frame(card) == 0);
 
     int v = -1;
     CHECK(wiegand_extract_field(card, WIEGAND_FIELD_FACILITY, &v) == 0);
@@ -81,15 +81,40 @@ static void test_wiegand_bad_parity(void) {
     uint8_t card[WIEGAND_CARD_BYTES];
 
     CHECK(hex_to_bytes("1A0000000000000000363647", WIEGAND_CARD_HEX_LEN, card) == 0);
-    CHECK(wiegand_validate_parity(card) != 0);   /* P0 битый */
+    CHECK(wiegand_validate_parity(card) != 0);
+    CHECK(wiegand_validate_frame(card)  != 0);
 
     CHECK(hex_to_bytes("1A0000000000000002363646", WIEGAND_CARD_HEX_LEN, card) == 0);
-    CHECK(wiegand_validate_parity(card) != 0);   /* P1 битый */
+    CHECK(wiegand_validate_parity(card) != 0);
+    CHECK(wiegand_validate_frame(card)  != 0);
+}
+
+static void test_wiegand_bad_header(void) {
+    uint8_t card[WIEGAND_CARD_BYTES];
+
+    /* Байт 0 не 0x1A. Payload корректный → parity OK, header FAIL. */
+    CHECK(hex_to_bytes("FF0000000000000002363647", WIEGAND_CARD_HEX_LEN, card) == 0);
+    CHECK(wiegand_validate_header(card) != 0);
+    CHECK(wiegand_validate_parity(card) == 0);
+    CHECK(wiegand_validate_frame(card)  != 0);
+
+    /* Ненулевой filler-байт (byte 6). Payload тот же. */
+    CHECK(hex_to_bytes("1A0000000000010002363647", WIEGAND_CARD_HEX_LEN, card) == 0);
+    CHECK(wiegand_validate_header(card) != 0);
+    CHECK(wiegand_validate_frame(card)  != 0);
+
+    /* Валидная карта — контрольная. */
+    CHECK(hex_to_bytes("1A0000000000000002363647", WIEGAND_CARD_HEX_LEN, card) == 0);
+    CHECK(wiegand_validate_header(card) == 0);
+    CHECK(wiegand_validate_parity(card) == 0);
+    CHECK(wiegand_validate_frame(card)  == 0);
 }
 
 static void test_wiegand_null_guards(void) {
     int v = 0;
+    CHECK(wiegand_validate_header(NULL) != 0);
     CHECK(wiegand_validate_parity(NULL) != 0);
+    CHECK(wiegand_validate_frame(NULL)  != 0);
     CHECK(wiegand_extract_field(NULL, WIEGAND_FIELD_FACILITY, &v) == -1);
     CHECK(wiegand_encode_fields(0, 0, NULL) == -1);
 
@@ -107,7 +132,7 @@ static void test_wiegand_encode_fields(void) {
     for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
         uint8_t card[WIEGAND_CARD_BYTES];
         CHECK(wiegand_encode_fields(cases[i].f, cases[i].c, card) == 0);
-        CHECK(wiegand_validate_parity(card) == 0);
+        CHECK(wiegand_validate_frame(card) == 0);
 
         int f = -1, c = -1;
         CHECK(wiegand_extract_field(card, WIEGAND_FIELD_FACILITY, &f) == 0);
@@ -141,6 +166,8 @@ static void test_wiegand_full_to_compact(void) {
     CHECK(wiegand_full_to_compact("1A000000000000000236364",  compact) == -1);
     CHECK(wiegand_full_to_compact("1A000000000000000236364G", compact) == -1);
     CHECK(wiegand_full_to_compact("1A0000000000000000363647", compact) == -1); /* parity */
+    CHECK(wiegand_full_to_compact("FF0000000000000002363647", compact) == -1); /* header */
+    CHECK(wiegand_full_to_compact("1A0000000000010002363647", compact) == -1); /* header */
 }
 
 static void test_wiegand_compact_to_full(void) {
@@ -189,8 +216,8 @@ static void test_wiegand_to_bits(void) {
     char *bits = wiegand_to_bits(card, WIEGAND_CARD_BYTES);
     CHECK(bits != NULL);
     if (bits != NULL) {
-        CHECK(bits[8 * 8 + 6] == 1);   /* P0 */
-        CHECK(bits[11 * 8 + 7] == 1);  /* P1 */
+        CHECK(bits[8 * 8 + 6] == 1);
+        CHECK(bits[11 * 8 + 7] == 1);
         free(bits);
     }
     CHECK(wiegand_to_bits(NULL, 12) == NULL);
@@ -240,7 +267,7 @@ static void test_card_file_stream_bad_lines(void) {
         "ZZZZZZ\n"
         "12345\n"
         "1A000000000000000236364Z\n"
-        "1B1B23 1A0000000000000002363647\n"   /* два токена — мусор */
+        "1B1B23 1A0000000000000002363647\n"
         "1B1B23\n");
     CHECK(f != NULL);
     if (f == NULL) return;
@@ -249,7 +276,7 @@ static void test_card_file_stream_bad_lines(void) {
     CHECK(card_file_load_stream(f, "test", &list) == 0);
     fclose(f);
 
-    CHECK(list.count == 2);   /* только 1-я и последняя */
+    CHECK(list.count == 2);
     if (list.count == 2) {
         CHECK(list.items[0].line_no == 1);
         CHECK(list.items[1].line_no == 6);
@@ -282,6 +309,38 @@ static void test_card_file_stream_comments_only(void) {
     card_list_free(&list);
 }
 
+/* Длинный комментарий (> LINE_BUF) не должен считаться ошибкой. */
+static void test_card_file_stream_long_comment(void) {
+    /* 200 символов после '#'. */
+    char content[256];
+    content[0] = '#';
+    memset(content + 1, 'x', 200);
+    content[201] = '\n';
+    content[202] = '1';
+    content[203] = 'B';
+    content[204] = '1';
+    content[205] = 'B';
+    content[206] = '2';
+    content[207] = '3';
+    content[208] = '\n';
+    content[209] = '\0';
+
+    FILE *f = mkstream(content);
+    CHECK(f != NULL);
+    if (f == NULL) return;
+
+    CardList list;
+    CHECK(card_file_load_stream(f, "test", &list) == 0);
+    fclose(f);
+
+    CHECK(list.count == 1);
+    if (list.count == 1) {
+        CHECK(list.items[0].line_no == 2);
+        CHECK(strcmp(list.items[0].code, "1A0000000000000002363647") == 0);
+    }
+    card_list_free(&list);
+}
+
 static void test_card_file_null_args(void) {
     CardList list;
     CHECK(card_file_load(NULL, &list) == -1);
@@ -292,7 +351,7 @@ static void test_card_file_null_args(void) {
     fclose(f);
 
     CHECK(card_file_load("/nonexistent/path/xyz", &list) == -1);
-    card_list_free(NULL);   /* безопасно */
+    card_list_free(NULL);
 }
 
 /* ---------- точка входа ---------- */
@@ -304,6 +363,7 @@ int main(void) {
 
     test_wiegand_cards();
     test_wiegand_bad_parity();
+    test_wiegand_bad_header();
     test_wiegand_null_guards();
     test_wiegand_encode_fields();
     test_wiegand_full_to_compact();
@@ -316,6 +376,7 @@ int main(void) {
     test_card_file_stream_bad_lines();
     test_card_file_stream_empty();
     test_card_file_stream_comments_only();
+    test_card_file_stream_long_comment();
     test_card_file_null_args();
 
     if (checks_failed == 0) {
@@ -325,4 +386,3 @@ int main(void) {
     fprintf(stderr, "%d of %d checks failed\n", checks_failed, checks_run);
     return 1;
 }
-

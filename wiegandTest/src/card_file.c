@@ -36,6 +36,18 @@ static int extract_token(const char *line, char *buf, size_t bufsz) {
     return 1;
 }
 
+/* Возвращает 1, если строка — комментарий или пустая (по видимому префиксу). */
+static int is_comment_or_blank(const char *line) {
+    const char *p = line;
+    while (*p == ' ' || *p == '\t') p++;
+    return (*p == '#' || *p == '\0' || *p == '\n' || *p == '\r');
+}
+
+static void drain_line(FILE *stream) {
+    int c;
+    while ((c = fgetc(stream)) != EOF && c != '\n') { /* drain */ }
+}
+
 static int append_entry(CardList *list, const char *full_code, int line_no) {
     if (list->count == list->capacity) {
         size_t cap = list->capacity ? list->capacity * 2 : 8;
@@ -66,10 +78,15 @@ int card_file_load_stream(FILE *stream, const char *name, CardList *out) {
 
         /* Обрезалось ли чтение буфером? */
         size_t got = strlen(line);
-        if (got == sizeof(line) - 1 && line[got - 1] != '\n') {
-            int c;
-            while ((c = fgetc(stream)) != EOF && c != '\n') { /* drain */ }
-            fprintf(stderr, "%s:%d: line too long, skipped\n", label, line_no);
+        int overflow = (got == sizeof(line) - 1 && line[got - 1] != '\n');
+
+        if (overflow) {
+            int comment_or_blank = is_comment_or_blank(line);
+            drain_line(stream);
+            if (!comment_or_blank) {
+                fprintf(stderr, "%s:%d: line too long, skipped\n",
+                        label, line_no);
+            }
             continue;
         }
 

@@ -39,10 +39,18 @@ int card_report_full(const char *full_hex) {
         free(bits);
     }
 
+    if (wiegand_validate_header(card) != 0) {
+        fprintf(stderr,
+                "card_report_full: invalid Wiegand header "
+                "(expected 0x%02X + 7×00), card rejected\n",
+                WIEGAND_HEADER_BYTE0);
+        return -1;
+    }
     if (wiegand_validate_parity(card) != 0) {
         fprintf(stderr, "card_report_full: Wiegand parity check failed, card rejected\n");
         return -1;
     }
+    printf("HEADER        OK (0x%02X + 7×00)\n", WIEGAND_HEADER_BYTE0);
     printf("PARITY        OK (P0=even, P1=odd)\n");
 
     int facility = 0, number = 0;

@@ -40,9 +40,17 @@ typedef enum {
     WIEGAND_FIELD_CARD
 } WiegandField;
 
-/* Проверяет parity P0 (even) и P1 (odd).
- * Возвращает 0 если обе корректны, -1 иначе (в т.ч. NULL). */
+/* Проверяет заголовок: card[0]==WIEGAND_HEADER_BYTE0 и card[1..7]==0.
+ * Возвращает 0 при успехе, -1 иначе (в т.ч. NULL). */
+int wiegand_validate_header(const uint8_t *card);
+
+/* Проверяет parity P0 (even) и P1 (odd) в payload.
+ * Возвращает 0 при успехе, -1 иначе (в т.ч. NULL). */
 int wiegand_validate_parity(const uint8_t *card);
+
+/* Полная валидация кадра: заголовок + parity.
+ * Возвращает 0 при успехе, -1 иначе (в т.ч. NULL). */
+int wiegand_validate_frame(const uint8_t *card);
 
 /* Извлекает поле из payload.
  * Возвращает 0 при успехе, -1 (NULL/невалидный field). */
@@ -54,7 +62,7 @@ int wiegand_extract_field(const uint8_t *card, WiegandField field, int *out_valu
 int wiegand_encode_fields(int facility, int card, uint8_t *out);
 
 /* Полный 24-hex -> компактный 6-hex.
- * Валидирует parity; при ошибке возвращает -1.
+ * Валидирует весь кадр (заголовок + parity); при ошибке возвращает -1.
  * out: буфер минимум WIEGAND_COMPACT_HEX_LEN+1. */
 int wiegand_full_to_compact(const char *full_hex, char *out);
 

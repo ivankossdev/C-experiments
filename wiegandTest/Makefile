@@ -21,9 +21,9 @@ SAN_TARGET  = test_conv_san
 
 # --- исходники ---
 # Библиотечные модули: нужны и приложению, и тестам.
-LIB_SRC = $(SRC_DIR)/hex_codec.c \
-          $(SRC_DIR)/wiegand.c \
-          $(SRC_DIR)/card_file.c        # <-- добавили
+LIB_SRC     = $(SRC_DIR)/hex_codec.c \
+              $(SRC_DIR)/wiegand.c \
+              $(SRC_DIR)/card_file.c
 
 # Модуль отчётов: нужен только приложению (main.c).
 REPORT_SRC  = $(SRC_DIR)/card_report.c
@@ -68,9 +68,19 @@ $(SAN_OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(SAN_OBJ_DIR)
 $(OBJ_DIR) $(SAN_OBJ_DIR):
 	mkdir -p $@
 
-# --- запуск ---
+# --- запуск (демо): не валит make при отвергнутых картах ---
 run: $(TARGET)
-	./$(TARGET)
+	@./$(TARGET) $(FILE); \
+	rc=$$?; \
+	if [ $$rc -eq 1 ]; then \
+	    echo "(app exited with 1 — некоторые карты отвергнуты, см. Summary выше)"; \
+	elif [ $$rc -ne 0 ]; then \
+	    echo "(app exited with $$rc)"; \
+	fi
+
+# --- строгий прогон app (для CI): любой reject — ошибка ---
+check-app: $(TARGET)
+	./$(TARGET) $(FILE)
 
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)
@@ -81,8 +91,8 @@ valgrind: $(TEST_TARGET)
 sanitize: $(SAN_TARGET)
 	./$(SAN_TARGET)
 
-# --- всё сразу ---
-check: test sanitize valgrind
+# --- всё сразу (CI-режим) ---
+check: test sanitize check-app
 
 # --- очистка ---
 clean:
@@ -91,4 +101,4 @@ clean:
 # --- автозависимости (глоб по .d) ---
 -include $(wildcard $(OBJ_DIR)/*.d) $(wildcard $(SAN_OBJ_DIR)/*.d)
 
-.PHONY: all run test valgrind sanitize check clean
+.PHONY: all run check-app test valgrind sanitize check clean

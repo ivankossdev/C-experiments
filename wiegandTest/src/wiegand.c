@@ -20,6 +20,15 @@ static void set_payload_bit(uint8_t *card, int bit_pos, int value) {
     }
 }
 
+int wiegand_validate_header(const uint8_t *card) {
+    if (card == NULL) return -1;
+    if (card[0] != WIEGAND_HEADER_BYTE0) return -1;
+    for (int i = 1; i < WIEGAND_PAYLOAD_OFFSET; i++) {
+        if (card[i] != 0) return -1;
+    }
+    return 0;
+}
+
 int wiegand_validate_parity(const uint8_t *card) {
     if (card == NULL) return -1;
 
@@ -37,6 +46,12 @@ int wiegand_validate_parity(const uint8_t *card) {
     }
     if (p1 == xor_p1) return -1;
 
+    return 0;
+}
+
+int wiegand_validate_frame(const uint8_t *card) {
+    if (wiegand_validate_header(card) != 0) return -1;
+    if (wiegand_validate_parity(card) != 0) return -1;
     return 0;
 }
 
@@ -97,7 +112,7 @@ int wiegand_full_to_compact(const char *full_hex, char *out) {
 
     uint8_t card[WIEGAND_CARD_BYTES];
     if (hex_to_bytes(full_hex, WIEGAND_CARD_HEX_LEN, card) != 0) return -1;
-    if (wiegand_validate_parity(card) != 0) return -1;
+    if (wiegand_validate_frame(card) != 0) return -1;
 
     int facility = 0, number = 0;
     if (wiegand_extract_field(card, WIEGAND_FIELD_FACILITY, &facility) != 0) return -1;
