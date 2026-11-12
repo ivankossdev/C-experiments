@@ -6,6 +6,23 @@
 
 #define DEFAULT_CARDS_FILE "cards.txt"
 
+/* Коды выхода:
+ *   0 — всё OK
+ *   1 — есть отвергнутые карты (данные)
+ *   2 — ошибка аргументов
+ *   3 — I/O (файл не открылся / read error)
+ *   4 — OOM
+ *   5 — файл открылся, но 0 карт загружено
+ */
+enum {
+    EXIT_OK         = 0,
+    EXIT_REJECTED   = 1,
+    EXIT_USAGE      = 2,
+    EXIT_IO         = 3,
+    EXIT_OOM        = 4,
+    EXIT_EMPTY      = 5
+};
+
 static void usage(const char *prog) {
     fprintf(stderr,
         "Usage: %s [cards_file]\n"
@@ -18,19 +35,25 @@ static void usage(const char *prog) {
 int main(int argc, char *argv[]) {
     if (argc > 2) {
         usage(argv[0]);
-        return 2;
+        return EXIT_USAGE;
     }
     const char *path = (argc == 2) ? argv[1] : DEFAULT_CARDS_FILE;
 
     CardList cards;
-    if (card_file_load(path, &cards) != 0) {
-        fprintf(stderr, "main: failed to load \"%s\"\n", path);
-        return 1;
+    card_list_init(&cards);
+
+    WiegandStatus st = card_file_load(path, &cards);
+    switch (st) {
+        case WIEGAND_OK:              break;
+        case WIEGAND_ERR_INVALID_ARG: return EXIT_USAGE;
+        case WIEGAND_ERR_OOM:         return EXIT_OOM;
+        case WIEGAND_ERR_IO:          return EXIT_IO;
+        default:                      return EXIT_REJECTED;
     }
     if (cards.count == 0) {
         fprintf(stderr, "main: no cards loaded from \"%s\"\n", path);
         card_list_free(&cards);
-        return 1;
+        return EXIT_EMPTY;
     }
 
     printf("Loaded %zu card(s) from %s\n\n", cards.count, path);
@@ -45,7 +68,7 @@ int main(int argc, char *argv[]) {
             continue;
         }
         char compact[WIEGAND_COMPACT_HEX_LEN + 1];
-        if (wiegand_full_to_compact(cards.items[i].code, compact) == 0) {
+        if (wiegand_full_to_compact(cards.items[i].code, compact) == WIEGAND_OK) {
             printf("Compact code:  %s\n\n", compact);
         }
         ok++;
@@ -53,5 +76,5 @@ int main(int argc, char *argv[]) {
 
     printf("=== Summary: %d OK, %d failed ===\n", ok, failed);
     card_list_free(&cards);
-    return failed == 0 ? 0 : 1;
+    return failed == 0 ? EXIT_OK : EXIT_REJECTED;
 }

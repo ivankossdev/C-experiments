@@ -7,11 +7,6 @@
 
 #define LINE_BUF 128
 
-/* Разбирает строку:
- *   1  — токен в buf (null-terminated)
- *   0  — пустая строка / только комментарий (skip)
- *  -1  — токен длиннее buf
- *  -2  — после токена есть мусор (второй токен и т.п.) */
 static int extract_token(const char *line, char *buf, size_t bufsz) {
     const char *p = line;
     while (*p == ' ' || *p == '\t') p++;
@@ -36,7 +31,6 @@ static int extract_token(const char *line, char *buf, size_t bufsz) {
     return 1;
 }
 
-/* Возвращает 1, если строка — комментарий или пустая (по видимому префиксу). */
 static int is_comment_or_blank(const char *line) {
     const char *p = line;
     while (*p == ' ' || *p == '\t') p++;
@@ -62,11 +56,24 @@ static int append_entry(CardList *list, const char *full_code, int line_no) {
     return 0;
 }
 
-int card_file_load_stream(FILE *stream, const char *name, CardList *out) {
-    if (stream == NULL || out == NULL) return -1;
-    out->items = NULL;
-    out->count = 0;
-    out->capacity = 0;
+void card_list_init(CardList *list) {
+    if (list == NULL) return;
+    list->items    = NULL;
+    list->count    = 0;
+    list->capacity = 0;
+}
+
+void card_list_free(CardList *list) {
+    if (list == NULL) return;
+    free(list->items);
+    card_list_init(list);
+}
+
+WiegandStatus card_file_load_stream(FILE *stream, const char *name, CardList *out) {
+    if (stream == NULL || out == NULL) return WIEGAND_ERR_INVALID_ARG;
+
+    /* «load» = replace: освобождаем предыдущее содержимое (если было). */
+    card_list_free(out);
 
     const char *label = (name != NULL) ? name : "<stream>";
 
@@ -76,7 +83,6 @@ int card_file_load_stream(FILE *stream, const char *name, CardList *out) {
     while (fgets(line, sizeof(line), stream) != NULL) {
         line_no++;
 
-        /* Обрезалось ли чтение буфером? */
         size_t got = strlen(line);
         int overflow = (got == sizeof(line) - 1 && line[got - 1] != '\n');
 
@@ -107,7 +113,7 @@ int card_file_load_stream(FILE *stream, const char *name, CardList *out) {
         char   full[WIEGAND_CARD_HEX_LEN + 1];
 
         if (len == WIEGAND_COMPACT_HEX_LEN) {
-            if (wiegand_compact_to_full(token, full) != 0) {
+            if (wiegand_compact_to_full(token, full) != WIEGAND_OK) {
                 fprintf(stderr, "%s:%d: invalid compact code \"%s\", skipped\n",
                         label, line_no, token);
                 continue;
@@ -137,33 +143,26 @@ int card_file_load_stream(FILE *stream, const char *name, CardList *out) {
     if (ferror(stream)) {
         fprintf(stderr, "%s: read error\n", label);
         card_list_free(out);
-        return -1;
+        return WIEGAND_ERR_IO;
     }
-    return 0;
+    return WIEGAND_OK;
 
 oom:
     fprintf(stderr, "%s: out of memory\n", label);
     card_list_free(out);
-    return -1;
+    return WIEGAND_ERR_OOM;
 }
 
-int card_file_load(const char *path, CardList *out) {
-    if (path == NULL || out == NULL) return -1;
+WiegandStatus card_file_load(const char *path, CardList *out) {
+    if (path == NULL || out == NULL) return WIEGAND_ERR_INVALID_ARG;
 
     FILE *f = fopen(path, "r");
     if (f == NULL) {
         fprintf(stderr, "card_file_load: cannot open \"%s\"\n", path);
-        return -1;
+        card_list_init(out);   /* гарантируем валидное состояние */
+        return WIEGAND_ERR_IO;
     }
-    int rc = card_file_load_stream(f, path, out);
+    WiegandStatus st = card_file_load_stream(f, path, out);
     fclose(f);
-    return rc;
-}
-
-void card_list_free(CardList *list) {
-    if (list == NULL) return;
-    free(list->items);
-    list->items    = NULL;
-    list->count    = 0;
-    list->capacity = 0;
+    return st;
 }

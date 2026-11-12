@@ -3,7 +3,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Побитовый доступ к payload (bit_pos 0..31, MSB-first внутри байта). */
 static int payload_bit(const uint8_t *card, int bit_pos) {
     int byte_idx    = WIEGAND_PAYLOAD_OFFSET + bit_pos / 8;
     int bit_in_byte = 7 - (bit_pos % 8);
@@ -49,10 +48,11 @@ int wiegand_validate_parity(const uint8_t *card) {
     return 0;
 }
 
-int wiegand_validate_frame(const uint8_t *card) {
-    if (wiegand_validate_header(card) != 0) return -1;
-    if (wiegand_validate_parity(card) != 0) return -1;
-    return 0;
+WiegandStatus wiegand_validate_frame(const uint8_t *card) {
+    if (card == NULL) return WIEGAND_ERR_INVALID_ARG;
+    if (wiegand_validate_header(card) != 0) return WIEGAND_ERR_HEADER;
+    if (wiegand_validate_parity(card) != 0) return WIEGAND_ERR_PARITY;
+    return WIEGAND_OK;
 }
 
 int wiegand_extract_field(const uint8_t *card, WiegandField field, int *out_value) {
@@ -107,16 +107,20 @@ int wiegand_encode_fields(int facility, int card, uint8_t *out) {
     return 0;
 }
 
-int wiegand_full_to_compact(const char *full_hex, char *out) {
-    if (full_hex == NULL || out == NULL) return -1;
+WiegandStatus wiegand_full_to_compact(const char *full_hex, char *out) {
+    if (full_hex == NULL || out == NULL) return WIEGAND_ERR_INVALID_ARG;
 
     uint8_t card[WIEGAND_CARD_BYTES];
-    if (hex_to_bytes(full_hex, WIEGAND_CARD_HEX_LEN, card) != 0) return -1;
-    if (wiegand_validate_frame(card) != 0) return -1;
+    if (hex_to_bytes(full_hex, WIEGAND_CARD_HEX_LEN, card) != 0)
+        return WIEGAND_ERR_INVALID_HEX;
+
+    WiegandStatus st = wiegand_validate_frame(card);
+    if (st != WIEGAND_OK) return st;
 
     int facility = 0, number = 0;
-    if (wiegand_extract_field(card, WIEGAND_FIELD_FACILITY, &facility) != 0) return -1;
-    if (wiegand_extract_field(card, WIEGAND_FIELD_CARD,     &number)   != 0) return -1;
+    if (wiegand_extract_field(card, WIEGAND_FIELD_FACILITY, &facility) != 0 ||
+        wiegand_extract_field(card, WIEGAND_FIELD_CARD,     &number)   != 0)
+        return WIEGAND_ERR_INVALID_ARG;
 
     static const char digits[] = "0123456789ABCDEF";
     out[0] = digits[(facility >> 4) & 0x0F];
@@ -126,17 +130,18 @@ int wiegand_full_to_compact(const char *full_hex, char *out) {
     out[4] = digits[(number   >> 4)  & 0x0F];
     out[5] = digits[ number          & 0x0F];
     out[6] = '\0';
-    return 0;
+    return WIEGAND_OK;
 }
 
-int wiegand_compact_to_full(const char *compact_hex, char *out) {
-    if (compact_hex == NULL || out == NULL) return -1;
+WiegandStatus wiegand_compact_to_full(const char *compact_hex, char *out) {
+    if (compact_hex == NULL || out == NULL) return WIEGAND_ERR_INVALID_ARG;
 
     const char *nul = memchr(compact_hex, '\0', WIEGAND_COMPACT_HEX_LEN + 1);
-    if (nul == NULL || (size_t)(nul - compact_hex) != WIEGAND_COMPACT_HEX_LEN) return -1;
+    if (nul == NULL || (size_t)(nul - compact_hex) != WIEGAND_COMPACT_HEX_LEN)
+        return WIEGAND_ERR_INVALID_HEX;
 
     for (int i = 0; i < WIEGAND_COMPACT_HEX_LEN; i++) {
-        if (hex_char_to_int(compact_hex[i]) < 0) return -1;
+        if (hex_char_to_int(compact_hex[i]) < 0) return WIEGAND_ERR_INVALID_HEX;
     }
 
     int facility = (hex_char_to_int(compact_hex[0]) << 4)
@@ -147,13 +152,14 @@ int wiegand_compact_to_full(const char *compact_hex, char *out) {
                  |  hex_char_to_int(compact_hex[5]);
 
     uint8_t card[WIEGAND_CARD_BYTES];
-    if (wiegand_encode_fields(facility, number, card) != 0) return -1;
+    if (wiegand_encode_fields(facility, number, card) != 0)
+        return WIEGAND_ERR_INVALID_ARG;
 
     char *hex = bytes_to_hex(card, WIEGAND_CARD_BYTES);
-    if (hex == NULL) return -1;
+    if (hex == NULL) return WIEGAND_ERR_OOM;
     memcpy(out, hex, WIEGAND_CARD_HEX_LEN + 1);
     free(hex);
-    return 0;
+    return WIEGAND_OK;
 }
 
 char *wiegand_to_bits(const uint8_t *bytes, int n_bytes) {

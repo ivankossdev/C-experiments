@@ -68,17 +68,21 @@ $(SAN_OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(SAN_OBJ_DIR)
 $(OBJ_DIR) $(SAN_OBJ_DIR):
 	mkdir -p $@
 
-# --- запуск (демо): не валит make при отвергнутых картах ---
+# --- запуск (демо): не валит make ни на каком коде выхода app ---
 run: $(TARGET)
 	@./$(TARGET) $(FILE); \
 	rc=$$?; \
-	if [ $$rc -eq 1 ]; then \
-	    echo "(app exited with 1 — некоторые карты отвергнуты, см. Summary выше)"; \
-	elif [ $$rc -ne 0 ]; then \
-	    echo "(app exited with $$rc)"; \
-	fi
+	case $$rc in \
+	    0) ;; \
+	    1) echo "(app exited with 1 — некоторые карты отвергнуты, см. Summary выше)" ;; \
+	    2) echo "(app exited with 2 — usage error)" ;; \
+	    3) echo "(app exited with 3 — I/O error)" ;; \
+	    4) echo "(app exited with 4 — out of memory)" ;; \
+	    5) echo "(app exited with 5 — no cards loaded from file)" ;; \
+	    *) echo "(app exited with $$rc)" ;; \
+	esac
 
-# --- строгий прогон app (для CI): любой reject — ошибка ---
+# --- строгий прогон app (для CI): любой ненулевой код — ошибка ---
 check-app: $(TARGET)
 	./$(TARGET) $(FILE)
 
