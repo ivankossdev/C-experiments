@@ -1,0 +1,33 @@
+# Wiegand card test data — expected to be REJECTED.
+#
+# Each line here demonstrates a specific failure mode.
+# Load with:  ./app cards_bad.txt
+# Expect:     make run (friendly) or `make check-app FILE=cards_bad.txt` (strict).
+
+# --- Header failures ---
+
+# Byte 0 != 0x1A (expected 1A, got FF).
+# Payload is otherwise valid → parity would pass, header must reject.
+FF0000000000000002363647
+
+# Filler byte corrupted (byte 6 is 01, expected 00).
+1A0000000000010002363647
+
+# --- Parity failures ---
+
+# P0 corrupted (bit 6 of payload was 1, now 0). Even parity broken.
+1A0000000000000000363647
+
+# P1 corrupted (LSB of payload cleared). Odd parity broken.
+1A0000000000000002363646
+
+# --- Malformed input (skipped by loader, not by card_report) ---
+
+# Not hex.
+ZZZZZZ
+
+# Wrong length (5).
+12345
+
+# Trailing garbage after valid token.
+1B1B23 1A0000000000000002363647
