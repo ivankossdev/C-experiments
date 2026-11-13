@@ -6,14 +6,6 @@
 
 #define DEFAULT_CARDS_FILE "cards.txt"
 
-/* Коды выхода:
- *   0 — всё OK
- *   1 — есть отвергнутые карты (данные)
- *   2 — ошибка аргументов
- *   3 — I/O (файл не открылся / read error)
- *   4 — OOM
- *   5 — файл открылся, но 0 карт загружено
- */
 enum {
     EXIT_OK         = 0,
     EXIT_REJECTED   = 1,
@@ -42,7 +34,9 @@ int main(int argc, char *argv[]) {
     CardList cards;
     card_list_init(&cards);
 
-    WiegandStatus st = card_file_load(path, &cards);
+    /* Нестрогий режим: битые кадры попадут в отчёт и будут отвергнуты
+     * card_report_full с диагностикой. См. card_file.h про строгий режим. */
+    WiegandStatus st = card_file_load(path, CARD_FILE_NONE, &cards);
     switch (st) {
         case WIEGAND_OK:              break;
         case WIEGAND_ERR_INVALID_ARG: return EXIT_USAGE;

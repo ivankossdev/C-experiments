@@ -69,7 +69,8 @@ void card_list_free(CardList *list) {
     card_list_init(list);
 }
 
-WiegandStatus card_file_load_stream(FILE *stream, const char *name, CardList *out) {
+WiegandStatus card_file_load_stream(FILE *stream, const char *name,
+                                    CardFileFlags flags, CardList *out) {
     if (stream == NULL || out == NULL) return WIEGAND_ERR_INVALID_ARG;
 
     /* «load» = replace: освобождаем предыдущее содержимое (если было). */
@@ -137,6 +138,21 @@ WiegandStatus card_file_load_stream(FILE *stream, const char *name, CardList *ou
             continue;
         }
 
+        /* Строгий режим: header + parity. */
+        if (flags & CARD_FILE_VALIDATE_PARITY) {
+            uint8_t check[WIEGAND_CARD_BYTES];
+            WiegandStatus st = WIEGAND_ERR_INVALID_HEX;
+            if (hex_to_bytes(full, WIEGAND_CARD_HEX_LEN, check) == 0) {
+                st = wiegand_validate_frame(check);
+            }
+            if (st != WIEGAND_OK) {
+                fprintf(stderr,
+                        "%s:%d: invalid header/parity (%d), skipped (strict mode)\n",
+                        label, line_no, (int)st);
+                continue;
+            }
+        }
+
         if (append_entry(out, full, line_no) != 0) goto oom;
     }
 
@@ -153,16 +169,16 @@ oom:
     return WIEGAND_ERR_OOM;
 }
 
-WiegandStatus card_file_load(const char *path, CardList *out) {
+WiegandStatus card_file_load(const char *path, CardFileFlags flags, CardList *out) {
     if (path == NULL || out == NULL) return WIEGAND_ERR_INVALID_ARG;
 
     FILE *f = fopen(path, "r");
     if (f == NULL) {
         fprintf(stderr, "card_file_load: cannot open \"%s\"\n", path);
-        card_list_init(out);   /* гарантируем валидное состояние */
+        card_list_init(out);
         return WIEGAND_ERR_IO;
     }
-    WiegandStatus st = card_file_load_stream(f, path, out);
+    WiegandStatus st = card_file_load_stream(f, path, flags, out);
     fclose(f);
     return st;
 }

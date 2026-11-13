@@ -162,18 +162,14 @@ WiegandStatus wiegand_compact_to_full(const char *compact_hex, char *out) {
     return WIEGAND_OK;
 }
 
-char *wiegand_to_bits(const uint8_t *bytes, int n_bytes) {
-    if (bytes == NULL || n_bytes <= 0) return NULL;
-    if ((size_t)n_bytes > SIZE_MAX / 8) return NULL;
-
-    size_t total = (size_t)n_bytes * 8;
-    char *bits = malloc(total);
-    if (bits == NULL) return NULL;
+WiegandStatus wiegand_to_bits(const uint8_t *bytes, int n_bytes, char *out) {
+    if (bytes == NULL || out == NULL || n_bytes <= 0)
+        return WIEGAND_ERR_INVALID_ARG;
 
     for (int byte_idx = 0, bit_idx = 0; byte_idx < n_bytes; byte_idx++) {
         for (int bit = 7; bit >= 0; bit--) {
-            bits[bit_idx++] = (char)((bytes[byte_idx] >> bit) & 1);
+            out[bit_idx++] = (char)((bytes[byte_idx] >> bit) & 1);
         }
     }
-    return bits;
+    return WIEGAND_OK;
 }

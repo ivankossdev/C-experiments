@@ -32,10 +32,9 @@ int card_report_full(const char *full_hex) {
     }
     printf("\n");
 
-    char *bits = wiegand_to_bits(card, WIEGAND_CARD_BYTES);
-    if (bits != NULL) {
+    char bits[WIEGAND_CARD_BYTES * 8];
+    if (wiegand_to_bits(card, WIEGAND_CARD_BYTES, bits) == WIEGAND_OK) {
         print_bit_string(bits, WIEGAND_CARD_BYTES);
-        free(bits);
     }
 
     WiegandStatus st = wiegand_validate_frame(card);
