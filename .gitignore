@@ -1,15 +1,31 @@
-Snake/
-ConsoleDisplay/.vs
-HungryDog/.vs
-Arcanoid/.vs
-Struct/.vs
-Linux/matrix_8x8/main
-Linux/matrix_8x8/*.o
-Linux/ansirgb/main
-Linux/ansirgb/*.o
-/Linux/gen_image/obj/*.o
-/Linux/gen_image/app
-/Linux/gen_image/*.bmp
-/Linux/wiegandTest/obj/*.o
-/Linux/wiegandTest/app
+# --- build artifacts ---
+obj/
+obj_san/
+*.o
+*.d
+*.a
+*.so
+*.so.*
+
+# --- binaries ---
+/app
+/test_conv
+/test_conv_san
+
+# --- debug / sanitizer artifacts ---
+core
+core.*
+vgcore.*
+*.log
+
+# --- editor / IDE ---
+.vscode/
+.idea/
+*.swp
+*~
+.cache/
+compile_commands.json
+
+# --- OS-specific ---
 .DS_Store
+Thumbs.db
