@@ -5,7 +5,7 @@
 # Назначение: Создает пустой проект на языке С из папки project
 # Автор: ivan.koss
 # Дата: 2026-11-16
-# Версия: 1.0
+# Версия: 1.2
 # ===================================================================
 
 set -euo pipefail
@@ -15,34 +15,46 @@ if [ -t 1 ] && command -v clear >/dev/null 2>&1; then
     clear
 fi
 
-# Дериктории 
+# Директории
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PARENT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 LIB_DIR="$SCRIPT_DIR/lib"
 COPY_DIR="$SCRIPT_DIR/project"
 
+# Проверяем библиотеку логирования до подключения
+[ -r "$LIB_DIR/log.sh" ] || { echo "Не найден $LIB_DIR/log.sh" >&2; exit 1; }
+
 # Подключаем библиотеку log.sh
 source "$LIB_DIR/log.sh"
 
-# Проверка наличия файлов main.c Makefile 
+# Проверка количества аргументов
+if (( $# != 1 )); then
+    err "Использование: $0 <имя_проекта>"
+    exit 1
+fi
+
+# Первый аргумент — название проекта
+PROJ_NAME="${1:-}"
+PROJ_NAME="${PROJ_NAME// /_}"        # Замена пробелов в названии на '_'
+
+# Валидация имени
+[[ -n "$PROJ_NAME" ]] || { err "Нет названия проекта"; exit 1; }
+[[ "$PROJ_NAME" =~ ^[A-Za-z0-9_.-]+$ ]] || { err "Недопустимое имя '$PROJ_NAME': разрешены только латиница, цифры, '_', '.', '-'"; exit 1; }
+[[ "$PROJ_NAME" =~ [A-Za-z0-9] ]] || { err "Недопустимое имя '$PROJ_NAME': должно содержать хотя бы одну букву или цифру"; exit 1; }
+
+# Проверка наличия файлов main.c и Makefile
 MAIN_C="$COPY_DIR/main.c"
-MAKFILE="$COPY_DIR/Makefile"
+MAKEFILE="$COPY_DIR/Makefile"
 
-[ -r "$MAIN_C" ] || { err "Не найден файл $MAIN_C"; exit 1; }
-[ -r "$MAKFILE" ] || { err "Не найден файл $MAKFILE"; exit 1; }
-
-PROJ_NAME="${1:-}"                   # Первый аргрумент название проекта 
-PROJ_NAME="${PROJ_NAME// /_}"        # Замена пробелао в названии на '_'
-
-[[ -z "$PROJ_NAME" ]] && { err "Нет названия проекта"; exit 1; }
-
+[ -r "$MAIN_C" ]   || { err "Не найден файл $MAIN_C"; exit 1; }
+[ -r "$MAKEFILE" ] || { err "Не найден файл $MAKEFILE"; exit 1; }
 
 CREATED_PROJECT="$PARENT_DIR/$PROJ_NAME"
 
-# Сделать проверку дериктории если есть предложить другое имя. 
-[[ -e "$CREATED_PROJECT" ]] && { err "Дериктория или файл с именем $PROJ_NAME уже существует, введите другое название."; exit 1; }
+# Проверка директории
+[[ -e "$CREATED_PROJECT" ]] && { err "Директория или файл '$CREATED_PROJECT' уже существует"; exit 1; }
 
-mkdir -p "$CREATED_PROJECT/" 
-cp "$COPY_DIR"/* "$CREATED_PROJECT/"
+mkdir "$CREATED_PROJECT"
+cp -a "$COPY_DIR/." "$CREATED_PROJECT/"
 
-log "Проект $PROJ_NAME создан. "
+log "Проект $PROJ_NAME создан."
