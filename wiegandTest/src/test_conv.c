@@ -422,6 +422,68 @@ static void test_card_file_strict_mode(void) {
     card_list_free(&list2);
 }
 
+/* ---------- card_file: дедупликация ---------- */
+
+static void test_card_file_dedup(void) {
+    static const char *content =
+        "1A0000000000000002363647\n"   /* 1: card A (full)        */
+        "1B1B23\n"                     /* 2: card A (compact)     — dup */
+        "1A00000000000000005295B2\n"   /* 3: card B (full)        */
+        "1A0000000000000002363647\n"   /* 4: card A (full) again  — dup */
+        "022C39\n";                    /* 5: card C (compact)     */
+
+    /* Без dedup — все 5 записей */
+    FILE *f1 = mkstream(content);
+    CHECK(f1 != NULL);
+    if (f1 == NULL) return;
+    CardList l1;
+    card_list_init(&l1);
+    CHECK(card_file_load_stream(f1, "nod", CARD_FILE_NONE, &l1) == WIEGAND_OK);
+    fclose(f1);
+    CHECK(l1.count == 5);
+    card_list_free(&l1);
+
+    /* С dedup — 3 уникальные, порядок первого вхождения сохранён */
+    FILE *f2 = mkstream(content);
+    CHECK(f2 != NULL);
+    if (f2 == NULL) return;
+    CardList l2;
+    card_list_init(&l2);
+    CHECK(card_file_load_stream(f2, "ded", CARD_FILE_DEDUP, &l2) == WIEGAND_OK);
+    fclose(f2);
+    CHECK(l2.count == 3);
+    if (l2.count == 3) {
+        CHECK(strcmp(l2.items[0].code, "1A0000000000000002363647") == 0);
+        CHECK(l2.items[0].line_no == 1);
+        CHECK(strcmp(l2.items[1].code, "1A00000000000000005295B2") == 0);
+        CHECK(l2.items[1].line_no == 3);
+        CHECK(strcmp(l2.items[2].code, "1A0000000000000000045873") == 0);
+        CHECK(l2.items[2].line_no == 5);
+    }
+    card_list_free(&l2);
+
+    /* Dedup + strict работают вместе: битый кадр режется по strict,
+     * дубль валидного — по dedup. */
+    FILE *f3 = mkstream(
+        "1A0000000000000002363647\n"
+        "FF0000000000000002363647\n"   /* strict: header */
+        "1B1B23\n");                   /* dedup: card A compact */
+    CHECK(f3 != NULL);
+    if (f3 == NULL) return;
+    CardList l3;
+    card_list_init(&l3);
+    CHECK(card_file_load_stream(f3, "s+d",
+                                CARD_FILE_VALIDATE_PARITY | CARD_FILE_DEDUP,
+                                &l3) == WIEGAND_OK);
+    fclose(f3);
+    CHECK(l3.count == 1);
+    if (l3.count == 1) {
+        CHECK(strcmp(l3.items[0].code, "1A0000000000000002363647") == 0);
+        CHECK(l3.items[0].line_no == 1);
+    }
+    card_list_free(&l3);
+}
+
 /* ---------- точка входа ---------- */
 
 int main(void) {
@@ -448,6 +510,7 @@ int main(void) {
     test_card_file_null_args();
     test_card_list_contract();
     test_card_file_strict_mode();
+    test_card_file_dedup();          
 
     if (checks_failed == 0) {
         printf("All tests passed: %d checks\n", checks_run);

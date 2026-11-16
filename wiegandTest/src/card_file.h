@@ -22,7 +22,7 @@ typedef struct {
  * но явно и одинаково для всех вызывающих. */
 void card_list_init(CardList *list);
 
-/* Флаги загрузчика.
+/* Флаги загрузчика (можно комбинировать через |).
  *
  * CARD_FILE_NONE (0) — по умолчанию: принимаются любые лексемы, дающие
  *   валидный hex-код правильной длины. parity/header НЕ проверяются:
@@ -33,10 +33,17 @@ void card_list_init(CardList *list);
  * CARD_FILE_VALIDATE_PARITY — строгий режим: после нормализации каждой
  *   записи вызывается wiegand_validate_frame; кадры с битым header или
  *   parity пишутся в stderr как «skipped (strict mode)» и в CardList
- *   не попадают. */
+ *   не попадают.
+ *
+ * CARD_FILE_DEDUP — дедупликация: если нормализованный full-код уже
+ *   присутствует в CardList (независимо от исходного представления —
+ *   compact или full, любого регистра), запись пропускается с
+ *   предупреждением в stderr («skipped (dedup)»). В списке остаётся
+ *   первое вхождение с его исходным line_no. */
 typedef enum {
     CARD_FILE_NONE            = 0,
-    CARD_FILE_VALIDATE_PARITY = 1 << 0
+    CARD_FILE_VALIDATE_PARITY = 1 << 0,
+    CARD_FILE_DEDUP           = 1 << 1
 } CardFileFlags;
 
 /* Читает поток: одна карта на строку, '#' — комментарий, пустые строки

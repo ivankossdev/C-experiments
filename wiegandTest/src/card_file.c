@@ -42,6 +42,17 @@ static void drain_line(FILE *stream) {
     while ((c = fgetc(stream)) != EOF && c != '\n') { /* drain */ }
 }
 
+/* Возвращает 1, если code уже есть в list (сравнение по нормализованному
+ * full-коду), 0 — иначе. O(n); для сотен карт этого достаточно. */
+static int card_list_contains(const CardList *list, const char *code) {
+    for (size_t i = 0; i < list->count; i++) {
+        if (memcmp(list->items[i].code, code, WIEGAND_CARD_HEX_LEN + 1) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static int append_entry(CardList *list, const char *full_code, int line_no) {
     if (list->count == list->capacity) {
         size_t cap = list->capacity ? list->capacity * 2 : 8;
@@ -151,6 +162,13 @@ WiegandStatus card_file_load_stream(FILE *stream, const char *name,
                         label, line_no, (int)st);
                 continue;
             }
+        }
+
+        /* Дедупликация: тот же full-код уже в списке — skip. */
+        if ((flags & CARD_FILE_DEDUP) && card_list_contains(out, full)) {
+            fprintf(stderr, "%s:%d: duplicate, skipped (dedup)\n",
+                    label, line_no);
+            continue;
         }
 
         if (append_entry(out, full, line_no) != 0) goto oom;

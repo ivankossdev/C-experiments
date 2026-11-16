@@ -1,4 +1,4 @@
-# Wiegand card test data — valid cards only.
+# Wiegand card test data — demonstrates dedup.
 #
 # Format: one code per line.
 #   - 6 hex chars  = compact (2 facility + 4 card)
@@ -6,13 +6,21 @@
 # Lines starting with '#' are comments; blank lines are ignored.
 # Lowercase hex is accepted and normalized to UPPERCASE.
 #
+# NOTE: app runs with CARD_FILE_DEDUP, so equivalent full/compact pairs
+# below collapse into a single entry — this is intentional, to demonstrate
+# that both representations of the same card are equivalent.
+#
 # For parity/header-failure examples see cards_bad.txt.
 
-# Full codes
+# --- full representation ---
 1A0000000000000002363647
 1A00000000000000005295B2
 1A0000000000000000045873
 
-# Equivalent compact codes (lowercase accepted, normalized on load)
-1b1b23
-294ad9
+# --- compact representation of the same 3 cards (deduped) ---
+1B1B23
+294AD9
+022C39
+
+# --- lowercase + surrounding whitespace also work (deduped) ---
+  1a0000000000000002363647

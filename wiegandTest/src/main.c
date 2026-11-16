@@ -34,9 +34,11 @@ int main(int argc, char *argv[]) {
     CardList cards;
     card_list_init(&cards);
 
-    /* Нестрогий режим: битые кадры попадут в отчёт и будут отвергнуты
-     * card_report_full с диагностикой. См. card_file.h про строгий режим. */
-    WiegandStatus st = card_file_load(path, CARD_FILE_NONE, &cards);
+    /* CARD_FILE_DEDUP: эквивалентные full/compact представления одной
+     * карты схлопываются в один отчёт. Битые по header/parity кадры
+     * по-прежнему доходят до card_report_full (CARD_FILE_VALIDATE_PARITY
+     * здесь не включён) и отвергаются с диагностикой. */
+    WiegandStatus st = card_file_load(path, CARD_FILE_DEDUP, &cards);
     switch (st) {
         case WIEGAND_OK:              break;
         case WIEGAND_ERR_INVALID_ARG: return EXIT_USAGE;
