@@ -19,6 +19,9 @@ TARGET      = app
 TEST_TARGET = test_conv
 SAN_TARGET  = test_conv_san
 
+# --- данные: файл карт по умолчанию (переопределяется: make run FILE=...) ---
+FILE ?= cards.txt
+
 # --- исходники ---
 # Библиотечные модули: нужны и приложению, и тестам.
 LIB_SRC     = $(SRC_DIR)/hex_codec.c \
@@ -70,7 +73,7 @@ $(OBJ_DIR) $(SAN_OBJ_DIR):
 
 # --- запуск (демо): не валит make ни на каком коде выхода app ---
 run: $(TARGET)
-	@./$(TARGET) $(FILE); \
+	@./$(TARGET) "$(FILE)"; \
 	rc=$$?; \
 	case $$rc in \
 	    0) ;; \
@@ -84,7 +87,7 @@ run: $(TARGET)
 
 # --- строгий прогон app (для CI): любой ненулевой код — ошибка ---
 check-app: $(TARGET)
-	./$(TARGET) $(FILE)
+	./$(TARGET) "$(FILE)"
 
 test: $(TEST_TARGET)
 	./$(TEST_TARGET)

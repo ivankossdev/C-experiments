@@ -347,11 +347,32 @@ static void test_card_file_null_args(void) {
     CHECK(card_file_load_stream(NULL, "x", CARD_FILE_NONE, &list) == WIEGAND_ERR_INVALID_ARG);
 
     FILE *f = mkstream("1B1B23\n");
-    CHECK(card_file_load_stream(f, "x", CARD_FILE_NONE, NULL) == WIEGAND_ERR_INVALID_ARG);
-    fclose(f);
+    CHECK(f != NULL);
+    if (f != NULL) {
+        CHECK(card_file_load_stream(f, "x", CARD_FILE_NONE, NULL) == WIEGAND_ERR_INVALID_ARG);
+        fclose(f);
+    }
 
     CHECK(card_file_load("/nonexistent/path/xyz", CARD_FILE_NONE, &list) == WIEGAND_ERR_IO);
     card_list_free(NULL);
+    card_list_free(&list);
+}
+
+/* «load» = «replace»: неудачный fopen освобождает старое содержимое.
+ * Утечку на этом пути ловит sanitize-сборка (LSAN). */
+static void test_card_file_load_failure_clears_list(void) {
+    CardList list;
+    card_list_init(&list);
+
+    FILE *f = mkstream("1B1B23\n");
+    CHECK(f != NULL);
+    if (f == NULL) { card_list_free(&list); return; }
+    CHECK(card_file_load_stream(f, "populate", CARD_FILE_NONE, &list) == WIEGAND_OK);
+    fclose(f);
+    CHECK(list.count == 1);
+
+    CHECK(card_file_load("/nonexistent/path/xyz", CARD_FILE_NONE, &list) == WIEGAND_ERR_IO);
+    CHECK(list.items == NULL && list.count == 0 && list.capacity == 0);
     card_list_free(&list);
 }
 
@@ -508,9 +529,10 @@ int main(void) {
     test_card_file_stream_comments_only();
     test_card_file_stream_long_comment();
     test_card_file_null_args();
+    test_card_file_load_failure_clears_list();
     test_card_list_contract();
     test_card_file_strict_mode();
-    test_card_file_dedup();          
+    test_card_file_dedup();
 
     if (checks_failed == 0) {
         printf("All tests passed: %d checks\n", checks_run);

@@ -70,7 +70,8 @@ WiegandStatus wiegand_full_to_compact(const char *full_hex, char *out);
  * out: буфер минимум WIEGAND_CARD_HEX_LEN+1 (владелец — вызывающий). */
 WiegandStatus wiegand_compact_to_full(const char *compact_hex, char *out);
 
-/* Дамп n_bytes байт в массив '0'/'1' (MSB-first, ровно n_bytes*8 символов).
+/* Дамп n_bytes байт в массив значений 0/1 (MSB-first, ровно n_bytes*8
+ * элементов; это не символы '0'/'1', а байты со значением 0 или 1).
  * out: caller-buffer размером n_bytes*8 (без '\0').
  * Возвращает WIEGAND_OK или WIEGAND_ERR_INVALID_ARG (NULL / n_bytes<=0). */
 WiegandStatus wiegand_to_bits(const uint8_t *bytes, int n_bytes, char *out);

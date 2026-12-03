@@ -1,0 +1,10 @@
+# --- build artifacts ---
+obj/
+obj_san/
+*.o
+*.d
+
+# --- binaries ---
+/app
+/test_conv
+/test_conv_san

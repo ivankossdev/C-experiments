@@ -64,7 +64,9 @@ WiegandStatus card_file_load_stream(FILE *stream, const char *name,
                                     CardFileFlags flags, CardList *out);
 
 /* Открывает path, вызывает card_file_load_stream.
- * Дополнительно возвращает WIEGAND_ERR_IO если fopen не удался. */
+ * Дополнительно возвращает WIEGAND_ERR_IO если fopen не удался.
+ * «load» = «replace»: и при ошибке открытия старое содержимое out
+ * освобождается, out остаётся пустым (items == NULL, count == capacity == 0). */
 WiegandStatus card_file_load(const char *path, CardFileFlags flags, CardList *out);
 
 /* Освобождает items и обнуляет структуру. NULL-безопасен. */

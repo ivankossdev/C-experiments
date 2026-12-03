@@ -64,9 +64,11 @@ int main(int argc, char *argv[]) {
             continue;
         }
         char compact[WIEGAND_COMPACT_HEX_LEN + 1];
-        if (wiegand_full_to_compact(cards.items[i].code, compact) == WIEGAND_OK) {
-            printf("Compact code:  %s\n\n", compact);
+        if (wiegand_full_to_compact(cards.items[i].code, compact) != WIEGAND_OK) {
+            failed++;
+            continue;
         }
+        printf("Compact code:  %s\n\n", compact);
         ok++;
     }
 

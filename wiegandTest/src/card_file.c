@@ -193,7 +193,9 @@ WiegandStatus card_file_load(const char *path, CardFileFlags flags, CardList *ou
     FILE *f = fopen(path, "r");
     if (f == NULL) {
         fprintf(stderr, "card_file_load: cannot open \"%s\"\n", path);
-        card_list_init(out);
+        /* «load» = «replace» и при ошибке открытия: старое содержимое
+         * освобождаем, а не теряем указатель (иначе — утечка). */
+        card_list_free(out);
         return WIEGAND_ERR_IO;
     }
     WiegandStatus st = card_file_load_stream(f, path, flags, out);

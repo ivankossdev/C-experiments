@@ -23,8 +23,9 @@ make clean      # вычистить obj/, obj_san/ и бинарники
 ```text
 .
 ├── Makefile
-├── README.md
+├── readme.md
 ├── .gitignore
+├── run.sh
 ├── cards.txt
 ├── cards_bad.txt
 └── src/

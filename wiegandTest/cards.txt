@@ -1,4 +1,4 @@
-# Wiegand card test data — demonstrates dedup.
+# Wiegand card test data.
 #
 # Format: one code per line.
 #   - 6 hex chars  = compact (2 facility + 4 card)
@@ -6,21 +6,27 @@
 # Lines starting with '#' are comments; blank lines are ignored.
 # Lowercase hex is accepted and normalized to UPPERCASE.
 #
-# NOTE: app runs with CARD_FILE_DEDUP, so equivalent full/compact pairs
-# below collapse into a single entry — this is intentional, to demonstrate
-# that both representations of the same card are equivalent.
+# The app loads with CARD_FILE_DEDUP: equivalent full/compact
+# representations of the same card collapse into one report entry.
+#
+# Demo examples (full, compact, lowercase + surrounding whitespace)
+# are kept commented out below — uncomment any of them to try.
 #
 # For parity/header-failure examples see cards_bad.txt.
 
-# --- full representation ---
-1A0000000000000002363647
-1A00000000000000005295B2
-1A0000000000000000045873
+# --- full representation (demo, commented out) ---
+#1A0000000000000002363647
+#1A00000000000000005295B2
+#1A0000000000000000045873
 
-# --- compact representation of the same 3 cards (deduped) ---
-1B1B23
-294AD9
-022C39
+# --- compact representation of the same 3 cards (demo, commented out) ---
+#1B1B23
+#294AD9
+#022C39
 
-# --- lowercase + surrounding whitespace also work (deduped) ---
-  1a0000000000000002363647
+# --- lowercase + surrounding whitespace also work (demo, commented out) ---
+#  1a0000000000000002363647
+
+# --- active cards ---
+# Карты алкотестера
+1A00000000000000020808A5
