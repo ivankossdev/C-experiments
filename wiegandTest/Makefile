@@ -85,6 +85,10 @@ run: $(TARGET)
 	    *) echo "(app exited with $$rc)" ;; \
 	esac
 
+# --- интерактивное меню: ручной ввод кода или загрузка из файла ---
+interactive: $(TARGET)
+	@./$(TARGET)
+
 # --- строгий прогон app (для CI): любой ненулевой код — ошибка ---
 check-app: $(TARGET)
 	./$(TARGET) "$(FILE)"
@@ -108,4 +112,4 @@ clean:
 # --- автозависимости (глоб по .d) ---
 -include $(wildcard $(OBJ_DIR)/*.d) $(wildcard $(SAN_OBJ_DIR)/*.d)
 
-.PHONY: all run check-app test valgrind sanitize check clean
+.PHONY: all run interactive check-app test valgrind sanitize check clean
