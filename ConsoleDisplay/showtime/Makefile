@@ -41,10 +41,13 @@ run: $(TARGET)
 	./$(TARGET)
 
 # --- Debug-сборка: ASan+UBSan для ловли выходов за границы и UB ---
-debug: CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -O0 -g \
-                 -fsanitize=address,undefined
-debug: LDFLAGS := -fsanitize=address,undefined
-debug: clean all
+# Через рекурсивный make: clean и all нельзя запускать параллельно,
+# иначе `make -j debug` может удалить сборку, ничего не собрав.
+DEBUG_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -O0 -g -fsanitize=address,undefined
+DEBUG_LDFLAGS := -fsanitize=address,undefined
+
+debug: clean
+	$(MAKE) all CFLAGS='$(DEBUG_CFLAGS)' LDFLAGS='$(DEBUG_LDFLAGS)'
 
 # --- Форматирование ---
 format:
@@ -57,7 +60,8 @@ check-format:
 clean:
 	rm -rf build
 
-rebuild: clean all
+rebuild: clean
+	$(MAKE) all
 
 # --- Справка ---
 help:

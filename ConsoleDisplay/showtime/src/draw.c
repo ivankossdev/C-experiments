@@ -6,23 +6,19 @@ char pic[yR][xR + 1] = {0};
 
 void DrawObj(void) {
 	int y;
+
+	/* Без '\n' после последней строки: иначе на терминале высотой ровно
+	   yR строк курсор уходит за нижнюю границу и экран прокручивается. */
 	for (y = 0; y < yR; y++) {
-		printf("%s\n", pic[y]);
+		fputs(pic[y], stdout);
+		if (y + 1 < yR) {
+			putchar('\n');
+		}
 	}
 }
 
-void InitFrame(int h, int w) {
+void InitFrame(void) {
 	int x, y;
-
-	/* Зажимаем параметры по размеру буфера. */
-	if (h > yR)
-		h = yR;
-	if (w > xR)
-		w = xR;
-
-	/* Слишком маленький кадр не имеет смысла — ничего не рисуем. */
-	if (h < 3 || w < 3)
-		return;
 
 	/* Полная очистка буфера + терминаторы. */
 	for (y = 0; y < yR; y++) {
@@ -33,12 +29,12 @@ void InitFrame(int h, int w) {
 	}
 
 	/* Рамка. */
-	for (x = 0; x < w; x++) {
+	for (x = 0; x < xR; x++) {
 		pic[0][x] = '#';
-		pic[h - 1][x] = '#';
+		pic[yR - 1][x] = '#';
 	}
-	for (y = 0; y < h; y++) {
+	for (y = 0; y < yR; y++) {
 		pic[y][0] = '#';
-		pic[y][w - 1] = '#';
+		pic[y][xR - 1] = '#';
 	}
 }

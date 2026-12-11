@@ -17,7 +17,7 @@ static const int simvol_8[8] = {0x0e, 0x11, 0x11, 0x0e, 0x11, 0x11, 0x0e, 0x00};
 static const int simvol_9[8] = {0x0e, 0x11, 0x11, 0x0f, 0x01, 0x02, 0x0c, 0x00};
 static const int simvol_colon[8] = {0x00, 0x0c, 0x0c, 0x00, 0x0c, 0x0c, 0x00, 0x00};
 static const int simvol_space[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
-static const int simvol_dot[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x18, 0x18, 0x00};
+static const int simvol_dot[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x0c, 0x0c, 0x00};
 static const int simvol_dash[8] = {0x00, 0x00, 0x00, 0x1f, 0x00, 0x00, 0x00, 0x00};
 
 /* --- Заглавные A–Z (стандартные 5×7 паттерны) --- */
@@ -49,31 +49,33 @@ static const int simvol_Y[8] = {0x11, 0x11, 0x11, 0x0a, 0x04, 0x04, 0x04, 0x00};
 static const int simvol_Z[8] = {0x1f, 0x01, 0x02, 0x04, 0x08, 0x10, 0x1f, 0x00};
 
 typedef struct {
-    char sym;
-    const int *bits;
+	char sym;
+	const int *bits;
 } Glyph;
 
 static const Glyph FONT_TABLE[] = {
-    {'0', simvol_0}, {'1', simvol_1}, {'2', simvol_2}, {'3', simvol_3}, {'4', simvol_4},
-    {'5', simvol_5}, {'6', simvol_6}, {'7', simvol_7}, {'8', simvol_8}, {'9', simvol_9},
-    {':', simvol_colon}, {'.', simvol_dot}, {'-', simvol_dash}, {' ', simvol_space},
+	{'0', simvol_0},	{'1', simvol_1},	 {'2', simvol_2},	  {'3', simvol_3},
+	{'4', simvol_4},	{'5', simvol_5},	 {'6', simvol_6},	  {'7', simvol_7},
+	{'8', simvol_8},	{'9', simvol_9},	 {':', simvol_colon}, {'.', simvol_dot},
+	{'-', simvol_dash}, {' ', simvol_space},
 
-    {'A', simvol_A}, {'B', simvol_B}, {'C', simvol_C}, {'D', simvol_D}, {'E', simvol_E},
-    {'F', simvol_F}, {'G', simvol_G}, {'H', simvol_H}, {'I', simvol_I}, {'J', simvol_J},
-    {'K', simvol_K}, {'L', simvol_L}, {'M', simvol_M}, {'N', simvol_N}, {'O', simvol_O},
-    {'P', simvol_P}, {'Q', simvol_Q}, {'R', simvol_R}, {'S', simvol_S}, {'T', simvol_T},
-    {'U', simvol_U}, {'V', simvol_V}, {'W', simvol_W}, {'X', simvol_X}, {'Y', simvol_Y},
-    {'Z', simvol_Z},
+	{'A', simvol_A},	{'B', simvol_B},	 {'C', simvol_C},	  {'D', simvol_D},
+	{'E', simvol_E},	{'F', simvol_F},	 {'G', simvol_G},	  {'H', simvol_H},
+	{'I', simvol_I},	{'J', simvol_J},	 {'K', simvol_K},	  {'L', simvol_L},
+	{'M', simvol_M},	{'N', simvol_N},	 {'O', simvol_O},	  {'P', simvol_P},
+	{'Q', simvol_Q},	{'R', simvol_R},	 {'S', simvol_S},	  {'T', simvol_T},
+	{'U', simvol_U},	{'V', simvol_V},	 {'W', simvol_W},	  {'X', simvol_X},
+	{'Y', simvol_Y},	{'Z', simvol_Z},
 };
 
 #define FONT_TABLE_SIZE (sizeof(FONT_TABLE) / sizeof(FONT_TABLE[0]))
 
 const int *FontGet(char sym) {
-    size_t i;
-    for (i = 0; i < FONT_TABLE_SIZE; i++) {
-        if (FONT_TABLE[i].sym == sym) {
-            return FONT_TABLE[i].bits;
-        }
-    }
-    return NULL;
+	size_t i;
+	for (i = 0; i < FONT_TABLE_SIZE; i++) {
+		if (FONT_TABLE[i].sym == sym) {
+			return FONT_TABLE[i].bits;
+		}
+	}
+	return NULL;
 }

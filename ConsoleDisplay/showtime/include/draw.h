@@ -12,7 +12,7 @@
 #define INTERIOR_RIGHT (xR - 2)
 #define INTERIOR_BOTTOM (yR - 2)
 
-void InitFrame(int h, int w);
+void InitFrame(void);
 void DrawObj(void);
 
 /* Буфер: xR видимых столбцов + один под '\0' в каждом ряду. */
