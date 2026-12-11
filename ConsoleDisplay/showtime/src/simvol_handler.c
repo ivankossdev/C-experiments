@@ -6,44 +6,46 @@
 #include "simvol_handler.h"
 
 /* Геометрия символа в пикселях кадра */
-#define GLYPH_W 5	 /* ширина глифа */
-#define GLYPH_ROWS 7 /* значимых строк глифа (5×7) */
-#define GLYPH_DATA_ROWS 8 /* записей в массиве глифа: 7 строк + завершающий 0x00 */
+#define GLYPH_W 5 /* ширина глифа */
+#define GLYPH_ROWS 7 /* значимых строк глифа (в массиве 8-я запись — 0x00) */
 #define GLYPH_BITS 5	 /* значимых бит в строке глифа */
 #define GLYPH_X_OFFSET 2 /* левый отступ внутри клетки символа */
 #define CELL_W 6 /* шаг по X между символами (5 глиф + 1 зазор) */
 
-/* Раскладка текстовых строк: верхний пиксель каждой из трёх строк. */
+/* Текстовых строк в кадре три; их координаты зависят от высоты кадра. */
 #define TEXT_ROWS 3
-static const int ROW_BASE_Y[TEXT_ROWS] = {1, 9, 17};
 
-/* Сколько символов влезает в одну текстовую строку кадра.
-   Выводится из геометрии: (правый край - отступ - ширина глифа + 1) / шаг + 1 */
-#define MAX_TEXT_COLS ((INTERIOR_RIGHT - GLYPH_X_OFFSET - GLYPH_W + 1) / CELL_W + 1)
+/* Верхняя строка текстового блока row для текущей высоты кадра.
+   Промежутки распределяются поровну, остаток уходит вниз: для кадра
+   высотой 26 получаются привычные 1, 9, 17, для 24 — 1, 9, 16. */
+static int RowBaseY(int row) {
+	int spare = FrameH() - (2 + TEXT_ROWS * GLYPH_ROWS);
+	int y = INTERIOR_TOP;
+	int r;
 
-void AddSimvol(const int *s, int col, int row) {
-	int gx, gy, x0, y0;
+	for (r = 0; r < row; r++) {
+		y += GLYPH_ROWS;
+		if (spare > 0) {
+			y += 1;
+			spare--;
+		}
+	}
+
+	return y;
+}
+
+/* Рисует глиф с левым верхним пикселем (x0, y0), если он целиком влезает
+   во внутреннюю область текущего кадра. */
+static void DrawGlyphAt(const int *s, int x0, int y0) {
+	int gx, gy;
+	int right = FrameW() - 2;
+	int bottom = FrameH() - 2;
 
 	if (s == NULL)
 		return;
-	if (col < 0 || row < 0)
+	if (x0 < INTERIOR_LEFT || x0 + GLYPH_W - 1 > right)
 		return;
-	if (row >= TEXT_ROWS)
-		return;
-
-	x0 = col * CELL_W + GLYPH_X_OFFSET;
-	y0 = ROW_BASE_Y[row];
-
-	/* Глиф должен уместиться во внутренней области целиком.
-	   В массиве GLYPH_DATA_ROWS записей, но последняя — 0x00, поэтому
-	   влезание и отрисовку считаем по GLYPH_ROWS значимым строкам. */
-	if (x0 < INTERIOR_LEFT)
-		return;
-	if (x0 + GLYPH_W - 1 > INTERIOR_RIGHT)
-		return;
-	if (y0 < INTERIOR_TOP)
-		return;
-	if (y0 + GLYPH_ROWS - 1 > INTERIOR_BOTTOM)
+	if (y0 < INTERIOR_TOP || y0 + GLYPH_ROWS - 1 > bottom)
 		return;
 
 	for (gy = 0; gy < GLYPH_ROWS; gy++) {
@@ -52,6 +54,17 @@ void AddSimvol(const int *s, int col, int row) {
 			pic[y0 + gy][x0 + gx] = bit ? '@' : ' ';
 		}
 	}
+}
+
+void AddSimvol(const int *s, int col, int row) {
+	if (s == NULL)
+		return;
+	if (col < 0 || row < 0)
+		return;
+	if (row >= TEXT_ROWS)
+		return;
+
+	DrawGlyphAt(s, col * CELL_W + GLYPH_X_OFFSET, RowBaseY(row));
 }
 
 void SetSimvolPosition(char num, int col, int row) {
@@ -73,16 +86,31 @@ void StringBuilder(const char *str, int col, int row) {
 	}
 }
 
+/*
+ * Центрирует строку по пикселям, а не по клеткам: ширина надписи —
+ * len*CELL_W-1 (зазор после последнего глифа не нужен), поэтому строки
+ * нечётной длины не уезжают влево на половину клетки.
+ */
 void StringBuilderCentered(const char *str, int row) {
-	int len, col;
+	int len, i, x;
+	int interior_w = FrameW() - 2;
+	int text_w;
 
 	if (str == NULL)
 		return;
-
-	len = (int) strlen(str);
-	if (len <= 0 || len > MAX_TEXT_COLS)
+	if (row < 0 || row >= TEXT_ROWS)
 		return;
 
-	col = (MAX_TEXT_COLS - len) / 2;
-	StringBuilder(str, col, row);
+	len = (int) strlen(str);
+	if (len <= 0)
+		return;
+
+	text_w = len * CELL_W - 1;
+	if (text_w > interior_w)
+		return;
+
+	x = INTERIOR_LEFT + (interior_w - text_w) / 2;
+	for (i = 0; i < len; i++) {
+		DrawGlyphAt(FontGet(str[i]), x + i * CELL_W, RowBaseY(row));
+	}
 }

@@ -19,6 +19,12 @@
 #define ANSI_SHOW_CURSOR "\033[?25h"		/* показать курсор */
 #define ANSI_RESTORE ANSI_SHOW_CURSOR ANSI_ALT_SCREEN_OFF /* вернуть терминал */
 
+/* Выставляется обработчиком SIGWINCH. */
+static volatile sig_atomic_t g_resize_pending;
+
+/* 1, если текущий кадр влезает в окно и его можно рисовать. */
+static int g_layout_ok;
+
 /* tm_wday: 0 = воскресенье … 6 = суббота */
 static const char *const WEEKDAYS[7] = {
 	"SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY",
@@ -29,13 +35,14 @@ static void RenderClock(time_t mytime) {
 	struct tm now_tm;
 	char buf[32];
 
+	InitFrame();
+
+	if (mytime == (time_t) -1) {
+		return;
+	}
 	if (localtime_r(&mytime, &now_tm) == NULL) {
 		return;
 	}
-
-	/* Чистый кадр с рамкой — чтобы старая надпись не оставляла «хвостов»,
-	   если новая строка короче (например, FRIDAY → SATURDAY). */
-	InitFrame();
 
 	/* Строка 0: дата YYYY-MM-DD */
 	if (strftime(buf, sizeof(buf), "%Y-%m-%d", &now_tm) > 0) {
@@ -54,7 +61,8 @@ static void RenderClock(time_t mytime) {
 /*
  * Спим до начала следующей целой секунды CLOCK_REALTIME.
  * TIMER_ABSTIME = ждём до абсолютной метки, а не «N секунд от сейчас»,
- * поэтому дрейф не накапливается.
+ * поэтому дрейф не накапливается. SIGWINCH (sa_flags = 0) прерывает сон,
+ * чтобы ресайз обрабатывался сразу, не дожидаясь тика.
  */
 static void sleep_until_next_second(void) {
 	struct timespec next;
@@ -69,11 +77,11 @@ static void sleep_until_next_second(void) {
 
 	do {
 		rc = clock_nanosleep(CLOCK_REALTIME, TIMER_ABSTIME, &next, NULL);
-	} while (rc == EINTR);
+	} while (rc == EINTR && !g_resize_pending);
 }
 
 /* Восстановление терминала. Только async-signal-safe вызовы: write + _exit. */
-static void on_signal(int sig) {
+static void on_terminate(int sig) {
 	(void) sig;
 	if (write(STDOUT_FILENO, ANSI_RESTORE, sizeof(ANSI_RESTORE) - 1) < 0) {
 		/* проигнорировано: всё равно завершаемся */
@@ -81,59 +89,104 @@ static void on_signal(int sig) {
 	_exit(EXIT_SUCCESS);
 }
 
+static void on_resize(int sig) {
+	(void) sig;
+	g_resize_pending = 1;
+}
+
 static void install_signal_handlers(void) {
-	static const int SIGNALS[] = {SIGINT, SIGTERM, SIGHUP, SIGQUIT};
+	static const int TERMINATING[] = {SIGINT, SIGTERM, SIGHUP, SIGQUIT};
 	struct sigaction sa = {0};
 	size_t i;
 
-	sa.sa_handler = on_signal;
+	sa.sa_handler = on_terminate;
 	if (sigemptyset(&sa.sa_mask) != 0) {
 		return;
 	}
 	sa.sa_flags = 0;
 
-	for (i = 0; i < sizeof(SIGNALS) / sizeof(SIGNALS[0]); i++) {
-		if (sigaction(SIGNALS[i], &sa, NULL) != 0) {
-			fprintf(stderr, "draw: sigaction(%d): %s\n", SIGNALS[i], strerror(errno));
+	for (i = 0; i < sizeof(TERMINATING) / sizeof(TERMINATING[0]); i++) {
+		if (sigaction(TERMINATING[i], &sa, NULL) != 0) {
+			fprintf(stderr, "draw: sigaction(%d): %s\n", TERMINATING[i], strerror(errno));
 		}
+	}
+
+	sa.sa_handler = on_resize;
+	if (sigaction(SIGWINCH, &sa, NULL) != 0) {
+		fprintf(stderr, "draw: sigaction(SIGWINCH): %s\n", strerror(errno));
 	}
 }
 
-/* Кадр должен влезать в окно целиком, иначе терминал перенесёт строки. */
-static int terminal_fits(void) {
+/* Возвращает 1, если размер окна удалось узнать. */
+static int terminal_size(int *cols, int *rows) {
 	struct winsize ws;
 
 	if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) != 0) {
-		return 1; /* размер неизвестен (например, stdout — файл) */
-	}
-	if (ws.ws_col < xR || ws.ws_row < yR) {
-		fprintf(stderr, "draw: нужно окно не меньше %dx%d, сейчас %ux%u\n", xR, yR,
-				(unsigned) ws.ws_col, (unsigned) ws.ws_row);
 		return 0;
 	}
+	*cols = ws.ws_col;
+	*rows = ws.ws_row;
 	return 1;
 }
 
-int main(void) {
-	if (!terminal_fits()) {
-		return EXIT_FAILURE;
+/*
+ * Подбирает кадр под окно (не больше xR×yR). Если окно меньше минимума,
+ * очищает экран и показывает подсказку — кадр не рисуется, пока окно
+ * не увеличат (ресайз придёт через SIGWINCH).
+ */
+static void apply_layout(void) {
+	int cols = xR;
+	int rows = yR;
+
+	if (terminal_size(&cols, &rows)) {
+		if (cols < FRAME_MIN_W || rows < FRAME_MIN_H) {
+			fputs(ANSI_CLEAR_AND_HOME, stdout);
+			/* Две строки — чтобы подсказка влезала и в узкое окно. */
+			printf("draw: нужно окно не меньше %dx%d\n", FRAME_MIN_W, FRAME_MIN_H);
+			printf("      сейчас %dx%d\n", cols, rows);
+			fflush(stdout);
+			g_layout_ok = 0;
+			return;
+		}
 	}
 
+	if (cols > xR) {
+		cols = xR;
+	}
+	if (rows > yR) {
+		rows = yR;
+	}
+
+	SetFrameSize(cols, rows);
+	InitFrame();
+	fputs(ANSI_CLEAR_AND_HOME, stdout);
+	g_layout_ok = 1;
+}
+
+int main(void) {
 	install_signal_handlers();
 
-	fputs(ANSI_ALT_SCREEN_ON ANSI_CLEAR_AND_HOME ANSI_HIDE_CURSOR, stdout);
+	fputs(ANSI_ALT_SCREEN_ON ANSI_HIDE_CURSOR, stdout);
 	fflush(stdout);
 
+	g_resize_pending = 1;
 	for (;;) {
-		time_t now = time(NULL);
-
-		fputs(ANSI_HOME, stdout);
-		if (now != (time_t) -1) {
-			RenderClock(now);
+		if (g_resize_pending) {
+			g_resize_pending = 0;
+			apply_layout();
 		}
-		DrawObj();
-		fflush(stdout);
-		sleep_until_next_second();
+
+		if (g_layout_ok) {
+			fputs(ANSI_HOME, stdout);
+			RenderClock(time(NULL));
+			DrawObj();
+			fflush(stdout);
+		}
+
+		/* Если ресайз пришёл до сна — не ждём тика, пересоберём кадр сразу. */
+		if (!g_resize_pending) {
+			sleep_until_next_second();
+		}
 	}
 
 	return EXIT_SUCCESS; /* недостижимо */

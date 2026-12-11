@@ -1,16 +1,23 @@
 #ifndef DRAW_H
 #define DRAW_H
 
-#define xR 100 /* видимая ширина кадра в столбцах */
-#define yR 26  /* видимая высота кадра в строках */
+#define xR 100 /* максимальная ширина кадра в столбцах */
+#define yR 26  /* максимальная высота кадра в строках */
 
-/* Внутренняя область — всё, что не рамка.
-   Рамка занимает столбцы/строки 0 и xR-1 / yR-1.
-   Символы рисуются только в INTERIOR_*, не задевая рамку. */
+/* Минимальный кадр, в который влезают все три строки:
+   дата из 10 символов — 10*6-1 = 59 px, по одному пробелу от рамок
+   и сами рамки → 63 столбца; три строки по 7 px + рамки → 23 строки. */
+#define FRAME_MIN_W (2 + 2 + (10 * 6 - 1))
+#define FRAME_MIN_H (2 + 3 * 7)
+
+/* Внутренняя область — всё, что не рамка. Размеры кадра задаются
+   SetFrameSize() и могут быть меньше xR×yR (под текущее окно). */
 #define INTERIOR_LEFT 1
 #define INTERIOR_TOP 1
-#define INTERIOR_RIGHT (xR - 2)
-#define INTERIOR_BOTTOM (yR - 2)
+
+void SetFrameSize(int w, int h);
+int FrameW(void);
+int FrameH(void);
 
 void InitFrame(void);
 void DrawObj(void);
