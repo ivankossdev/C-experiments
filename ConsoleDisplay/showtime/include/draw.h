@@ -1,28 +1,36 @@
 #ifndef DRAW_H
 #define DRAW_H
 
-#define xR 100 /* максимальная ширина кадра в столбцах */
-#define yR 26  /* максимальная высота кадра в строках */
+/* Базовый кадр (масштаб 1); на больших терминалах глифы рисуются 2×. */
+#define BASE_W 100
+#define BASE_H 26
+#define MAX_SCALE 2
 
-/* Минимальный кадр, в который влезают все три строки:
-   дата из 10 символов — 10*6-1 = 59 px, по одному пробелу от рамок
-   и сами рамки → 63 столбца; три строки по 7 px + рамки → 23 строки. */
-#define FRAME_MIN_W (2 + 2 + (10 * 6 - 1))
-#define FRAME_MIN_H (2 + 3 * 7)
+/* Буфер рассчитан на максимальный масштаб: 200×52. */
+#define PIC_W (BASE_W * MAX_SCALE)
+#define PIC_H (BASE_H * MAX_SCALE)
 
-/* Внутренняя область — всё, что не рамка. Размеры кадра задаются
-   SetFrameSize() и могут быть меньше xR×yR (под текущее окно). */
+/* Текстовых строк максимум три: дата, время, день недели. */
+#define TEXT_ROWS_MAX 3
+
+/* Внутренняя область — всё, что не рамка. */
 #define INTERIOR_LEFT 1
 #define INTERIOR_TOP 1
 
-void SetFrameSize(int w, int h);
+/* Геометрия кадра: размер, положение в окне, масштаб глифов, число строк. */
+void SetFrame(int w, int h, int left, int top, int scale, int text_rows);
+
 int FrameW(void);
 int FrameH(void);
+int FrameLeft(void);
+int FrameTop(void);
+int FrameScale(void);
+int FrameTextRows(void);
 
 void InitFrame(void);
 void DrawObj(void);
 
-/* Буфер: xR видимых столбцов + один под '\0' в каждом ряду. */
-extern char pic[yR][xR + 1];
+/* Буфер: PIC_W видимых столбцов + один под '\0' в каждом ряду. */
+extern char pic[PIC_H][PIC_W + 1];
 
 #endif /* DRAW_H */

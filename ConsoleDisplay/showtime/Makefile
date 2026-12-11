@@ -4,7 +4,7 @@
 # =========================================================
 
 CC := gcc
-CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -O2
+CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -Werror -O2
 CPPFLAGS ?= -Iinclude -D_POSIX_C_SOURCE=200809L
 LDFLAGS ?=
 
@@ -20,7 +20,7 @@ DEPS := $(OBJS:.o=.d)
 
 CLANG_FORMAT ?= clang-format
 
-.PHONY: all run clean rebuild debug format check-format help
+.PHONY: all run clean rebuild debug format check-format ci demo help
 
 # --- Сборка по умолчанию ---
 all: $(TARGET)
@@ -56,6 +56,16 @@ format:
 check-format:
 	$(CLANG_FORMAT) --dry-run --Werror $(SRCS) $(HDRS)
 
+# --- Демо-GIF из реального вывода (нужен Pillow) ---
+demo: $(TARGET)
+	python3 tools/make_demo.py
+
+# --- Полная проверка (для CI): сборка -Werror, формат, санитайзеры ---
+ci: clean
+	$(MAKE) all
+	$(MAKE) check-format
+	$(MAKE) debug
+
 # --- Очистка ---
 clean:
 	rm -rf build
@@ -69,6 +79,8 @@ help:
 	@echo "make run           — собрать (если надо) и запустить"
 	@echo "make debug         — пересборка с ASan+UBSan"
 	@echo "make format        — прогнать clang-format по src/ и include/"
-	@echo "make check-format  — проверить, что код отформатирован (для CI)"
+	@echo "make check-format  — проверить, что код отформатирован"
+	@echo "make ci            — сборка + check-format + debug (для CI)"
+	@echo "make demo          — пересобрать docs/demo.gif (нужен Pillow)"
 	@echo "make clean         — удалить build/"
 	@echo "make rebuild       — clean + all"

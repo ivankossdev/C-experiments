@@ -13,7 +13,6 @@
 /* ANSI-последовательности управления терминалом (Linux) */
 #define ANSI_ALT_SCREEN_ON "\033[?1049h"	/* альтернативный экран */
 #define ANSI_ALT_SCREEN_OFF "\033[?1049l"	/* назад в обычный экран */
-#define ANSI_HOME "\033[H"					/* курсор в 0,0 */
 #define ANSI_CLEAR_AND_HOME "\033[2J\033[H" /* очистить + домой */
 #define ANSI_HIDE_CURSOR "\033[?25l"		/* спрятать курсор */
 #define ANSI_SHOW_CURSOR "\033[?25h"		/* показать курсор */
@@ -30,10 +29,54 @@ static const char *const WEEKDAYS[7] = {
 	"SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY",
 };
 
+/* Сколько символов в самой длинной строке для данного числа строк кадра. */
+static int widest_chars(int text_rows) {
+	if (text_rows >= 3) {
+		return 10; /* «YYYY-MM-DD» */
+	}
+	if (text_rows == 2) {
+		return 9; /* самый длинный день недели — WEDNESDAY */
+	}
+	return 8; /* «HH:MM:SS» */
+}
+
+/* Минимальный кадр: две рамки, по одному пробелу от них и текст. */
+static int min_frame_w(int scale, int text_rows) {
+	return 2 + 2 + scale * (widest_chars(text_rows) * 6 - 1);
+}
+
+static int min_frame_h(int scale, int text_rows) {
+	return 2 + text_rows * 7 * scale;
+}
+
+/*
+ * Выбирает наибольший масштаб и максимальное число строк, которые влезают
+ * в окно. Зум 2× включаем только для полной раскладки из трёх строк,
+ * иначе на узком окне получился бы обрезанный крупный циферблат.
+ */
+static int pick_layout(int cols, int rows, int *scale, int *text_rows) {
+	int s, r;
+
+	for (s = MAX_SCALE; s >= 1; s--) {
+		for (r = TEXT_ROWS_MAX; r >= 1; r--) {
+			if (s > 1 && r < TEXT_ROWS_MAX) {
+				continue;
+			}
+			if (cols >= min_frame_w(s, r) && rows >= min_frame_h(s, r)) {
+				*scale = s;
+				*text_rows = r;
+				return 1;
+			}
+		}
+	}
+	return 0;
+}
+
 /* Рисует полный кадр: сверху дата, в центре время, снизу день недели. */
 static void RenderClock(time_t mytime) {
 	struct tm now_tm;
 	char buf[32];
+	int rows = FrameTextRows();
 
 	InitFrame();
 
@@ -44,18 +87,20 @@ static void RenderClock(time_t mytime) {
 		return;
 	}
 
-	/* Строка 0: дата YYYY-MM-DD */
-	if (strftime(buf, sizeof(buf), "%Y-%m-%d", &now_tm) > 0) {
+	/* Строка 0 (при трёх строках): дата YYYY-MM-DD */
+	if (rows >= 3 && strftime(buf, sizeof(buf), "%Y-%m-%d", &now_tm) > 0) {
 		StringBuilderCentered(buf, 0);
 	}
 
-	/* Строка 1: время HH:MM:SS */
+	/* Время: средняя строка при трёх, верхняя в компактных режимах */
 	if (strftime(buf, sizeof(buf), "%T", &now_tm) > 0) {
-		StringBuilderCentered(buf, 1);
+		StringBuilderCentered(buf, rows >= 3 ? 1 : 0);
 	}
 
-	/* Строка 2: день недели */
-	StringBuilderCentered(WEEKDAYS[now_tm.tm_wday], 2);
+	/* День недели: нижняя строка при трёх, вторая при двух */
+	if (rows >= 2) {
+		StringBuilderCentered(WEEKDAYS[now_tm.tm_wday], rows >= 3 ? 2 : 1);
+	}
 }
 
 /*
@@ -130,40 +175,49 @@ static int terminal_size(int *cols, int *rows) {
 }
 
 /*
- * Подбирает кадр под окно (не больше xR×yR). Если окно меньше минимума,
+ * Подбирает кадр под окно и центрирует его. Если окно меньше минимума,
  * очищает экран и показывает подсказку — кадр не рисуется, пока окно
  * не увеличат (ресайз придёт через SIGWINCH).
  */
 static void apply_layout(void) {
-	int cols = xR;
-	int rows = yR;
+	int cols = BASE_W;
+	int rows = BASE_H;
+	int scale = 1;
+	int text_rows = TEXT_ROWS_MAX;
+	int frame_w, frame_h, left, top;
 
-	if (terminal_size(&cols, &rows)) {
-		if (cols < FRAME_MIN_W || rows < FRAME_MIN_H) {
-			fputs(ANSI_CLEAR_AND_HOME, stdout);
-			/* Две строки — чтобы подсказка влезала и в узкое окно. */
-			printf("draw: нужно окно не меньше %dx%d\n", FRAME_MIN_W, FRAME_MIN_H);
-			printf("      сейчас %dx%d\n", cols, rows);
-			fflush(stdout);
-			g_layout_ok = 0;
-			return;
-		}
+	if (!terminal_size(&cols, &rows)) {
+		cols = BASE_W;
+		rows = BASE_H;
 	}
 
-	if (cols > xR) {
-		cols = xR;
-	}
-	if (rows > yR) {
-		rows = yR;
+	if (!pick_layout(cols, rows, &scale, &text_rows)) {
+		fputs(ANSI_CLEAR_AND_HOME, stdout);
+		/* Две строки — чтобы подсказка влезала и в узкое окно. */
+		printf("draw: нужно окно не меньше %dx%d\n", min_frame_w(1, 1), min_frame_h(1, 1));
+		printf("      сейчас %dx%d\n", cols, rows);
+		fflush(stdout);
+		g_layout_ok = 0;
+		return;
 	}
 
-	SetFrameSize(cols, rows);
+	frame_w = cols < BASE_W * scale ? cols : BASE_W * scale;
+	frame_h = rows < BASE_H * scale ? rows : BASE_H * scale;
+	left = (cols - frame_w) / 2;
+	top = (rows - frame_h) / 2;
+
+	SetFrame(frame_w, frame_h, left, top, scale, text_rows);
 	InitFrame();
 	fputs(ANSI_CLEAR_AND_HOME, stdout);
 	g_layout_ok = 1;
 }
 
 int main(void) {
+	if (!isatty(STDOUT_FILENO)) {
+		fprintf(stderr, "draw: нужен терминал (stdout не tty)\n");
+		return EXIT_FAILURE;
+	}
+
 	install_signal_handlers();
 
 	fputs(ANSI_ALT_SCREEN_ON ANSI_HIDE_CURSOR, stdout);
@@ -177,7 +231,6 @@ int main(void) {
 		}
 
 		if (g_layout_ok) {
-			fputs(ANSI_HOME, stdout);
 			RenderClock(time(NULL));
 			DrawObj();
 			fflush(stdout);

@@ -1,0 +1,25 @@
+name: showtime
+
+on:
+  push:
+    paths:
+      - "ConsoleDisplay/showtime/**"
+      - ".github/workflows/showtime.yml"
+  pull_request:
+    paths:
+      - "ConsoleDisplay/showtime/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ConsoleDisplay/showtime
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установить clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format
+
+      - name: Сборка, формат, санитайзеры
+        run: make ci

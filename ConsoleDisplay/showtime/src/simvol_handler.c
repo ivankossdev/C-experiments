@@ -5,66 +5,90 @@
 #include "font.h"
 #include "simvol_handler.h"
 
-/* Геометрия символа в пикселях кадра */
+/* Геометрия глифа при масштабе 1 (умножается на FrameScale()). */
 #define GLYPH_W 5 /* ширина глифа */
 #define GLYPH_ROWS 7 /* значимых строк глифа (в массиве 8-я запись — 0x00) */
 #define GLYPH_BITS 5	 /* значимых бит в строке глифа */
 #define GLYPH_X_OFFSET 2 /* левый отступ внутри клетки символа */
 #define CELL_W 6 /* шаг по X между символами (5 глиф + 1 зазор) */
 
-/* Текстовых строк в кадре три; их координаты зависят от высоты кадра. */
-#define TEXT_ROWS 3
-
-/* Верхняя строка текстового блока row для текущей высоты кадра.
-   Промежутки распределяются поровну, остаток уходит вниз: для кадра
-   высотой 26 получаются привычные 1, 9, 17, для 24 — 1, 9, 16. */
+/*
+ * Верхняя строка текстового блока row (0..FrameTextRows()-1).
+ * Промежутки между строками распределяются поровну, но не больше
+ * двух клеток на масштаб; остаток делится поровну сверху и снизу.
+ * Для кадра 100×26 это даёт привычные 1, 9, 17.
+ */
 static int RowBaseY(int row) {
-	int spare = FrameH() - (2 + TEXT_ROWS * GLYPH_ROWS);
-	int y = INTERIOR_TOP;
-	int r;
+	int scale = FrameScale();
+	int rows = FrameTextRows();
+	int glyph_h = GLYPH_ROWS * scale;
+	int interior_h = FrameH() - 2;
+	int total = rows * glyph_h;
+	int max_gap = 2 * scale;
+	int gap = 0;
+	int block;
+	int top;
 
-	for (r = 0; r < row; r++) {
-		y += GLYPH_ROWS;
-		if (spare > 0) {
-			y += 1;
-			spare--;
+	if (rows > 1) {
+		gap = (interior_h - total) / (rows - 1);
+		if (gap > max_gap) {
+			gap = max_gap;
 		}
 	}
+	if (gap < 0) {
+		gap = 0;
+	}
 
-	return y;
+	block = total + (rows - 1) * gap;
+	top = INTERIOR_TOP + (interior_h - block) / 2;
+	if (top < INTERIOR_TOP) {
+		top = INTERIOR_TOP;
+	}
+
+	return top + row * (glyph_h + gap);
 }
 
 /* Рисует глиф с левым верхним пикселем (x0, y0), если он целиком влезает
-   во внутреннюю область текущего кадра. */
+   во внутреннюю область текущего кадра. При масштабе > 1 каждый пиксель
+   глифа занимает квадрат scale×scale. */
 static void DrawGlyphAt(const int *s, int x0, int y0) {
-	int gx, gy;
+	int scale = FrameScale();
+	int glyph_w = GLYPH_W * scale;
+	int glyph_h = GLYPH_ROWS * scale;
 	int right = FrameW() - 2;
 	int bottom = FrameH() - 2;
+	int gx, gy, dx, dy;
 
 	if (s == NULL)
 		return;
-	if (x0 < INTERIOR_LEFT || x0 + GLYPH_W - 1 > right)
+	if (x0 < INTERIOR_LEFT || x0 + glyph_w - 1 > right)
 		return;
-	if (y0 < INTERIOR_TOP || y0 + GLYPH_ROWS - 1 > bottom)
+	if (y0 < INTERIOR_TOP || y0 + glyph_h - 1 > bottom)
 		return;
 
 	for (gy = 0; gy < GLYPH_ROWS; gy++) {
 		for (gx = 0; gx < GLYPH_W; gx++) {
-			int bit = (s[gy] >> (GLYPH_BITS - 1 - gx)) & 0x01;
-			pic[y0 + gy][x0 + gx] = bit ? '@' : ' ';
+			char px = ((s[gy] >> (GLYPH_BITS - 1 - gx)) & 0x01) ? '@' : ' ';
+			for (dy = 0; dy < scale; dy++) {
+				for (dx = 0; dx < scale; dx++) {
+					pic[y0 + gy * scale + dy][x0 + gx * scale + dx] = px;
+				}
+			}
 		}
 	}
 }
 
 void AddSimvol(const int *s, int col, int row) {
+	int scale = FrameScale();
+
 	if (s == NULL)
 		return;
 	if (col < 0 || row < 0)
 		return;
-	if (row >= TEXT_ROWS)
+	if (row >= FrameTextRows())
 		return;
 
-	DrawGlyphAt(s, col * CELL_W + GLYPH_X_OFFSET, RowBaseY(row));
+	DrawGlyphAt(s, col * CELL_W * scale + GLYPH_X_OFFSET * scale, RowBaseY(row));
 }
 
 void SetSimvolPosition(char num, int col, int row) {
@@ -88,29 +112,31 @@ void StringBuilder(const char *str, int col, int row) {
 
 /*
  * Центрирует строку по пикселям, а не по клеткам: ширина надписи —
- * len*CELL_W-1 (зазор после последнего глифа не нужен), поэтому строки
- * нечётной длины не уезжают влево на половину клетки.
+ * len*CELL_W-scale (зазор после последнего глифа не нужен), поэтому
+ * строки нечётной длины не уезжают влево на половину клетки.
  */
 void StringBuilderCentered(const char *str, int row) {
-	int len, i, x;
-	int interior_w = FrameW() - 2;
+	int len, i, x, scale;
+	int interior_w;
 	int text_w;
 
 	if (str == NULL)
 		return;
-	if (row < 0 || row >= TEXT_ROWS)
+	if (row < 0 || row >= FrameTextRows())
 		return;
 
 	len = (int) strlen(str);
 	if (len <= 0)
 		return;
 
-	text_w = len * CELL_W - 1;
+	scale = FrameScale();
+	interior_w = FrameW() - 2;
+	text_w = len * CELL_W * scale - scale;
 	if (text_w > interior_w)
 		return;
 
 	x = INTERIOR_LEFT + (interior_w - text_w) / 2;
 	for (i = 0; i < len; i++) {
-		DrawGlyphAt(FontGet(str[i]), x + i * CELL_W, RowBaseY(row));
+		DrawGlyphAt(FontGet(str[i]), x + i * CELL_W * scale, RowBaseY(row));
 	}
 }
