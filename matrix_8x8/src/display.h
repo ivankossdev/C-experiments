@@ -15,12 +15,8 @@
 #define BYTES_PER_ROW (DISPLAY_WIDTH / 8)
 #define SIZE (DISPLAY_HEIGHT * BYTES_PER_ROW)
 
-#define STOP true
-#define NOT_STOP false
 #define DOT_ON true
 #define DOT_OFF false
-#define LOOP_ON true
-#define LOOP_OFF false
 
 typedef struct{
     int x;
@@ -33,7 +29,7 @@ void ShowDisplayNew(void);
 void InsertDotToDisplay(TCrd * crd, bool dotOn);
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert);
 void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape);
-int ShiftRightOneBit(bool stop,  bool loop);
+void ShiftLeftOneBit(void);
 int ChecktDubleChar(char ch);
 int GetLenStr(char *str);
 void ShiftLongString(char * str);

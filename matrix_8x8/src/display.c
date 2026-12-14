@@ -116,62 +116,19 @@ int GetWidthShapeSegment(unsigned char * fig){
 }
 
 
-void InsertLastBitToNextSeg(int row, int col, unsigned char * nextCol){
-    if(!nextCol) return;
-
-    int nx = 0;
-    for(int a = row; a < col; a++) {
-        if((a + 1) < col) displayNew[a + 1] |= (unsigned char)(nextCol[nx] << 7);
-        nx++;
-    }
-}
-
-
-void InsertStartBitSeg(void){
+/* Сдвиг всего изображения на один пиксель влево (к x = 0).
+   Старший бит каждого байта переносится в младший бит предыдущего байта. */
+void ShiftLeftOneBit(void){
     for(int row = 0; row < DISPLAY_HEIGHT; row++){
-        int first = row * BYTES_PER_ROW;
-        int last = first + BYTES_PER_ROW - 1;
-        displayNew[first] |= (unsigned char)((displayNew[last] & 1u) << 7);
-    }
-}
+        int base = row * BYTES_PER_ROW;
+        unsigned char carry = 0;
 
-
-int CheckEndBit(unsigned char data){
-    return (data & 0x01) ? 1 : 0;
-}
-
-
-int ShiftRightOneBit(bool stop, bool loop){
-    int row = 0;
-    int col = BYTES_PER_ROW;
-    int count = DISPLAY_HEIGHT - 1;
-    int exit = 0;
-
-    do{
-        int _col = row + col;
-        int lastSegment = _col - 1;
-        int nx = 0;
-
-        /* Буфер сдвига  */
-        unsigned char shiftBuffer[BYTES_PER_ROW];
-
-        /* Сдвиг вправо по 1 биту построчно _col - сегмент (колонка), row - строка */
-        for(int i = row; i < _col; i++) {
-            shiftBuffer[nx] = (unsigned char)CheckEndBit(displayNew[i]);
-            displayNew[i] = displayNew[i] >> 1;
-            row++; nx++;
+        for(int byte = BYTES_PER_ROW - 1; byte >= 0; byte--){
+            unsigned char current = displayNew[base + byte];
+            displayNew[base + byte] = (unsigned char)((current << 1) | carry);
+            carry = (unsigned char)(current >> 7);
         }
-
-        /* Переносит Bit[1]_last -> Bit[7]_next*/
-        InsertLastBitToNextSeg(row - col, _col, shiftBuffer);
-        /* Переносит (копирует) последний бит массива на нулевой display[0] |= disply[3] & 1 */
-        if(loop) InsertStartBitSeg();
-
-        /* Проверяет достигла ли строка x = 31 */
-        if(stop && CheckEndBit(displayNew[lastSegment])) exit = 1;
-    }while(count--);
-
-    return exit;
+    }
 }
 
 
@@ -192,51 +149,79 @@ int GetLenStr(char *str){
 }
 
 
-void ShiftLongString(char *str) {
-    int len = (int)strlen(str);
-    int pos = len;
-    unsigned char tmp[8] = {0};
-    TCrd cord = {0, 0};
+/* Длина UTF-8-последовательности по ведущему байту (1..4). */
+static int Utf8SequenceLength(unsigned char first){
+    if(first < 0x80) return 1;
+    if((first & 0xE0) == 0xC0) return 2;
+    if((first & 0xF0) == 0xE0) return 3;
+    if((first & 0xF8) == 0xF0) return 4;
+    return 1;
+}
 
-    while (pos > 0) {
-        while (pos > 0 && ((str[pos - 1] & 0xC0) == 0x80)) pos--;
-        if (pos == 0) break;
-        unsigned char first = str[pos - 1];
-        int char_len = 1;
-        if ((first & 0xE0) == 0xC0) char_len = 2;
-        else if ((first & 0xF0) == 0xE0) char_len = 3;
-        else if ((first & 0xF8) == 0xF0) char_len = 4;
-        if (pos - char_len < 0) break;
+
+/* Ставит один столбец глифа в правый край дисплея.
+   column = 0 — левый столбец глифа, width - 1 — правый. */
+static void InsertGlyphColumn(unsigned char *fig, int width, int column){
+    if(!fig || width <= 0) return;
+
+    int bit = width - 1 - column;
+    if(bit < 0 || bit >= 8) return;
+
+    for(int row = 0; row < DISPLAY_HEIGHT; row++){
+        if((fig[row] >> bit) & 1){
+            TCrd dot = { DISPLAY_WIDTH - 1, row };
+            InsertDotToDisplay(&dot, DOT_ON);
+        }
+    }
+}
+
+
+/* Прокручивает строку справа налево. Каждый столбец очередного глифа
+   вставляется в правый край, затем всё изображение сдвигается влево. */
+void ShiftLongString(char *str) {
+    if(!str || !*str) return;
+
+    for(int i = 0; str[i] != '\0'; ){
+        int seqLen = Utf8SequenceLength((unsigned char)str[i]);
+        int available = 0;
+
+        while(available < seqLen && str[i + available] != '\0') available++;
 
         unsigned char *fig = NULL;
-        int width = 0;
-        unsigned short arrNum = 0;
-
-        if (char_len == 1) {
-            fig = GetLatlArray(str[pos - 1]);
-            width = GetWidthShapeSegment(fig) + 1;
-        } else if (char_len == 2) {
-            arrNum = ((str[pos - 2] & 0xFF) << 8) | (str[pos - 1] & 0xFF);
-            fig = GetCyrilicArray(arrNum);
-            width = GetWidthShapeSegment(fig) + 1;
+        if(seqLen == 1 && available == 1){
+            fig = GetLatlArray(str[i]);
+        } else if(seqLen == 2 && available == 2){
+            unsigned short code = (unsigned short)(((unsigned char)str[i] << 8) |
+                                                   (unsigned char)str[i + 1]);
+            fig = GetCyrilicArray(code);
         } else {
+            /* 3/4-байтовые символы и оборванные последовательности пока
+               заменяем пробелом; нормальный декодер появится на этапе 3. */
             fig = GetLatlArray(' ');
-            width = 1;
+        }
+        i += available;
+
+        int width = GetWidthShapeSegment(fig);
+        if(width <= 0) continue;
+
+        for(int column = 0; column < width; column++){
+            ShiftLeftOneBit();
+            InsertGlyphColumn(fig, width, column);
+            ShowDisplayNew();
+            usleep(50000);
         }
 
-        if (fig) {
-            for (int w = 0; w < width; w++) {
-                for (int i = 0; i < 8; i++) {
-                    tmp[i] = ((fig[i] >> w) & 1) << 7;
-                }
-                InsertShapeToDisplay(&cord, tmp, 8, DOT_ON);
-                ShiftRightOneBit(STOP, LOOP_OFF);
-                ShowDisplayNew();      // теперь только перерисовка
-                usleep(50000);         // можно уменьшить задержку для плавности
-                // system("clear");    // УБРАТЬ!
-            }
-        }
-        pos -= char_len;
+        /* Пустой столбец как межбуквенный интервал. */
+        ShiftLeftOneBit();
+        ShowDisplayNew();
+        usleep(50000);
+    }
+
+    /* Даём строке полностью уехать за левый край. */
+    for(int frame = 0; frame < DISPLAY_WIDTH; frame++){
+        ShiftLeftOneBit();
+        ShowDisplayNew();
+        usleep(50000);
     }
 }
 

@@ -43,20 +43,15 @@ void TestShiftOneShape(void){
 
 void TestRunString(char str[]){
     /* Скрываем курсор */
-    system("echo \e[?25l"); 
+    system("echo \e[?25l");
 
-    ShiftLongString(str); // "0123456789 .-:"
+    ShiftLongString(str);
 
-    int c = 0;
-    do{
-        ShowDisplayNew();
-        if(c >= 30) { usleep(500000); system("clear"); break; }
-        usleep(80000);
-        // system("clear");
-        c++;
-    }while(ShiftRightOneBit(NOT_STOP, LOOP_OFF) != 1);
-
+    /* Даём последнему кадру задержаться и очищаем терминал. */
+    usleep(300000);
     ClearDisplay();
+    system("clear");
+
     /* Показываем курсор */
     system("echo \e[?25h");
 }
