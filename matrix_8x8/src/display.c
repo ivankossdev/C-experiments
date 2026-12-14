@@ -1,9 +1,19 @@
 #include "display.h"
 #include "font.h"
 #include "utf8.h"
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
+#include <time.h>
+
+static void SleepMs(unsigned int milliseconds){
+    struct timespec remaining;
+    remaining.tv_sec = (time_t)(milliseconds / 1000u);
+    remaining.tv_nsec = (long)(milliseconds % 1000u) * 1000000L;
+
+    while(nanosleep(&remaining, &remaining) == -1 && errno == EINTR){
+    }
+}
 
 unsigned char displayNew[SIZE] = {
     /*       0           1           2           3 */
@@ -113,7 +123,7 @@ static void InsertGlyphColumn(const unsigned char *fig, int width, int column){
 
 /* Прокручивает строку справа налево. Каждый столбец очередного глифа
    вставляется в правый край, затем всё изображение сдвигается влево. */
-void ShiftLongString(const char *str) {
+void ShiftLongString(const char *str, unsigned int delay_ms) {
     if(!str || !*str) return;
 
     const char *cursor = str;
@@ -138,20 +148,20 @@ void ShiftLongString(const char *str) {
             ShiftLeftOneBit();
             InsertGlyphColumn(fig, width, column);
             ShowDisplayNew();
-            usleep(50000);
+            SleepMs(delay_ms);
         }
 
         /* Пустой столбец как межбуквенный интервал. */
         ShiftLeftOneBit();
         ShowDisplayNew();
-        usleep(50000);
+        SleepMs(delay_ms);
     }
 
     /* Даём строке полностью уехать за левый край. */
     for(int frame = 0; frame < DISPLAY_WIDTH; frame++){
         ShiftLeftOneBit();
         ShowDisplayNew();
-        usleep(50000);
+        SleepMs(delay_ms);
     }
 }
 

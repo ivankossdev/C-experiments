@@ -18,7 +18,7 @@ extern unsigned char displayNew[SIZE];
 void ShowDisplayNew(void);
 void InsertDotToDisplay(TCrd * crd, bool dotOn);
 void ShiftLeftOneBit(void);
-void ShiftLongString(const char * str);
+void ShiftLongString(const char * str, unsigned int delay_ms);
 void ClearDisplay(void);
 int GetWidthShapeSegment(const unsigned char * fig);
 

@@ -1,0 +1,32 @@
+name: matrix_8x8
+
+on:
+  push:
+    paths:
+      - "matrix_8x8/**"
+      - ".github/workflows/matrix_8x8.yml"
+  pull_request:
+    paths:
+      - "matrix_8x8/**"
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: matrix_8x8
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Сборка
+        run: make
+
+      - name: Юнит-тесты
+        run: make test
+
+      - name: Интеграционные тесты (pty)
+        run: make test-pty
+
+      - name: ASan/UBSan
+        run: make clean test CFLAGS="-std=c2x -Wall -Wextra -Wpedantic -Wshadow -Wconversion -g -O1 -fsanitize=address,undefined"
