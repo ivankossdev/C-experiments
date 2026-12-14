@@ -83,6 +83,77 @@ def run_pty(args, timeout=5.0, signal_to_send=None, wait_for=None):
     return proc.returncode, bytes(output)
 
 
+def read_until(master, output, marker, timeout=5.0, start=0):
+    deadline = time.monotonic() + timeout
+    while marker not in output[start:]:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return False
+        ready, _, _ = select.select([master], [], [], min(0.05, remaining))
+        if not ready:
+            continue
+        try:
+            chunk = os.read(master, 4096)
+        except OSError:
+            return False
+        if not chunk:
+            return False
+        output.extend(chunk)
+    return True
+
+
+def run_stop_continue():
+    """Ctrl+Z: терминал восстановлен, процесс остановлен; fg — снова скрыт."""
+    master, slave = pty.openpty()
+    proc = subprocess.Popen(
+        [str(APP), "Hello", "1000"],
+        stdin=slave,
+        stdout=slave,
+        stderr=slave,
+        close_fds=True,
+    )
+    os.close(slave)
+    output = bytearray()
+    try:
+        check(read_until(master, output, b"\x1b[?25l"), "cursor not hidden on start")
+
+        proc.send_signal(signal.SIGTSTP)
+        check(
+            read_until(master, output, b"\x1b[?25h\x1b[2J"),
+            "terminal not restored before stop",
+        )
+
+        stopped = False
+        deadline = time.monotonic() + 5.0
+        while time.monotonic() < deadline:
+            wpid, status = os.waitpid(proc.pid, os.WUNTRACED | os.WNOHANG)
+            if wpid == proc.pid and os.WIFSTOPPED(status):
+                stopped = True
+                break
+            time.sleep(0.01)
+        check(stopped, "process did not stop after SIGTSTP")
+
+        restored_at = len(output)
+        proc.send_signal(signal.SIGCONT)
+        check(
+            read_until(master, output, b"\x1b[?25l", start=restored_at),
+            "cursor not hidden again after SIGCONT",
+        )
+
+        proc.send_signal(signal.SIGINT)
+        check(
+            read_until(master, output, b"\x1b[?25h\x1b[2J", start=restored_at),
+            "terminal not restored after stop/continue",
+        )
+        code = proc.wait(timeout=5.0)
+        check(code == 128 + signal.SIGINT, f"stop/continue exit {code}")
+    finally:
+        os.close(master)
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait()
+
+
 def main():
     result = run_plain(["--help"])
     check(result.returncode == 0, f"--help exit {result.returncode}")
@@ -109,6 +180,18 @@ def main():
     check(code == 128 + signal.SIGINT, f"SIGINT exit {code}, output={output[:200]!r}")
     check(b"\x1b[?25h" in output, "show cursor sequence missing after SIGINT")
     check(b"\x1b[?25h\x1b[2J" in output, "screen clear missing after SIGINT")
+
+    for signum in (signal.SIGQUIT, signal.SIGTERM, signal.SIGHUP):
+        name = signal.Signals(signum).name
+        code, output = run_pty(
+            ["Hello", "1000"],
+            signal_to_send=signum,
+            wait_for=b"\x1b[?25l",
+        )
+        check(code == 128 + signum, f"{name} exit {code}, output={output[:200]!r}")
+        check(b"\x1b[?25h\x1b[2J" in output, f"screen clear missing after {name}")
+
+    run_stop_continue()
 
     print("All CLI tests passed")
 

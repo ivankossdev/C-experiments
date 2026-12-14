@@ -13,7 +13,10 @@ TEST_BIN = obj/test_core
 TEST_SRC = $(filter-out src/main.c,$(SRC))
 TEST_DEPS = tests/test_core.c $(TEST_SRC) $(wildcard src/*.h)
 
-.PHONY: all clean test test-pty
+SANITIZE_FLAGS = -g -O1 -fsanitize=address,undefined \
+                 -fno-sanitize-recover=undefined -fno-omit-frame-pointer
+
+.PHONY: all clean test test-pty test-sanitize
 all: $(TARGET)
 
 $(TARGET): $(OBJ)
@@ -33,6 +36,13 @@ $(TEST_BIN): $(TEST_DEPS) | obj
 
 test-pty: $(TARGET)
 	python3 tests/test_cli.py
+
+# Полный прогон под ASan/UBSan: и юнит-тесты, и CLI/PTY — вместе с app,
+# чтобы санитайзеры видели main.c и сам бинарник.
+test-sanitize:
+	$(MAKE) clean
+	$(MAKE) CFLAGS="$(CFLAGS) $(SANITIZE_FLAGS)" all test
+	$(MAKE) CFLAGS="$(CFLAGS) $(SANITIZE_FLAGS)" test-pty
 
 clean:
 	rm -rf obj $(TARGET)

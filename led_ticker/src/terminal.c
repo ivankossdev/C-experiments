@@ -9,9 +9,9 @@
 static const char ClearScreen[] = "\033[2J\033[H";
 static const char HideCursor[] = "\033[?25l";
 static const char ShowCursor[] = "\033[?25h";
-/* Показать курсор, очистить экран и вернуть его в начало — одной записью,
-   чтобы последовательность не разрывалась между кадрами. */
-static const char RestoreOnSignal[] = "\033[?25h\033[2J\033[H";
+/* Восстановление терминала: показать курсор, очистить экран и вернуть его
+   в начало. Одна запись — терминал не останется в промежуточном состоянии. */
+static const char RestoreTerminal[] = "\033[?25h\033[2J\033[H";
 
 static volatile sig_atomic_t cursor_hidden = 0;
 
@@ -23,9 +23,28 @@ static void WriteSequence(const char *sequence, size_t length){
 static void OnSignal(int signal_number){
     /* write() и _exit() безопасны в обработчике сигнала. */
     if(cursor_hidden){
-        WriteSequence(RestoreOnSignal, sizeof RestoreOnSignal - 1);
+        WriteSequence(RestoreTerminal, sizeof RestoreTerminal - 1);
     }
     _exit(128 + signal_number);
+}
+
+/* Ctrl+Z: сначала приводим терминал в порядок, затем останавливаемся.
+   SIGSTOP перехватить нельзя, поэтому обработчик SIGTSTP остаётся на месте. */
+static void OnStop(int signal_number){
+    (void)signal_number;
+    if(cursor_hidden){
+        WriteSequence(RestoreTerminal, sizeof RestoreTerminal - 1);
+    }
+    kill(getpid(), SIGSTOP);
+}
+
+/* После fg/SIGCONT снова очищаем экран и прячем курсор: следующий кадр
+   перерисует дисплей. */
+static void OnContinue(int signal_number){
+    (void)signal_number;
+    if(!cursor_hidden) return;
+    WriteSequence(ClearScreen, sizeof ClearScreen - 1);
+    WriteSequence(HideCursor, sizeof HideCursor - 1);
 }
 
 bool TerminalInit(void){
@@ -41,6 +60,13 @@ bool TerminalInit(void){
     if(sigaction(SIGINT, &action, NULL) != 0) return false;
     if(sigaction(SIGTERM, &action, NULL) != 0) return false;
     if(sigaction(SIGHUP, &action, NULL) != 0) return false;
+    if(sigaction(SIGQUIT, &action, NULL) != 0) return false;
+
+    action.sa_handler = OnStop;
+    if(sigaction(SIGTSTP, &action, NULL) != 0) return false;
+
+    action.sa_handler = OnContinue;
+    if(sigaction(SIGCONT, &action, NULL) != 0) return false;
 
     return true;
 }

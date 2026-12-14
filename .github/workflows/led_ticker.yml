@@ -28,5 +28,5 @@ jobs:
       - name: Интеграционные тесты (pty)
         run: make test-pty
 
-      - name: ASan/UBSan
-        run: make clean test CFLAGS="-std=c2x -Wall -Wextra -Wpedantic -Wshadow -Wconversion -g -O1 -fsanitize=address,undefined"
+      - name: ASan/UBSan (юнит- и pty-тесты)
+        run: make test-sanitize
