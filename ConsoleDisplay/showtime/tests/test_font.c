@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "tests.h"
 
 #include "draw.h"
@@ -5,12 +7,12 @@
 #include "simvol_handler.h"
 
 void test_font(void) {
-	const int *seen[0x7f];
+	const uint8_t *seen[0x7f];
 	int seen_n = 0;
 	int c, row, col;
 
 	for (c = 0x20; c <= 0x7e; c++) {
-		const int *g = FontGet((char) c);
+		const uint8_t *g = FontGet((char) c);
 		int ink = 0;
 		int dup = 0;
 
@@ -20,7 +22,7 @@ void test_font(void) {
 		}
 
 		for (row = 0; row < 7; row++) {
-			CHECK(g[row] >= 0 && g[row] <= 0x1f);
+			CHECK(g[row] <= 0x1f);
 			for (col = 0; col < 5; col++) {
 				ink += (g[row] >> (4 - col)) & 1;
 			}
@@ -52,6 +54,33 @@ void test_font(void) {
 				}
 			}
 		}
+	}
+
+	/* Компактный 3×5: цифры, двоеточие, дефис, пробел */
+	{
+		const char *small_set = "0123456789:- ";
+		size_t i;
+
+		for (i = 0; i < strlen(small_set); i++) {
+			const uint8_t *g = FontGetSmall(small_set[i]);
+			int ink = 0;
+
+			CHECK(g != NULL);
+			if (g == NULL) {
+				continue;
+			}
+			for (row = 0; row < 5; row++) {
+				CHECK(g[row] <= 0x07);
+				for (col = 0; col < 3; col++) {
+					ink += (g[row] >> (2 - col)) & 1;
+				}
+			}
+			CHECK(g[5] == 0 && g[6] == 0 && g[7] == 0);
+			if (small_set[i] != ' ') {
+				CHECK(ink > 0);
+			}
+		}
+		CHECK(FontGetSmall('A') == NULL);
 	}
 
 	CHECK(FontGet((char) 0x01) == NULL);

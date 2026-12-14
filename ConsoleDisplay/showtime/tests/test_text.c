@@ -35,6 +35,8 @@ static void extent(int *minx, int *maxx, int *miny, int *maxy) {
 void test_text(void) {
 	int minx, maxx, miny, maxy;
 
+	SetSmallFont(0);
+
 	/* 100×26: пиксельное центрирование */
 	SetFrame(100, 26, 0, 0, 1, 3);
 	InitFrame();
@@ -121,4 +123,22 @@ void test_text(void) {
 	StringBuilderCentered("2026-12-11", 0);
 	extent(&minx, &maxx, &miny, &maxy);
 	CHECK(minx == 41 && maxx == 156 && miny == 1 && maxy == 14);
+
+	/* Компактный 3×5: только время, одна строка */
+	SetSmallFont(1);
+	CHECK(IsSmallFont());
+	SetFrame(40, 10, 0, 0, 1, 1);
+	InitFrame();
+	StringBuilderCentered("14:47:05", 0);
+	extent(&minx, &maxx, &miny, &maxy);
+	CHECK(minx == 4 && maxx == 34 && miny == 2 && maxy == 6);
+
+	/* Второй строки в компактном режиме нет */
+	InitFrame();
+	StringBuilderCentered("14:47:05", 1);
+	extent(&minx, &maxx, &miny, &maxy);
+	CHECK(maxx == -1);
+
+	SetSmallFont(0);
+	CHECK(!IsSmallFont());
 }

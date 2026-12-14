@@ -3,7 +3,9 @@
 #  Платформа: Linux, стандарт: C11, POSIX.1-2008
 # =========================================================
 
+ifeq ($(origin CC),default)
 CC := gcc
+endif
 CFLAGS ?= -std=c11 -Wall -Wextra -Wpedantic -Werror -O2
 CPPFLAGS ?= -Iinclude -D_POSIX_C_SOURCE=200809L
 LDFLAGS ?=
@@ -29,7 +31,7 @@ DEPS_SAN := $(OBJS_SAN:.o=.d)
 
 CLANG_FORMAT ?= clang-format
 
-.PHONY: all run clean rebuild debug test format check-format ci demo help
+.PHONY: all run clean rebuild debug test test-pty format check-format ci demo help
 
 # --- Сборка по умолчанию ---
 all: $(TARGET)
@@ -59,6 +61,10 @@ TEST_LDFLAGS := -fsanitize=address,undefined
 
 test: $(TEST_BIN)
 	./$(TEST_BIN)
+
+# --- Интеграционные тесты: реальный вывод в pty (нужен python3) ---
+test-pty: $(TARGET)
+	python3 $(TESTDIR)/run_pty.py $(TARGET)
 
 $(TEST_BIN): $(TEST_SRCS) $(LIB_SRCS) $(HDRS) | build/tests
 	$(CC) $(CPPFLAGS) -I$(TESTDIR) $(TEST_CFLAGS) $(TEST_SRCS) $(LIB_SRCS) \
@@ -90,6 +96,7 @@ ci: clean
 	$(MAKE) all
 	$(MAKE) check-format
 	$(MAKE) test
+	$(MAKE) test-pty
 	$(MAKE) debug
 
 # --- Очистка ---
@@ -105,9 +112,10 @@ help:
 	@echo "make run           — собрать (если надо) и запустить"
 	@echo "make debug         — ASan+UBSan-сборка → build/bin/draw_san"
 	@echo "make test          — юнит-тесты (ASan+UBSan)"
+	@echo "make test-pty      — интеграционные тесты вывода (python3)"
 	@echo "make format        — clang-format по src/, include/ и tests/"
 	@echo "make check-format  — проверить, что код отформатирован"
-	@echo "make ci            — all + check-format + test + debug"
+	@echo "make ci            — all + check-format + test + test-pty + debug"
 	@echo "make demo          — пересобрать docs/demo.gif (нужен Pillow)"
 	@echo "make clean         — удалить build/"
 	@echo "make rebuild       — clean + all"

@@ -45,6 +45,14 @@ static void RenderClock(time_t mytime) {
 		return;
 	}
 
+	/* Компактный шрифт 3×5 — только время, одной строкой. */
+	if (IsSmallFont()) {
+		if (strftime(buf, sizeof(buf), "%T", &now_tm) > 0) {
+			StringBuilderCentered(buf, 0);
+		}
+		return;
+	}
+
 	/* Строка 0 (при трёх строках): дата YYYY-MM-DD */
 	if (rows >= 3 && strftime(buf, sizeof(buf), "%Y-%m-%d", &now_tm) > 0) {
 		StringBuilderCentered(buf, 0);
@@ -99,9 +107,10 @@ static void on_resize(int sig) {
 
 static void install_signal_handlers(void) {
 	static const int TERMINATING[] = {SIGINT, SIGTERM, SIGHUP, SIGQUIT};
-	struct sigaction sa = {0};
+	struct sigaction sa;
 	size_t i;
 
+	memset(&sa, 0, sizeof(sa));
 	sa.sa_handler = on_terminate;
 	if (sigemptyset(&sa.sa_mask) != 0) {
 		return;
@@ -142,6 +151,7 @@ static void apply_layout(void) {
 	int rows = BASE_H;
 	int scale = 1;
 	int text_rows = TEXT_ROWS_MAX;
+	int small = 0;
 	int frame_w, frame_h, left, top;
 
 	if (!terminal_size(&cols, &rows)) {
@@ -149,10 +159,11 @@ static void apply_layout(void) {
 		rows = BASE_H;
 	}
 
-	if (!LayoutPick(cols, rows, &scale, &text_rows)) {
+	if (!LayoutPick(cols, rows, &scale, &text_rows, &small)) {
 		fputs(ANSI_CLEAR_AND_HOME, stdout);
 		/* Две строки — чтобы подсказка влезала и в узкое окно. */
-		printf("draw: нужно окно не меньше %dx%d\n", LayoutMinWidth(1, 1), LayoutMinHeight(1, 1));
+		printf("draw: нужно окно не меньше %dx%d\n", LayoutMinWidth(1, 1, 1),
+			   LayoutMinHeight(1, 1, 1));
 		printf("      сейчас %dx%d\n", cols, rows);
 		fflush(stdout);
 		g_layout_ok = 0;
@@ -165,6 +176,7 @@ static void apply_layout(void) {
 	top = (rows - frame_h) / 2;
 
 	SetFrame(frame_w, frame_h, left, top, scale, text_rows);
+	SetSmallFont(small);
 	InitFrame();
 	fputs(ANSI_CLEAR_AND_HOME, stdout);
 	g_layout_ok = 1;

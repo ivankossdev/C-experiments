@@ -86,4 +86,12 @@ void test_frame(void) {
 	CHECK(FrameLeft() == 10 && FrameTop() == 7);
 	InitFrame();
 	CHECK(pic[0][0] == '#' && pic[25][99] == '#');
+
+	/* Компактный 3×5: глиф '8' целиком в кадре 35×7 */
+	SetSmallFont(1);
+	SetFrame(35, 7, 0, 0, 1, 1);
+	InitFrame();
+	AddSimvol(FontGetSmall('8'), 0, 0);
+	CHECK(ink_count() == 13);
+	SetSmallFont(0);
 }

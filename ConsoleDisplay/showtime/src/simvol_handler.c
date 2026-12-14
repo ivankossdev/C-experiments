@@ -5,12 +5,22 @@
 #include "font.h"
 #include "simvol_handler.h"
 
-/* Геометрия глифа при масштабе 1 (умножается на FrameScale()). */
+/* Геометрия крупного глифа при масштабе 1 (умножается на FrameScale()). */
 #define GLYPH_W 5 /* ширина глифа */
 #define GLYPH_ROWS 7 /* значимых строк глифа (в массиве 8-я запись — 0x00) */
 #define GLYPH_BITS 5	 /* значимых бит в строке глифа */
 #define GLYPH_X_OFFSET 2 /* левый отступ внутри клетки символа */
 #define CELL_W 6 /* шаг по X между символами (5 глиф + 1 зазор) */
+
+/* Компактный шрифт 3×5 — только для очень маленьких окон. */
+#define SMALL_GLYPH_W 3
+#define SMALL_GLYPH_ROWS 5
+#define SMALL_GLYPH_BITS 3
+#define SMALL_X_OFFSET 1
+#define SMALL_CELL_W 4
+
+/* Выбранный шрифт: 0 — крупный 5×7, 1 — компактный 3×5. */
+static int small_font;
 
 int CellWidth(void) {
 	return CELL_W;
@@ -20,6 +30,52 @@ int GlyphHeight(void) {
 	return GLYPH_ROWS;
 }
 
+int SmallCellWidth(void) {
+	return SMALL_CELL_W;
+}
+
+int SmallGlyphHeight(void) {
+	return SMALL_GLYPH_ROWS;
+}
+
+void SetSmallFont(int small) {
+	small_font = small ? 1 : 0;
+}
+
+int IsSmallFont(void) {
+	return small_font;
+}
+
+/* Метрики текущего шрифта. */
+static int GlyphW(void) {
+	return small_font ? SMALL_GLYPH_W : GLYPH_W;
+}
+
+static int GlyphRows(void) {
+	return small_font ? SMALL_GLYPH_ROWS : GLYPH_ROWS;
+}
+
+static int GlyphBits(void) {
+	return small_font ? SMALL_GLYPH_BITS : GLYPH_BITS;
+}
+
+static int CellW(void) {
+	return small_font ? SMALL_CELL_W : CELL_W;
+}
+
+static int XOffset(void) {
+	return small_font ? SMALL_X_OFFSET : GLYPH_X_OFFSET;
+}
+
+/* Компактный шрифт всегда 1×; крупный масштабируется по FrameScale(). */
+static int TextScale(void) {
+	return small_font ? 1 : FrameScale();
+}
+
+static const uint8_t *GlyphOf(char sym) {
+	return small_font ? FontGetSmall(sym) : FontGet(sym);
+}
+
 /*
  * Верхняя строка текстового блока row (0..FrameTextRows()-1).
  * Промежутки между строками распределяются поровну, но не больше
@@ -27,9 +83,9 @@ int GlyphHeight(void) {
  * Для кадра 100×26 это даёт привычные 1, 9, 17.
  */
 static int RowBaseY(int row) {
-	int scale = FrameScale();
+	int scale = TextScale();
 	int rows = FrameTextRows();
-	int glyph_h = GLYPH_ROWS * scale;
+	int glyph_h = GlyphRows() * scale;
 	int interior_h = FrameH() - 2;
 	int total = rows * glyph_h;
 	int max_gap = 2 * scale;
@@ -59,10 +115,10 @@ static int RowBaseY(int row) {
 /* Рисует глиф с левым верхним пикселем (x0, y0), если он целиком влезает
    во внутреннюю область текущего кадра. При масштабе > 1 каждый пиксель
    глифа занимает квадрат scale×scale. */
-static void DrawGlyphAt(const int *s, int x0, int y0) {
-	int scale = FrameScale();
-	int glyph_w = GLYPH_W * scale;
-	int glyph_h = GLYPH_ROWS * scale;
+static void DrawGlyphAt(const uint8_t *s, int x0, int y0) {
+	int scale = TextScale();
+	int glyph_w = GlyphW() * scale;
+	int glyph_h = GlyphRows() * scale;
 	int right = FrameW() - 2;
 	int bottom = FrameH() - 2;
 	int gx, gy, dx, dy;
@@ -74,9 +130,9 @@ static void DrawGlyphAt(const int *s, int x0, int y0) {
 	if (y0 < INTERIOR_TOP || y0 + glyph_h - 1 > bottom)
 		return;
 
-	for (gy = 0; gy < GLYPH_ROWS; gy++) {
-		for (gx = 0; gx < GLYPH_W; gx++) {
-			char px = ((s[gy] >> (GLYPH_BITS - 1 - gx)) & 0x01) ? '@' : ' ';
+	for (gy = 0; gy < GlyphRows(); gy++) {
+		for (gx = 0; gx < GlyphW(); gx++) {
+			char px = ((s[gy] >> (GlyphBits() - 1 - gx)) & 0x01) ? '@' : ' ';
 			for (dy = 0; dy < scale; dy++) {
 				for (dx = 0; dx < scale; dx++) {
 					pic[y0 + gy * scale + dy][x0 + gx * scale + dx] = px;
@@ -86,8 +142,8 @@ static void DrawGlyphAt(const int *s, int x0, int y0) {
 	}
 }
 
-void AddSimvol(const int *s, int col, int row) {
-	int scale = FrameScale();
+void AddSimvol(const uint8_t *s, int col, int row) {
+	int scale = TextScale();
 
 	if (s == NULL)
 		return;
@@ -96,11 +152,11 @@ void AddSimvol(const int *s, int col, int row) {
 	if (row >= FrameTextRows())
 		return;
 
-	DrawGlyphAt(s, col * CELL_W * scale + GLYPH_X_OFFSET * scale, RowBaseY(row));
+	DrawGlyphAt(s, col * CellW() * scale + XOffset() * scale, RowBaseY(row));
 }
 
 void SetSimvolPosition(char num, int col, int row) {
-	const int *bits = FontGet(num);
+	const uint8_t *bits = GlyphOf(num);
 	if (bits != NULL) {
 		AddSimvol(bits, col, row);
 	}
@@ -120,11 +176,11 @@ void StringBuilder(const char *str, int col, int row) {
 
 /*
  * Центрирует строку по пикселям, а не по клеткам: ширина надписи —
- * len*CELL_W-scale (зазор после последнего глифа не нужен), поэтому
+ * len*CELL-scale (зазор после последнего глифа не нужен), поэтому
  * строки нечётной длины не уезжают влево на половину клетки.
  */
 void StringBuilderCentered(const char *str, int row) {
-	int len, i, x, scale;
+	int len, i, x, scale, cell;
 	int interior_w;
 	int text_w;
 
@@ -137,14 +193,15 @@ void StringBuilderCentered(const char *str, int row) {
 	if (len <= 0)
 		return;
 
-	scale = FrameScale();
+	scale = TextScale();
+	cell = CellW() * scale;
 	interior_w = FrameW() - 2;
-	text_w = len * CELL_W * scale - scale;
+	text_w = len * cell - scale;
 	if (text_w > interior_w)
 		return;
 
 	x = INTERIOR_LEFT + (interior_w - text_w) / 2;
 	for (i = 0; i < len; i++) {
-		DrawGlyphAt(FontGet(str[i]), x + i * CELL_W * scale, RowBaseY(row));
+		DrawGlyphAt(GlyphOf(str[i]), x + i * cell, RowBaseY(row));
 	}
 }

@@ -12,15 +12,30 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      CC: "ccache ${{ matrix.cc }}"
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
     defaults:
       run:
         working-directory: ConsoleDisplay/showtime
     steps:
       - uses: actions/checkout@v4
 
-      - name: Установить clang-format
-        run: sudo apt-get update && sudo apt-get install -y clang-format
+      - name: Кэш ccache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ${{ runner.os }}-${{ matrix.cc }}-${{ hashFiles('ConsoleDisplay/showtime/src/**', 'ConsoleDisplay/showtime/include/**', 'ConsoleDisplay/showtime/tests/**') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.cc }}-
+
+      - name: Установить зависимости
+        run: sudo apt-get update && sudo apt-get install -y clang-format ccache ${{ matrix.cc }}
 
       - name: Сборка (-Werror)
         run: make
@@ -30,6 +45,9 @@ jobs:
 
       - name: Юнит-тесты
         run: make test
+
+      - name: Интеграционные тесты (pty)
+        run: make test-pty
 
       - name: ASan/UBSan
         run: make debug
