@@ -1,13 +1,13 @@
-name: matrix_8x8
+name: led_ticker
 
 on:
   push:
     paths:
-      - "matrix_8x8/**"
-      - ".github/workflows/matrix_8x8.yml"
+      - "led_ticker/**"
+      - ".github/workflows/led_ticker.yml"
   pull_request:
     paths:
-      - "matrix_8x8/**"
+      - "led_ticker/**"
 
 jobs:
   build:
@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: matrix_8x8
+        working-directory: led_ticker
     steps:
       - uses: actions/checkout@v4
 
