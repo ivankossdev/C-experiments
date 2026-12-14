@@ -83,35 +83,75 @@ static const int simvol_plus[8] = {0x00, 0x04, 0x04, 0x1f, 0x04, 0x04, 0x00, 0x0
 static const int simvol_exclam[8] = {0x04, 0x04, 0x04, 0x04, 0x04, 0x00, 0x04, 0x00};
 static const int simvol_question[8] = {0x0e, 0x11, 0x01, 0x02, 0x04, 0x00, 0x04, 0x00};
 
+/* --- Остальной печатный ASCII (0x20–0x7E) --- */
+static const int simvol_quote[8] = {0x0a, 0x0a, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static const int simvol_hash[8] = {0x0a, 0x0a, 0x1f, 0x0a, 0x1f, 0x0a, 0x0a, 0x00};
+static const int simvol_dollar[8] = {0x04, 0x0f, 0x14, 0x0e, 0x05, 0x1e, 0x04, 0x00};
+static const int simvol_percent[8] = {0x19, 0x1a, 0x02, 0x04, 0x08, 0x16, 0x03, 0x00};
+static const int simvol_amp[8] = {0x0c, 0x12, 0x14, 0x08, 0x15, 0x12, 0x0d, 0x00};
+static const int simvol_apos[8] = {0x04, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static const int simvol_lparen[8] = {0x04, 0x08, 0x10, 0x10, 0x10, 0x08, 0x04, 0x00};
+static const int simvol_rparen[8] = {0x04, 0x02, 0x01, 0x01, 0x01, 0x02, 0x04, 0x00};
+static const int simvol_star[8] = {0x00, 0x04, 0x15, 0x0e, 0x15, 0x04, 0x00, 0x00};
+static const int simvol_semicolon[8] = {0x00, 0x0c, 0x0c, 0x00, 0x0c, 0x08, 0x00, 0x00};
+static const int simvol_lt[8] = {0x02, 0x04, 0x08, 0x10, 0x08, 0x04, 0x02, 0x00};
+static const int simvol_eq[8] = {0x00, 0x00, 0x1f, 0x00, 0x1f, 0x00, 0x00, 0x00};
+static const int simvol_gt[8] = {0x08, 0x04, 0x02, 0x01, 0x02, 0x04, 0x08, 0x00};
+static const int simvol_at[8] = {0x0e, 0x11, 0x17, 0x15, 0x17, 0x10, 0x0e, 0x00};
+static const int simvol_lbracket[8] = {0x0e, 0x08, 0x08, 0x08, 0x08, 0x08, 0x0e, 0x00};
+static const int simvol_backslash[8] = {0x10, 0x10, 0x08, 0x04, 0x02, 0x01, 0x01, 0x00};
+static const int simvol_rbracket[8] = {0x0e, 0x02, 0x02, 0x02, 0x02, 0x02, 0x0e, 0x00};
+static const int simvol_caret[8] = {0x04, 0x0a, 0x11, 0x00, 0x00, 0x00, 0x00, 0x00};
+static const int simvol_underscore[8] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x1f, 0x00};
+static const int simvol_grave[8] = {0x08, 0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+static const int simvol_lbrace[8] = {0x06, 0x08, 0x08, 0x10, 0x08, 0x08, 0x06, 0x00};
+static const int simvol_pipe[8] = {0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x04, 0x00};
+static const int simvol_rbrace[8] = {0x0c, 0x02, 0x02, 0x01, 0x02, 0x02, 0x0c, 0x00};
+static const int simvol_tilde[8] = {0x00, 0x00, 0x09, 0x15, 0x12, 0x00, 0x00, 0x00};
+
 typedef struct {
 	char sym;
 	const int *bits;
 } Glyph;
 
 static const Glyph FONT_TABLE[] = {
-	{'0', simvol_0},		{'1', simvol_1},	 {'2', simvol_2},	  {'3', simvol_3},
-	{'4', simvol_4},		{'5', simvol_5},	 {'6', simvol_6},	  {'7', simvol_7},
-	{'8', simvol_8},		{'9', simvol_9},	 {':', simvol_colon}, {'.', simvol_dot},
-	{'-', simvol_dash},		{' ', simvol_space},
+	{'0', simvol_0},		  {'1', simvol_1},		  {'2', simvol_2},
+	{'3', simvol_3},		  {'4', simvol_4},		  {'5', simvol_5},
+	{'6', simvol_6},		  {'7', simvol_7},		  {'8', simvol_8},
+	{'9', simvol_9},		  {':', simvol_colon},	  {'.', simvol_dot},
+	{'-', simvol_dash},		  {' ', simvol_space},
 
-	{'A', simvol_A},		{'B', simvol_B},	 {'C', simvol_C},	  {'D', simvol_D},
-	{'E', simvol_E},		{'F', simvol_F},	 {'G', simvol_G},	  {'H', simvol_H},
-	{'I', simvol_I},		{'J', simvol_J},	 {'K', simvol_K},	  {'L', simvol_L},
-	{'M', simvol_M},		{'N', simvol_N},	 {'O', simvol_O},	  {'P', simvol_P},
-	{'Q', simvol_Q},		{'R', simvol_R},	 {'S', simvol_S},	  {'T', simvol_T},
-	{'U', simvol_U},		{'V', simvol_V},	 {'W', simvol_W},	  {'X', simvol_X},
-	{'Y', simvol_Y},		{'Z', simvol_Z},
+	{'A', simvol_A},		  {'B', simvol_B},		  {'C', simvol_C},
+	{'D', simvol_D},		  {'E', simvol_E},		  {'F', simvol_F},
+	{'G', simvol_G},		  {'H', simvol_H},		  {'I', simvol_I},
+	{'J', simvol_J},		  {'K', simvol_K},		  {'L', simvol_L},
+	{'M', simvol_M},		  {'N', simvol_N},		  {'O', simvol_O},
+	{'P', simvol_P},		  {'Q', simvol_Q},		  {'R', simvol_R},
+	{'S', simvol_S},		  {'T', simvol_T},		  {'U', simvol_U},
+	{'V', simvol_V},		  {'W', simvol_W},		  {'X', simvol_X},
+	{'Y', simvol_Y},		  {'Z', simvol_Z},
 
-	{'a', simvol_a},		{'b', simvol_b},	 {'c', simvol_c},	  {'d', simvol_d},
-	{'e', simvol_e},		{'f', simvol_f},	 {'g', simvol_g},	  {'h', simvol_h},
-	{'i', simvol_i},		{'j', simvol_j},	 {'k', simvol_k},	  {'l', simvol_l},
-	{'m', simvol_m},		{'n', simvol_n},	 {'o', simvol_o},	  {'p', simvol_p},
-	{'q', simvol_q},		{'r', simvol_r},	 {'s', simvol_s},	  {'t', simvol_t},
-	{'u', simvol_u},		{'v', simvol_v},	 {'w', simvol_w},	  {'x', simvol_x},
-	{'y', simvol_y},		{'z', simvol_z},
+	{'a', simvol_a},		  {'b', simvol_b},		  {'c', simvol_c},
+	{'d', simvol_d},		  {'e', simvol_e},		  {'f', simvol_f},
+	{'g', simvol_g},		  {'h', simvol_h},		  {'i', simvol_i},
+	{'j', simvol_j},		  {'k', simvol_k},		  {'l', simvol_l},
+	{'m', simvol_m},		  {'n', simvol_n},		  {'o', simvol_o},
+	{'p', simvol_p},		  {'q', simvol_q},		  {'r', simvol_r},
+	{'s', simvol_s},		  {'t', simvol_t},		  {'u', simvol_u},
+	{'v', simvol_v},		  {'w', simvol_w},		  {'x', simvol_x},
+	{'y', simvol_y},		  {'z', simvol_z},
 
-	{',', simvol_comma},	{'/', simvol_slash}, {'+', simvol_plus},  {'!', simvol_exclam},
-	{'?', simvol_question},
+	{',', simvol_comma},	  {'/', simvol_slash},	  {'+', simvol_plus},
+	{'!', simvol_exclam},	  {'?', simvol_question},
+
+	{'"', simvol_quote},	  {'#', simvol_hash},	  {'$', simvol_dollar},
+	{'%', simvol_percent},	  {'&', simvol_amp},	  {'\'', simvol_apos},
+	{'(', simvol_lparen},	  {')', simvol_rparen},	  {'*', simvol_star},
+	{';', simvol_semicolon},  {'<', simvol_lt},		  {'=', simvol_eq},
+	{'>', simvol_gt},		  {'@', simvol_at},		  {'[', simvol_lbracket},
+	{'\\', simvol_backslash}, {']', simvol_rbracket}, {'^', simvol_caret},
+	{'_', simvol_underscore}, {'`', simvol_grave},	  {'{', simvol_lbrace},
+	{'|', simvol_pipe},		  {'}', simvol_rbrace},	  {'~', simvol_tilde},
 };
 
 #define FONT_TABLE_SIZE (sizeof(FONT_TABLE) / sizeof(FONT_TABLE[0]))
