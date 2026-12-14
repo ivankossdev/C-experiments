@@ -12,6 +12,14 @@
 #define GLYPH_X_OFFSET 2 /* левый отступ внутри клетки символа */
 #define CELL_W 6 /* шаг по X между символами (5 глиф + 1 зазор) */
 
+int CellWidth(void) {
+	return CELL_W;
+}
+
+int GlyphHeight(void) {
+	return GLYPH_ROWS;
+}
+
 /*
  * Верхняя строка текстового блока row (0..FrameTextRows()-1).
  * Промежутки между строками распределяются поровну, но не больше

@@ -12,6 +12,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: ConsoleDisplay/showtime
@@ -21,5 +22,14 @@ jobs:
       - name: Установить clang-format
         run: sudo apt-get update && sudo apt-get install -y clang-format
 
-      - name: Сборка, формат, санитайзеры
-        run: make ci
+      - name: Сборка (-Werror)
+        run: make
+
+      - name: Формат
+        run: make check-format
+
+      - name: Юнит-тесты
+        run: make test
+
+      - name: ASan/UBSan
+        run: make debug

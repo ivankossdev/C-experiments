@@ -34,9 +34,10 @@
 ```bash
 make               # сборка → build/bin/draw
 make run           # собрать и запустить
-make debug         # пересборка с ASan + UBSan
-make ci            # сборка -Werror + check-format + debug (как в CI)
-make format        # clang-format по src/ и include/
+make debug         # ASan + UBSan → build/bin/draw_san
+make test          # юнит-тесты (сразу с ASan + UBSan)
+make ci            # all + check-format + test + debug (как в CI)
+make format        # clang-format по src/, include/ и tests/
 make check-format  # проверить, что код отформатирован
 make demo          # пересобрать docs/demo.gif (нужен Pillow)
 make clean         # удалить build/
@@ -44,5 +45,11 @@ make rebuild       # clean + all
 make help          # список целей
 ```
 
-CI (GitHub Actions, `.github/workflows/showtime.yml`) запускает `make ci`
-на изменения внутри `ConsoleDisplay/showtime/`.
+## Тесты
+
+`make test` собирает `tests/` (шрифт, кадр, центрирование, раскладку) сразу
+с ASan+UBSan и запускает.
+
+CI (GitHub Actions, `.github/workflows/showtime.yml`) на изменения внутри
+`ConsoleDisplay/showtime/` собирает проект с `-Werror`, проверяет формат,
+гоняет юнит-тесты и собирает ASan/UBSan-версию.

@@ -8,6 +8,7 @@
 #include <unistd.h>
 
 #include "draw.h"
+#include "layout.h"
 #include "simvol_handler.h"
 
 /* ANSI-последовательности управления терминалом (Linux) */
@@ -28,49 +29,6 @@ static int g_layout_ok;
 static const char *const WEEKDAYS[7] = {
 	"SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY",
 };
-
-/* Сколько символов в самой длинной строке для данного числа строк кадра. */
-static int widest_chars(int text_rows) {
-	if (text_rows >= 3) {
-		return 10; /* «YYYY-MM-DD» */
-	}
-	if (text_rows == 2) {
-		return 9; /* самый длинный день недели — WEDNESDAY */
-	}
-	return 8; /* «HH:MM:SS» */
-}
-
-/* Минимальный кадр: две рамки, по одному пробелу от них и текст. */
-static int min_frame_w(int scale, int text_rows) {
-	return 2 + 2 + scale * (widest_chars(text_rows) * 6 - 1);
-}
-
-static int min_frame_h(int scale, int text_rows) {
-	return 2 + text_rows * 7 * scale;
-}
-
-/*
- * Выбирает наибольший масштаб и максимальное число строк, которые влезают
- * в окно. Зум 2× включаем только для полной раскладки из трёх строк,
- * иначе на узком окне получился бы обрезанный крупный циферблат.
- */
-static int pick_layout(int cols, int rows, int *scale, int *text_rows) {
-	int s, r;
-
-	for (s = MAX_SCALE; s >= 1; s--) {
-		for (r = TEXT_ROWS_MAX; r >= 1; r--) {
-			if (s > 1 && r < TEXT_ROWS_MAX) {
-				continue;
-			}
-			if (cols >= min_frame_w(s, r) && rows >= min_frame_h(s, r)) {
-				*scale = s;
-				*text_rows = r;
-				return 1;
-			}
-		}
-	}
-	return 0;
-}
 
 /* Рисует полный кадр: сверху дата, в центре время, снизу день недели. */
 static void RenderClock(time_t mytime) {
@@ -191,10 +149,10 @@ static void apply_layout(void) {
 		rows = BASE_H;
 	}
 
-	if (!pick_layout(cols, rows, &scale, &text_rows)) {
+	if (!LayoutPick(cols, rows, &scale, &text_rows)) {
 		fputs(ANSI_CLEAR_AND_HOME, stdout);
 		/* Две строки — чтобы подсказка влезала и в узкое окно. */
-		printf("draw: нужно окно не меньше %dx%d\n", min_frame_w(1, 1), min_frame_h(1, 1));
+		printf("draw: нужно окно не меньше %dx%d\n", LayoutMinWidth(1, 1), LayoutMinHeight(1, 1));
 		printf("      сейчас %dx%d\n", cols, rows);
 		fflush(stdout);
 		g_layout_ok = 0;
