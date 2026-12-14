@@ -108,6 +108,7 @@ def main():
     )
     check(code == 128 + signal.SIGINT, f"SIGINT exit {code}, output={output[:200]!r}")
     check(b"\x1b[?25h" in output, "show cursor sequence missing after SIGINT")
+    check(b"\x1b[?25h\x1b[2J" in output, "screen clear missing after SIGINT")
 
     print("All CLI tests passed")
 

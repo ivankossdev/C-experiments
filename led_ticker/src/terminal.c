@@ -9,8 +9,11 @@
 static const char ClearScreen[] = "\033[2J\033[H";
 static const char HideCursor[] = "\033[?25l";
 static const char ShowCursor[] = "\033[?25h";
+/* Показать курсор, очистить экран и вернуть его в начало — одной записью,
+   чтобы последовательность не разрывалась между кадрами. */
+static const char RestoreOnSignal[] = "\033[?25h\033[2J\033[H";
 
-static bool cursor_hidden = false;
+static volatile sig_atomic_t cursor_hidden = 0;
 
 static void WriteSequence(const char *sequence, size_t length){
     ssize_t result = write(STDOUT_FILENO, sequence, length);
@@ -19,7 +22,9 @@ static void WriteSequence(const char *sequence, size_t length){
 
 static void OnSignal(int signal_number){
     /* write() и _exit() безопасны в обработчике сигнала. */
-    WriteSequence(ShowCursor, sizeof ShowCursor - 1);
+    if(cursor_hidden){
+        WriteSequence(RestoreOnSignal, sizeof RestoreOnSignal - 1);
+    }
     _exit(128 + signal_number);
 }
 
@@ -46,12 +51,14 @@ void TerminalClear(void){
 
 void TerminalBegin(void){
     TerminalClear();
+    /* Флаг выставляется до скрытия курсора: если сигнал придёт между
+       записями, обработчик всё равно восстановит терминал. */
+    cursor_hidden = 1;
     WriteSequence(HideCursor, sizeof HideCursor - 1);
-    cursor_hidden = true;
 }
 
 void TerminalRestore(void){
     if(!cursor_hidden) return;
     WriteSequence(ShowCursor, sizeof ShowCursor - 1);
-    cursor_hidden = false;
+    cursor_hidden = 0;
 }

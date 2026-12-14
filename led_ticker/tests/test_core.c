@@ -80,8 +80,10 @@ int main(void){
     CHECK(GetGlyph(0x451)[0] == 0x0a);
     CHECK(GetGlyph(0x401) != GetGlyph(0x415));
     CHECK(GetGlyph(0x451) != GetGlyph(0x435));
-    CHECK(GetWidthShapeSegment(GetGlyph(' ')) == 8);
-    CHECK(GetWidthShapeSegment(GetGlyph(0x20AC)) == 8);
+    CHECK(GetWidthShapeSegment(GetGlyph(' ')) == BLANK_GLYPH_WIDTH);
+    CHECK(BLANK_GLYPH_WIDTH == 4);
+    CHECK(GetWidthShapeSegment(GetGlyph(0x20AC)) == BLANK_GLYPH_WIDTH);
+    CHECK(GetWidthShapeSegment(GetGlyph(0x1F642)) == BLANK_GLYPH_WIDTH);
 
     ClearDisplay();
     TCrd outside_left = { -1, 0 };

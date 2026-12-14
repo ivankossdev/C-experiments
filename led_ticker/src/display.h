@@ -9,6 +9,10 @@
 #define BYTES_PER_ROW (DISPLAY_WIDTH / 8)
 #define SIZE (DISPLAY_HEIGHT * BYTES_PER_ROW)
 
+/* Ширина пустого глифа: пробел и неизвестные кодовые точки.
+   Полное знакоместо (8 колонок) оставляло бы слишком большой пропуск. */
+#define BLANK_GLYPH_WIDTH 4
+
 typedef struct{
     int x;
     int y;

@@ -84,7 +84,8 @@ int GetWidthShapeSegment(const unsigned char * fig){
             if((fig[i] << shift) & 0x80) return 8 - shift;
         }
     }
-    return 8;
+    /* Пустой глиф (пробел, неизвестный символ) занимает половину знакоместа. */
+    return BLANK_GLYPH_WIDTH;
 }
 
 
