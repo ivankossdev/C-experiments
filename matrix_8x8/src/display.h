@@ -27,13 +27,11 @@ extern unsigned char displayNew[SIZE];
 char * CreateString(unsigned char myInt);
 void ShowDisplayNew(void);
 void InsertDotToDisplay(TCrd * crd, bool dotOn);
-void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert);
-void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape);
+void InsertShapeToDisplay(TCrd * crd, const unsigned char * arr, int cArr, bool insert);
+void ShowDisplayAndClear(TCrd * crd_, const unsigned char * shape, int cntShape);
 void ShiftLeftOneBit(void);
-int ChecktDubleChar(char ch);
-int GetLenStr(char *str);
-void ShiftLongString(char * str);
+void ShiftLongString(const char * str);
 void ClearDisplay(void);
-int GetWidthShapeSegment(unsigned char * fig);
+int GetWidthShapeSegment(const unsigned char * fig);
 
 #endif	/* DISPLAY_H */

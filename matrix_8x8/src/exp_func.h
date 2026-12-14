@@ -10,9 +10,9 @@
 #include "font.h"
 #include "display.h"
 
-void PrintFig(unsigned char * fig);
+void PrintFig(const unsigned char * fig);
 void TestShiftOneShape(void);
-void TestRunString(char str[]);
-void PrintAndHideString(char *str);
+void TestRunString(const char *str);
+void PrintAndHideString(const char *str);
 
 #endif	/* EXP_FUNC_H */

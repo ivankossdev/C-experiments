@@ -11,7 +11,7 @@ unsigned char fig1[8] = {
     0b00000000
 };
 
-void PrintFig(unsigned char * fig){
+void PrintFig(const unsigned char * fig){
     if(!fig) return;
 
     for(int i = 0; i < 8; i++){
@@ -41,7 +41,7 @@ void TestShiftOneShape(void){
     }
 }
 
-void TestRunString(char str[]){
+void TestRunString(const char *str){
     /* Скрываем курсор */
     system("echo \e[?25l");
 
@@ -57,7 +57,7 @@ void TestRunString(char str[]){
 }
 
 
-void PrintAndHideString(char *str){
+void PrintAndHideString(const char *str){
     
     int row = 1, col = 0;
     /* очищаем экран */ 

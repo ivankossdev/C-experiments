@@ -1,5 +1,6 @@
 #include "display.h"
 #include "shape.h"
+#include "utf8.h"
 #include <stdbool.h>
 
 unsigned char displayNew[SIZE] = {
@@ -75,7 +76,7 @@ void InsertDotToDisplay(TCrd * crd, bool dotOn){
 }
 
 
-void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert){
+void InsertShapeToDisplay(TCrd * crd, const unsigned char * arr, int cArr, bool insert){
     if(!crd || !arr || cArr <= 0) return;
 
     /* Координаты вызывающего не меняем: рисуем по локальной копии.
@@ -98,13 +99,13 @@ void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert
 }
 
 
-void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape){
+void ShowDisplayAndClear(TCrd * crd_, const unsigned char * shape, int cntShape){
     InsertShapeToDisplay(crd_, shape, cntShape, DOT_ON); 
     ShowDisplayNew();
     InsertShapeToDisplay(crd_, shape, cntShape, DOT_OFF); 
 }
 
-int GetWidthShapeSegment(unsigned char * fig){
+int GetWidthShapeSegment(const unsigned char * fig){
     if(!fig) return 0;
 
     for(int shift = 0; shift < 8; shift++){
@@ -132,36 +133,9 @@ void ShiftLeftOneBit(void){
 }
 
 
-int ChecktDubleChar(char ch){
-    return (ch & 0xE0) == 0xC0;
-}
-
-
-int GetLenStr(char *str){
-    int i = 0, count = 0;
-    do{
-        if(ChecktDubleChar(str[i])){ i++; count++; }
-        else{ count++; }
-        i++;
-    }while(str[i] != '\0');
-    
-    return count;
-}
-
-
-/* Длина UTF-8-последовательности по ведущему байту (1..4). */
-static int Utf8SequenceLength(unsigned char first){
-    if(first < 0x80) return 1;
-    if((first & 0xE0) == 0xC0) return 2;
-    if((first & 0xF0) == 0xE0) return 3;
-    if((first & 0xF8) == 0xF0) return 4;
-    return 1;
-}
-
-
 /* Ставит один столбец глифа в правый край дисплея.
    column = 0 — левый столбец глифа, width - 1 — правый. */
-static void InsertGlyphColumn(unsigned char *fig, int width, int column){
+static void InsertGlyphColumn(const unsigned char *fig, int width, int column){
     if(!fig || width <= 0) return;
 
     int bit = width - 1 - column;
@@ -178,28 +152,23 @@ static void InsertGlyphColumn(unsigned char *fig, int width, int column){
 
 /* Прокручивает строку справа налево. Каждый столбец очередного глифа
    вставляется в правый край, затем всё изображение сдвигается влево. */
-void ShiftLongString(char *str) {
+void ShiftLongString(const char *str) {
     if(!str || !*str) return;
 
-    for(int i = 0; str[i] != '\0'; ){
-        int seqLen = Utf8SequenceLength((unsigned char)str[i]);
-        int available = 0;
+    const char *cursor = str;
+    while(*cursor != '\0'){
+        uint32_t codepoint = 0;
+        int bytes = Utf8Decode(cursor, &codepoint);
 
-        while(available < seqLen && str[i + available] != '\0') available++;
-
-        unsigned char *fig = NULL;
-        if(seqLen == 1 && available == 1){
-            fig = GetLatlArray(str[i]);
-        } else if(seqLen == 2 && available == 2){
-            unsigned short code = (unsigned short)(((unsigned char)str[i] << 8) |
-                                                   (unsigned char)str[i + 1]);
-            fig = GetCyrilicArray(code);
+        const unsigned char *fig;
+        if(bytes <= 0){
+            /* Некорректный или оборванный UTF-8: показываем '?' и идём дальше. */
+            fig = GetGlyph('?');
+            cursor++;
         } else {
-            /* 3/4-байтовые символы и оборванные последовательности пока
-               заменяем пробелом; нормальный декодер появится на этапе 3. */
-            fig = GetLatlArray(' ');
+            fig = GetGlyph(codepoint);
+            cursor += bytes;
         }
-        i += available;
 
         int width = GetWidthShapeSegment(fig);
         if(width <= 0) continue;
