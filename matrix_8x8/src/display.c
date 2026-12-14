@@ -23,25 +23,25 @@ unsigned char displayNew[SIZE] = {
 
 
 char * CreateString(unsigned char myInt){
-    char buffer[2] = {'\0'}; 
-    char * outData = calloc(9, sizeof(unsigned char));
+    char * outData = malloc(9);
+    if(!outData) return NULL;
 
-    for(int item = 7; item >=0; item--){
-        if(myInt >> item & 1) { sprintf(buffer, "@"); strncat(outData, buffer, 1);}
-        else { sprintf(buffer, "."); strncat(outData, buffer, 1); };
+    for(int bit = 7; bit >= 0; bit--){
+        outData[7 - bit] = ((myInt >> bit) & 1) ? '@' : '.';
     }
+    outData[8] = '\0';
     return outData;
 }
 
 
 void ShowDisplayNew(void) {
-    // Буфер для всего экрана: 8 строк * (4 колонки * 8 бит + 1 перевод строки) + 1 символ завершения
-    char buffer[512];
+    // Буфер для всего экрана: строки * (ширина + перевод строки) + завершающий ноль
+    char buffer[DISPLAY_HEIGHT * (DISPLAY_WIDTH + 1) + 1];
     int pos = 0;
 
-    for (int row = 0; row < 8; row++) {
-        for (int col = 0; col < 4; col++) {
-            unsigned char byte = displayNew[row * 4 + col];
+    for (int row = 0; row < DISPLAY_HEIGHT; row++) {
+        for (int col = 0; col < BYTES_PER_ROW; col++) {
+            unsigned char byte = displayNew[row * BYTES_PER_ROW + col];
             // Выводим биты слева направо (от старшего к младшему)
             for (int bit = 7; bit >= 0; bit--) {
                 buffer[pos++] = (byte & (1 << bit)) ? '@' : '.';
@@ -58,49 +58,43 @@ void ShowDisplayNew(void) {
 }
 
 void InsertDotToDisplay(TCrd * crd, bool dotOn){
-    int xCoord = 7 - crd->x; 
+    if(!crd) return;
 
-    if(crd->x < 8){
-        if(dotOn)
-            displayNew[crd->y * COLUMN] |= 0x01 << (xCoord);
-        else
-            displayNew[crd->y * COLUMN] &= ~(0x01 << (xCoord));
-    }
-    else if(crd->x >= 8 && crd->x < 16){
-        if(dotOn)
-            displayNew[crd->y * COLUMN + 1] |= 0x01 << (xCoord + 8);
-        else 
-            displayNew[crd->y * COLUMN + 1] &= ~(0x01 << (xCoord + 8));
-    }
-    else if(crd->x >= 16 && crd->x < 24){
-        if(dotOn)
-            displayNew[crd->y * COLUMN + 2] |= 0x01 << (xCoord + 16);
-        else
-            displayNew[crd->y * COLUMN + 2] &= ~(0x01 << (xCoord + 16));
-    }
-    else if(crd->x >= 24 && crd->x < 32){
-        if(dotOn)
-            displayNew[crd->y * COLUMN + 3] |= 0x01 << (xCoord + 24);
-        else
-            displayNew[crd->y * COLUMN + 3] &= ~(0x01 << (xCoord + 24));
-    }
+    /* Точки за пределами дисплея просто не рисуются: это позволяет
+       безопасно выводить частично видимые фигуры у краёв. */
+    if(crd->x < 0 || crd->x >= DISPLAY_WIDTH ||
+       crd->y < 0 || crd->y >= DISPLAY_HEIGHT) return;
+
+    int index = crd->y * BYTES_PER_ROW + crd->x / 8;
+    unsigned char mask = (unsigned char)(1u << (7 - (crd->x % 8)));
+
+    if(dotOn)
+        displayNew[index] |= mask;
+    else
+        displayNew[index] &= (unsigned char)~mask;
 }
 
 
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert){
-    int tempY = crd->y;
-    for(int iYcoord = 0; iYcoord < cArr; iYcoord++){
-        int xPosition = 0;
-        for(int shXcoord = 7; shXcoord >= 0; shXcoord--){
-            int tempX = crd->x;
-            crd->x += xPosition;
-            if((arr[iYcoord] >> shXcoord) & 1) { InsertDotToDisplay(crd, insert); }
-            crd->x = tempX;
-            xPosition++;
+    if(!crd || !arr || cArr <= 0) return;
+
+    /* Координаты вызывающего не меняем: рисуем по локальной копии.
+       InsertDotToDisplay сам отбрасывает точки за границами. */
+    int baseX = crd->x;
+    int baseY = crd->y;
+
+    for(int row = 0; row < cArr; row++){
+        int y = baseY + row;
+        if(y < 0) continue;
+        if(y >= DISPLAY_HEIGHT) break;
+
+        for(int col = 0; col < 8; col++){
+            if((arr[row] >> (7 - col)) & 1){
+                TCrd dot = { baseX + col, y };
+                InsertDotToDisplay(&dot, insert);
+            }
         }
-        crd->y++;
     }
-    crd->y = tempY;
 }
 
 
@@ -111,44 +105,34 @@ void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape){
 }
 
 int GetWidthShapeSegment(unsigned char * fig){
-    int shift = 0;
-    while(1){
-        for(int i = 0; i < 8; i++){
-            if((fig[i] << shift) & 0b10000000) return 8 - shift;
-        }
-        shift++;
-        if (shift >= 8) return 8; 
-    }
-}
+    if(!fig) return 0;
 
-void InsertStringToDisplay(TCrd * crd_ ,char * str){
-    /* Вставляет сторку по кординатам x y*/
-    int i = 0;
-    do{
-        InsertShapeToDisplay(crd_, GetLatlArray(str[i]), 8, DOT_ON); 
-        /* Ширина символов */
-        crd_->x = GetWidthShapeSegment(GetLatlArray(str[i])) + 1;
-        i++;
-    }while(str[i] != '\0');
+    for(int shift = 0; shift < 8; shift++){
+        for(int i = 0; i < 8; i++){
+            if((fig[i] << shift) & 0x80) return 8 - shift;
+        }
+    }
+    return 8;
 }
 
 
 void InsertLastBitToNextSeg(int row, int col, unsigned char * nextCol){
+    if(!nextCol) return;
+
     int nx = 0;
     for(int a = row; a < col; a++) {
-        if((a + 1) < col) displayNew[a + 1] |= (nextCol[nx] << 7);
+        if((a + 1) < col) displayNew[a + 1] |= (unsigned char)(nextCol[nx] << 7);
         nx++;
     }
 }
 
 
 void InsertStartBitSeg(void){
-    int index = 4; int countDisplay = 0; int count = 3;
-    do{
-        if(countDisplay > 28) break;
-        displayNew[countDisplay] |= (displayNew[count] & 1) << 7;
-        countDisplay += index; count += index;
-    }while(true);
+    for(int row = 0; row < DISPLAY_HEIGHT; row++){
+        int first = row * BYTES_PER_ROW;
+        int last = first + BYTES_PER_ROW - 1;
+        displayNew[first] |= (unsigned char)((displayNew[last] & 1u) << 7);
+    }
 }
 
 
@@ -158,19 +142,23 @@ int CheckEndBit(unsigned char data){
 
 
 int ShiftRightOneBit(bool stop, bool loop){
-    int row = 0; int col = 4; int count = 7; 
+    int row = 0;
+    int col = BYTES_PER_ROW;
+    int count = DISPLAY_HEIGHT - 1;
     int exit = 0;
+
     do{
-        int _col = row + col; int lastSegment = _col - 1;
+        int _col = row + col;
+        int lastSegment = _col - 1;
         int nx = 0;
 
         /* Буфер сдвига  */
-        unsigned char shiftBuffer[4];
-        
+        unsigned char shiftBuffer[BYTES_PER_ROW];
+
         /* Сдвиг вправо по 1 биту построчно _col - сегмент (колонка), row - строка */
         for(int i = row; i < _col; i++) {
-            shiftBuffer[nx] = CheckEndBit(displayNew[i]); 
-            displayNew[i] = displayNew[i] >> 1;  
+            shiftBuffer[nx] = (unsigned char)CheckEndBit(displayNew[i]);
+            displayNew[i] = displayNew[i] >> 1;
             row++; nx++;
         }
 
@@ -178,13 +166,11 @@ int ShiftRightOneBit(bool stop, bool loop){
         InsertLastBitToNextSeg(row - col, _col, shiftBuffer);
         /* Переносит (копирует) последний бит массива на нулевой display[0] |= disply[3] & 1 */
         if(loop) InsertStartBitSeg();
-        
-        if(stop)
-            /* Проверяет достигла ли строка x = 31 */
-            if(CheckEndBit(displayNew[lastSegment])){ exit = 1; } 
 
-        
+        /* Проверяет достигла ли строка x = 31 */
+        if(stop && CheckEndBit(displayNew[lastSegment])) exit = 1;
     }while(count--);
+
     return exit;
 }
 
@@ -256,8 +242,5 @@ void ShiftLongString(char *str) {
 
 
 void ClearDisplay(void){
-    int c = SIZE - 1;
-    do{
-        displayNew[c] = '\0';
-    }while(c--);
+    memset(displayNew, 0, sizeof displayNew);
 }

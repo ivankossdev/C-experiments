@@ -8,8 +8,13 @@
 #include <stdbool.h>
 #include "shape.h"
 #include "font.h"
-#define COLUMN 4
-#define SIZE 32
+
+/* Геометрия дисплея: 4 сегмента по 8x8, выложенные в строку. */
+#define DISPLAY_WIDTH 32
+#define DISPLAY_HEIGHT 8
+#define BYTES_PER_ROW (DISPLAY_WIDTH / 8)
+#define SIZE (DISPLAY_HEIGHT * BYTES_PER_ROW)
+
 #define STOP true
 #define NOT_STOP false
 #define DOT_ON true
@@ -28,7 +33,6 @@ void ShowDisplayNew(void);
 void InsertDotToDisplay(TCrd * crd, bool dotOn);
 void InsertShapeToDisplay(TCrd * crd, unsigned char * arr, int cArr, bool insert);
 void ShowDisplayAndClear(TCrd * crd_, unsigned char * shape, int cntShape);
-void InsertStringToDisplay(TCrd * crd_ ,char * str);
 int ShiftRightOneBit(bool stop,  bool loop);
 int ChecktDubleChar(char ch);
 int GetLenStr(char *str);

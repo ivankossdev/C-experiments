@@ -12,8 +12,14 @@ unsigned char fig1[8] = {
 };
 
 void PrintFig(unsigned char * fig){
-    for(int i = 0; i < 8; i++)
-        printf("%s\n", CreateString(fig[i]));
+    if(!fig) return;
+
+    for(int i = 0; i < 8; i++){
+        char * line = CreateString(fig[i]);
+        if(!line) return;
+        printf("%s\n", line);
+        free(line);
+    }
     printf("\n");
 }
 

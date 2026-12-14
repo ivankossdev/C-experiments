@@ -10,18 +10,17 @@ unsigned char ReverseChar(unsigned char ch){
     return rv;
 }
 
-unsigned char * Reverse(unsigned char * _array, int length)
+unsigned char * Reverse(const unsigned char * _array, int length)
 {
-	unsigned char * res = calloc((size_t)length, sizeof(unsigned char));
+	if(!_array || length <= 0) return NULL;
 
-	if(res){
-		for(int i = 0, j = length-1; i < j; i++, j--){
-			unsigned char tmp = _array[i];
-			res[i] = _array[j];
-			res[j] = tmp;
-		}
+	unsigned char * res = malloc((size_t)length);
+	if(!res) return NULL;
+
+	/* Копируем с конца: так корректно обрабатывается и нечётная длина. */
+	for(int i = 0; i < length; i++){
+		res[i] = _array[length - 1 - i];
 	}
-	else * res = 0xff;
 
 	return res;
 }
@@ -164,6 +163,8 @@ unsigned char * GetLatlArray(char num){
 unsigned char * GetCyrilicArray(int ch){
 
 	switch(ch){
+        case 0xd081: return (unsigned char *)cyr_d095;  // Ё (пока без точек, как Е)
+        case 0xd191: return (unsigned char *)cyr_d0b5;  // ё (пока без точек, как е)
         case 0xd090: return (unsigned char *)cyr_d090;  // А
         case 0xd091: return (unsigned char *)cyr_d091;  // Б
         case 0xd092: return (unsigned char *)cyr_d092;  // В
@@ -228,6 +229,6 @@ unsigned char * GetCyrilicArray(int ch){
         case 0xd18d: return (unsigned char *)cyr_d18d;  // э
         case 0xd18e: return (unsigned char *)cyr_d18e;  // ю
         case 0xd18f: return (unsigned char *)cyr_d18f;  // я
-        default: return (unsigned char *) 0b10001011;
+        default: return (unsigned char *)s_0x20; // неизвестный символ — пробел
 	}
 }
