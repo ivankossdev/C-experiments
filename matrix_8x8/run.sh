@@ -1,7 +1,7 @@
 #!/bin/bash
+set -euo pipefail
 
-clear; # clear terminal
-make clean #make application
+cd "$(dirname "$0")"
+
 make
-echo""
 ./app

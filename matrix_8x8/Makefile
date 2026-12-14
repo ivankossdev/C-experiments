@@ -1,16 +1,27 @@
 TARGET = app
 CC = gcc
-CFLAGS = -Wall -Wextra -Wpedantic -O2
+CPPFLAGS = -Isrc
+CFLAGS = -std=c2x -D_DEFAULT_SOURCE -Wall -Wextra -Wpedantic -Wshadow -Wconversion -O2
+LDFLAGS =
+LDLIBS =
 
-PREF_SRC = ./src/
-PREF_OBJ = ./obj/
+SRC = $(wildcard src/*.c)
+OBJ = $(patsubst src/%.c,obj/%.o,$(SRC))
+DEP = $(OBJ:.o=.d)
 
-SRC = $(wildcard $(PREF_SRC)*.c)
-OBJ = $(patsubst $(PREF_SRC)%.c, $(PREF_OBJ)%.o, $(SRC)) 
+.PHONY: all clean
+all: $(TARGET)
 
 $(TARGET): $(OBJ)
-	$(CC) -o $(TARGET) $(OBJ) 
-$(PREF_OBJ)%.o: $(PREF_SRC)%.c
-	$(CC) -c $< -o $@ 
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(OBJ) $(LDLIBS)
+
+obj/%.o: src/%.c | obj
+	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c $< -o $@
+
+obj:
+	mkdir -p $@
+
 clean:
-	rm -f $(PREF_OBJ)*.o $(TARGET)
+	rm -rf obj $(TARGET)
+
+-include $(DEP)

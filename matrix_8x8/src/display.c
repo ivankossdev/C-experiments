@@ -1,7 +1,9 @@
 #include "display.h"
-#include "shape.h"
+#include "font.h"
 #include "utf8.h"
-#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
 
 unsigned char displayNew[SIZE] = {
     /*       0           1           2           3 */
@@ -21,18 +23,6 @@ unsigned char displayNew[SIZE] = {
     /*      28          29          30          31 */
     0b00000000, 0b00000000, 0b00000000, 0b00000000     
 }; 
-
-
-char * CreateString(unsigned char myInt){
-    char * outData = malloc(9);
-    if(!outData) return NULL;
-
-    for(int bit = 7; bit >= 0; bit--){
-        outData[7 - bit] = ((myInt >> bit) & 1) ? '@' : '.';
-    }
-    outData[8] = '\0';
-    return outData;
-}
 
 
 void ShowDisplayNew(void) {
@@ -76,35 +66,6 @@ void InsertDotToDisplay(TCrd * crd, bool dotOn){
 }
 
 
-void InsertShapeToDisplay(TCrd * crd, const unsigned char * arr, int cArr, bool insert){
-    if(!crd || !arr || cArr <= 0) return;
-
-    /* Координаты вызывающего не меняем: рисуем по локальной копии.
-       InsertDotToDisplay сам отбрасывает точки за границами. */
-    int baseX = crd->x;
-    int baseY = crd->y;
-
-    for(int row = 0; row < cArr; row++){
-        int y = baseY + row;
-        if(y < 0) continue;
-        if(y >= DISPLAY_HEIGHT) break;
-
-        for(int col = 0; col < 8; col++){
-            if((arr[row] >> (7 - col)) & 1){
-                TCrd dot = { baseX + col, y };
-                InsertDotToDisplay(&dot, insert);
-            }
-        }
-    }
-}
-
-
-void ShowDisplayAndClear(TCrd * crd_, const unsigned char * shape, int cntShape){
-    InsertShapeToDisplay(crd_, shape, cntShape, DOT_ON); 
-    ShowDisplayNew();
-    InsertShapeToDisplay(crd_, shape, cntShape, DOT_OFF); 
-}
-
 int GetWidthShapeSegment(const unsigned char * fig){
     if(!fig) return 0;
 
@@ -144,7 +105,7 @@ static void InsertGlyphColumn(const unsigned char *fig, int width, int column){
     for(int row = 0; row < DISPLAY_HEIGHT; row++){
         if((fig[row] >> bit) & 1){
             TCrd dot = { DISPLAY_WIDTH - 1, row };
-            InsertDotToDisplay(&dot, DOT_ON);
+            InsertDotToDisplay(&dot, true);
         }
     }
 }
