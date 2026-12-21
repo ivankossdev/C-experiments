@@ -8,6 +8,7 @@
 #include "frame.h"
 #include "history.h"
 #include "meter.h"
+#include "render.h"
 
 static int failures;
 
@@ -31,6 +32,38 @@ static int failures;
             failures++;                                                      \
         }                                                                    \
     } while (0)
+
+static int RowContains(int y, const char *text) {
+    return strstr(pic[y], text) != NULL;
+}
+
+static int CountCharInRow(int y, int from_x, int to_x, char ch) {
+    int x;
+    int count = 0;
+
+    for (x = from_x; x <= to_x; x++) {
+        if (pic[y][x] == ch) {
+            count++;
+        }
+    }
+    return count;
+}
+
+static int CountCharInRect(int from_x, int to_x, int from_y, int to_y,
+                           char ch) {
+    int x;
+    int y;
+    int count = 0;
+
+    for (y = from_y; y <= to_y; y++) {
+        for (x = from_x; x <= to_x; x++) {
+            if (pic[y][x] == ch) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
 
 static int WriteAll(int fd, const unsigned char *data, size_t length) {
     while (length > 0) {
@@ -343,12 +376,94 @@ static void TestHistory(void) {
     CHECK(HistoryGet(&ring, HISTORY_MAX - 1) == 518.0);
 }
 
+static void TestRender(void) {
+    MeterConfig config;
+    Meter meter;
+    History history;
+    RenderView view;
+    int16_t half[] = {16384, -16384};
+    int16_t full[] = {32767};
+    int fill;
+
+    MeterDefaultConfig(&config);
+    MeterInit(&meter, &config);
+    HistoryInit(&history, 0.1);
+    MeterUpdate(&meter, half, 2, 0.0);
+    HistoryAdd(&history, meter.peak_db, 0.0);
+
+    view.meter = &meter;
+    view.history = &history;
+    view.source_label = "RAW";
+    view.sample_rate = 48000;
+    view.fps = 30;
+
+    /* История ещё не накопила интервал: добавляем следующее окно. */
+    MeterUpdate(&meter, half, 2, 0.2);
+    HistoryAdd(&history, meter.peak_db, 0.2);
+
+    SetFrame(60, 18, 0, 0);
+    RenderScreen(&view);
+    CHECK(FrameW() == 60 && FrameH() == 18);
+    CHECK(RowContains(1, "PEAK DETECTOR"));
+    CHECK(RowContains(1, "RAW  48.0 kHz  mono  S16LE"));
+    CHECK(RowContains(3, "PEAK ["));
+    CHECK(RowContains(4, "HOLD ["));
+    CHECK(RowContains(6, "PEAK HISTORY"));
+    CHECK(RowContains(6, "window 4.8 s"));
+    CHECK(RowContains(7, "0 dB"));
+    CHECK(RowContains(14, "-60 dB"));
+    CHECK(RowContains(15, "CLIP: NO"));
+    CHECK(RowContains(16, "hold 1.5 s"));
+    CHECK(RowContains(16, "30 fps"));
+    CHECK(strstr(pic[3], "]") != NULL);
+    CHECK(strstr(pic[3], "-6.0 dBFS") != NULL);
+    CHECK(strstr(pic[4], "-6.0 dBFS") != NULL);
+
+    /* Ширина полосы при кадре 60: 60 - 22 = 38. -6.02 dBFS -> 35 клеток. */
+    fill = (int) ceil(((-6.020599913279624 + 60.0) / 60.0) * 38.0);
+    CHECK(CountCharInRow(3, 8, 45, '#') == fill);
+    CHECK(CountCharInRow(3, 8, 45, '.') == 38 - fill);
+    CHECK(pic[3][46] == ']');
+    CHECK(pic[3][47] == ' ');
+    CHECK(strncmp(&pic[3][48], " -6.0 dBFS", 10) == 0);
+    CHECK(CountCharInRect(10, 57, 7, 14, '#') > 0);
+
+    /* Полная шкала: полоса заполнена целиком, CLIP горит. */
+    MeterInit(&meter, &config);
+    HistoryInit(&history, 0.1);
+    MeterUpdate(&meter, full, 1, 0.0);
+    HistoryAdd(&history, meter.peak_db, 0.0);
+    RenderScreen(&view);
+    CHECK(CountCharInRow(3, 8, 45, '#') == 38);
+    CHECK(CountCharInRow(3, 8, 45, '.') == 0);
+    CHECK(RowContains(15, "CLIP: YES"));
+    CHECK(RowContains(3, "0.0 dBFS"));
+
+    /* Кадр может быть максимального размера. */
+    SetFrame(96, 30, 0, 0);
+    RenderScreen(&view);
+    CHECK(FrameW() == 96 && FrameH() == 30);
+    CHECK(RowContains(1, "PEAK DETECTOR"));
+    CHECK(pic[0][0] == '#' && pic[29][95] == '#');
+
+    /* Слишком маленький кадр просто очищается: рамка остаётся целой. */
+    SetFrame(20, 10, 0, 0);
+    RenderScreen(&view);
+    CHECK(pic[0][0] == '#');
+
+    /* NULL-представление не должно ломать InitFrame. */
+    SetFrame(60, 18, 0, 0);
+    RenderScreen(NULL);
+    CHECK(pic[0][0] == '#' && pic[17][59] == '#');
+}
+
 int main(void) {
     TestAudioFile();
     TestFrame();
     TestDrawObj();
     TestMeter();
     TestHistory();
+    TestRender();
 
     if (failures == 0) {
         printf("OK: все тесты пройдены\n");
