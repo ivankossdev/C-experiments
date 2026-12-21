@@ -11,6 +11,7 @@ README.
 |---|---|
 | [`led_ticker/`](led_ticker/) | Терминальный LED-тикер 32×8: бегущая строка, шрифт 5×7 (латиница, кириллица, «Ё»/«ё»), UTF-8-декодер, восстановление терминала по сигналам; юнит-, PTY-тесты и санитайзеры. |
 | [`ConsoleDisplay/showtime/`](ConsoleDisplay/showtime/) | Консольные часы ASCII-глифами 5×7/3×5: подстройка под окно, компактные режимы, зум 2×, `SIGWINCH`, альтернативный экран; Linux. |
+| [`PeakDetector/`](PeakDetector/) | Консольный пиковый детектор звука: захват с микрофона через `arecord` или raw-файл, ASCII-полосы `PEAK`/`HOLD`, история, `CLIP`, `SIGWINCH` и `Ctrl+Z`; юнит- и PTY-тесты. |
 | [`ConsoleDisplay/fontgen/`](ConsoleDisplay/fontgen/) | Генератор C-деклараций глифов 5×7 из текстового шаблона (7 строк × 5 символов, `-`/`*`). |
 | [`ConsoleDisplay/display/`](ConsoleDisplay/display/) | Ранняя версия консольной анимации в рамке 100×29: «печатная машинка» и волны заливки. |
 | [`ansirgb/`](ansirgb/) | Анимация «огня» в ANSI truecolor 80×25, 30 FPS, палитра 256 цветов. |
@@ -30,6 +31,7 @@ README.
 ```sh
 cd led_ticker && make && ./app "Hello led!" 30
 cd ConsoleDisplay/showtime && make run
+cd PeakDetector && make && make run      # живой захват требует arecord и микрофон
 cd ConsoleDisplay/fontgen && make && ./build/bin/fontgen <файл> <символ>
 cd ConsoleDisplay/display && make run
 cd ansirgb && ./run.sh
@@ -54,6 +56,8 @@ cd OldLogic && gcc -std=c11 -Wall -Wextra -Wpedantic test_crc32.c crc32.c -o tes
 - `led_ticker`: `make test`, `make test-pty`, `make test-sanitize` (ASan/UBSan
   для юнит- и PTY-тестов).
 - `ConsoleDisplay/showtime`: `make test`, `make test-pty`, `make ci`.
+- `PeakDetector`: `make test`, `make test-pty`, `make test-sanitize`
+  (ASan/UBSan для юнит- и PTY-тестов).
 - `wiegandTest`: `make test`, `make sanitize`, `make check`.
 - GitHub Actions (`.github/workflows/`):
   - `led_ticker.yml` — изменения в `led_ticker/**`: сборка, юнит- и PTY-тесты,
@@ -65,7 +69,8 @@ cd OldLogic && gcc -std=c11 -Wall -Wextra -Wpedantic test_crc32.c crc32.c -o tes
 ## Требования
 
 - Linux/POSIX с ANSI-терминалом; для сборки — `gcc`/`clang` и `make`;
-- Python 3 — для PTY-тестов `led_ticker` и `showtime`;
+- `arecord` (пакет `alsa-utils`) и микрофон — для живого режима `PeakDetector`;
+- Python 3 — для PTY-тестов `led_ticker`, `showtime` и `PeakDetector`;
 - `clang-format` — для `make check-format`/`make format` в `showtime`
   (в CI устанавливается дополнительно).
 

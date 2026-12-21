@@ -30,9 +30,11 @@ TARGET := $(BIN_DIR)/$(APP)
 TEST_BIN := $(OBJ_DIR)/test_core
 TEST_SRC := tests/test_core.c
 LIB_SRCS := $(filter-out $(SRC_DIR)/main.c,$(SRCS))
+SANITIZE_FLAGS := -g -O1 -fsanitize=address,undefined \
+                  -fno-sanitize-recover=undefined -fno-omit-frame-pointer
 
 # ---- Цели ----
-.PHONY: all clean run debug rebuild test test-pty help
+.PHONY: all clean run debug rebuild test test-pty test-sanitize help
 
 all: $(TARGET)
 
@@ -54,6 +56,13 @@ test-pty: $(TARGET)
 $(TEST_BIN): $(TEST_SRC) $(LIB_SRCS) $(HDRS) | $(OBJ_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $(TEST_SRC) $(LIB_SRCS) $(LDLIBS)
 
+test-sanitize:
+	$(MAKE) clean
+	$(MAKE) CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -Wshadow -g -O1 -DDEBUG $(SANITIZE_FLAGS)" \
+		LDFLAGS="-fsanitize=address,undefined" all test
+	$(MAKE) CFLAGS="-std=c11 -Wall -Wextra -Wpedantic -Wshadow -g -O1 -DDEBUG $(SANITIZE_FLAGS)" \
+		LDFLAGS="-fsanitize=address,undefined" test-pty
+
 run: all
 	./$(TARGET)
 
@@ -73,6 +82,7 @@ help:
 	@echo "  make run         - собрать и запустить"
 	@echo "  make test        - юнит-тесты"
 	@echo "  make test-pty    - интеграционные PTY-тесты (python3)"
+	@echo "  make test-sanitize - тесты под ASan/UBSan"
 	@echo "  make rebuild     - пересобрать с нуля"
 	@echo "  make clean       - удалить build/ и bin/"
 
