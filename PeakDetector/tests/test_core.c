@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 #include "audio.h"
+#include "frame.h"
 #include "history.h"
 #include "meter.h"
 
@@ -116,6 +117,103 @@ static void TestAudioFile(void) {
 
     unlink(path);
     unlink(empty_path);
+}
+
+static void TestFrame(void) {
+    int x;
+    int y;
+
+    SetFrame(1000, 1000, -5, -7);
+    CHECK(FrameW() == FRAME_MAX_W);
+    CHECK(FrameH() == FRAME_MAX_H);
+    CHECK(FrameLeft() == 0);
+    CHECK(FrameTop() == 0);
+
+    SetFrame(1, 1, 0, 0);
+    CHECK(FrameW() == 3);
+    CHECK(FrameH() == 3);
+
+    SetFrame(60, 18, 0, 0);
+    InitFrame();
+    CHECK(FrameW() == 60 && FrameH() == 18);
+    for (y = 0; y < FRAME_MAX_H; y++) {
+        CHECK(pic[y][FRAME_MAX_W] == '\0');
+    }
+    for (x = 0; x < 60; x++) {
+        CHECK(pic[0][x] == '#');
+        CHECK(pic[17][x] == '#');
+    }
+    for (y = 0; y < 18; y++) {
+        CHECK(pic[y][0] == '#');
+        CHECK(pic[y][59] == '#');
+    }
+    CHECK(pic[1][1] == ' ');
+    CHECK(pic[16][17] == ' ');
+
+    /* Запись не должна рвать рамку. */
+    FramePrint(-2, 5, "abcd");
+    CHECK(pic[5][0] == '#');
+    CHECK(pic[5][1] == 'd');
+    FramePrint(0, 1, "border");
+    CHECK(pic[1][0] == '#');
+
+    FramePrint(57, 6, "XYZ");
+    CHECK(pic[6][57] == 'X');
+    CHECK(pic[6][58] == 'Y');
+    CHECK(pic[6][59] == '#');
+    FramePrint(58, 7, "Q");
+    CHECK(pic[7][58] == 'Q');
+    FramePrint(60, 7, "Q");
+    CHECK(pic[7][59] == '#');
+    FramePrint(1, 0, "Q");
+    CHECK(pic[0][1] == '#');
+    FramePrint(1, 17, "Q");
+    CHECK(pic[17][1] == '#');
+
+    FramePut(0, 2, 'X');
+    FramePut(59, 2, 'X');
+    FramePut(2, 0, 'X');
+    FramePut(2, 17, 'X');
+    CHECK(pic[2][0] == '#' && pic[2][59] == '#');
+    CHECK(pic[0][2] == '#' && pic[17][2] == '#');
+}
+
+static void TestDrawObj(void) {
+    FILE *capture;
+    int saved_stdout;
+    char buffer[256];
+    size_t length;
+    static const char expected[] =
+        "\033[5;3H##########"
+        "\033[6;3H#AB      #"
+        "\033[7;3H##########";
+
+    capture = tmpfile();
+    CHECK(capture != NULL);
+    if (capture == NULL) {
+        return;
+    }
+
+    (void) fflush(stdout);
+    saved_stdout = dup(STDOUT_FILENO);
+    CHECK(saved_stdout >= 0);
+    if (saved_stdout >= 0) {
+        if (dup2(fileno(capture), STDOUT_FILENO) >= 0) {
+            SetFrame(10, 3, 2, 4);
+            InitFrame();
+            FramePrint(1, 1, "AB");
+            DrawObj();
+            (void) fflush(stdout);
+            CHECK(dup2(saved_stdout, STDOUT_FILENO) >= 0);
+        }
+        close(saved_stdout);
+    }
+
+    rewind(capture);
+    length = fread(buffer, 1, sizeof buffer - 1, capture);
+    buffer[length] = '\0';
+    fclose(capture);
+    CHECK(strcmp(buffer, expected) == 0);
 }
 
 static void TestMeter(void) {
@@ -247,6 +345,8 @@ static void TestHistory(void) {
 
 int main(void) {
     TestAudioFile();
+    TestFrame();
+    TestDrawObj();
     TestMeter();
     TestHistory();
 
