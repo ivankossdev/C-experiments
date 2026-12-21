@@ -9,6 +9,7 @@
 #include "history.h"
 #include "meter.h"
 #include "render.h"
+#include "sources.h"
 
 static int failures;
 
@@ -457,8 +458,83 @@ static void TestRender(void) {
     CHECK(pic[0][0] == '#' && pic[17][59] == '#');
 }
 
+static void TestSources(void) {
+    static const char cards_text[] =
+        " 0 [HDMI           ]: HDA-Intel - HDA ATI HDMI\n"
+        "                      HDA ATI HDMI at 0x42d60000 irq 137\n"
+        " 1 [Device         ]: USB-Audio - USB Audio Device\n"
+        " 2 [PCH            ]: HDA-Intel - HDA Intel PCH\n";
+    static const char pcm_text[] =
+        "00-03: HDMI 0 : HDMI 0 : playback 1\n"
+        "02-02: ALC897 Alt Analog : ALC897 Alt Analog : capture 1\n"
+        "01-00: USB Audio : USB Audio : playback 1 : capture 1\n"
+        "02-00: ALC897 Analog : ALC897 Analog : playback 1 : capture 1\n"
+        "02-03: HDMI 0 : HDMI 0 : playback 1\n";
+    static const char cards_long[] =
+        " 3 [LongCard       ]: Vendor - Card Three\n";
+    static const char pcm_long[] =
+        "03-00: VeryLongPcmDeviceName1234567890 : X : capture 1\n";
+    SourceList list;
+    char error[128];
+    FILE *capture;
+    char buffer[2048];
+    size_t length;
+    size_t i;
+
+    CHECK(SourcesParse(cards_text, pcm_text, &list, error, sizeof error) == 0);
+    CHECK(list.count == 3);
+    CHECK(list.items[0].card == 1 && list.items[0].device == 0);
+    CHECK(strcmp(list.items[0].id, "plughw:1,0") == 0);
+    CHECK(strcmp(list.items[0].name,
+                 "USB Audio Device - USB Audio") == 0);
+    CHECK(strcmp(list.items[0].short_name, "USB Audio") == 0);
+    CHECK(!list.items[0].busy);
+    CHECK(list.items[1].card == 2 && list.items[1].device == 0);
+    CHECK(strcmp(list.items[1].id, "plughw:2,0") == 0);
+    CHECK(strcmp(list.items[1].name,
+                 "HDA Intel PCH - ALC897 Analog") == 0);
+    CHECK(strcmp(list.items[1].short_name, "ALC897 Analog") == 0);
+    CHECK(list.items[2].card == 2 && list.items[2].device == 2);
+    CHECK(strcmp(list.items[2].id, "plughw:2,2") == 0);
+    CHECK(strcmp(list.items[2].short_name, "ALC897 Alt Analog") == 0);
+
+    /* Печать списка: default, устройства, пометка занятого. */
+    list.items[0].busy = true;
+    capture = tmpfile();
+    CHECK(capture != NULL);
+    if (capture != NULL) {
+        SourcesPrint(capture, &list);
+        rewind(capture);
+        length = fread(buffer, 1, sizeof buffer - 1, capture);
+        buffer[length] = '\0';
+        fclose(capture);
+        CHECK(strstr(buffer, "default") != NULL);
+        CHECK(strstr(buffer, "plughw:1,0") != NULL);
+        CHECK(strstr(buffer,
+                     "USB Audio Device - USB Audio [занято]") != NULL);
+        CHECK(strstr(buffer,
+                     "HDA Intel PCH - ALC897 Analog") != NULL);
+    }
+
+    CHECK(SourcesParse(cards_text,
+                       "00-03: HDMI 0 : HDMI 0 : playback 1\n",
+                       &list, error, sizeof error) == 0);
+    CHECK(list.count == 0);
+    CHECK(SourcesParse(NULL, pcm_text, &list, error, sizeof error) != 0);
+
+    CHECK(SourcesParse(cards_long, pcm_long, &list, error, sizeof error) == 0);
+    CHECK(list.count == 1);
+    CHECK(strlen(list.items[0].short_name) == 20);
+    for (i = 0; i < strlen(list.items[0].short_name); i++) {
+        unsigned char ch = (unsigned char) list.items[0].short_name[i];
+
+        CHECK(ch >= 0x20 && ch <= 0x7e);
+    }
+}
+
 int main(void) {
     TestAudioFile();
+    TestSources();
     TestFrame();
     TestDrawObj();
     TestMeter();

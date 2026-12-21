@@ -15,6 +15,7 @@
 #include "history.h"
 #include "meter.h"
 #include "render.h"
+#include "sources.h"
 #include "terminal.h"
 
 #define TARGET_FPS 30u
@@ -25,6 +26,7 @@ typedef struct {
     const char *device;
     bool device_set;
     const char *raw_path;
+    bool list_only;
     unsigned int rate;
 } Options;
 
@@ -41,6 +43,7 @@ static void PrintUsage(FILE *out, const char *program) {
             "  -d, --device УСТРОЙСТВО  ALSA-устройство для arecord (по умолчанию default)\n"
             "  -r, --rate ГЦ           частота дискретизации, %u..%u (по умолчанию 48000)\n"
             "      --raw ФАЙЛ          читать готовый raw-файл S16_LE mono\n"
+            "      --list              показать доступные источники звука и выйти\n"
             "  -h, --help              показать эту справку\n"
             "\n"
             "Управление: Ctrl+C — выход, Ctrl+Z — пауза, изменение размера окна\n"
@@ -108,6 +111,10 @@ static int ParseOptions(int argc, char **argv, Options *options) {
             options->raw_path = argv[++i];
             continue;
         }
+        if (strcmp(arg, "--list") == 0) {
+            options->list_only = true;
+            continue;
+        }
 
         fprintf(stderr, "app: неизвестный аргумент \"%s\"\n", arg);
         PrintUsage(stderr, argv[0]);
@@ -116,6 +123,12 @@ static int ParseOptions(int argc, char **argv, Options *options) {
 
     if (options->device_set && options->raw_path != NULL) {
         fprintf(stderr, "app: --device и --raw нельзя использовать вместе\n");
+        return -1;
+    }
+    if (options->list_only &&
+        (options->device_set || options->raw_path != NULL)) {
+        fprintf(stderr,
+                "app: --list нельзя использовать вместе с --device или --raw\n");
         return -1;
     }
     if (options->raw_path != NULL && options->raw_path[0] == '\0') {
@@ -265,6 +278,19 @@ int main(int argc, char **argv) {
     }
     if (result < 0) {
         return 2;
+    }
+
+    if (options.list_only) {
+        SourceList sources;
+        char list_error[256];
+
+        if (SourcesLoad(&sources, list_error, sizeof list_error) != 0) {
+            fprintf(stderr, "app: не удалось получить список источников: %s\n",
+                    list_error);
+            return EXIT_FAILURE;
+        }
+        SourcesPrint(stdout, &sources);
+        return EXIT_SUCCESS;
     }
 
     if (!isatty(STDOUT_FILENO)) {
