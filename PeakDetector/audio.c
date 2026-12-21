@@ -139,24 +139,11 @@ static void StopChild(Audio *audio) {
     audio->pid = -1;
 }
 
-int AudioCaptureOpen(Audio *audio, const char *device, unsigned int rate,
-                     char *err, size_t err_size) {
+static int StartChild(Audio *audio, const char *program, char *const argv[],
+                      char *err, size_t err_size) {
     int out_pipe[2] = {-1, -1};
     int err_pipe[2] = {-1, -1};
-    char rate_text[32];
     pid_t pid;
-
-    if (audio == NULL || device == NULL || device[0] == '\0') {
-        SetError(err, err_size, "не задано устройство захвата");
-        return -1;
-    }
-    if (rate < AUDIO_RATE_MIN || rate > AUDIO_RATE_MAX) {
-        SetError(err, err_size, "частота вне поддерживаемого диапазона");
-        return -1;
-    }
-
-    AudioInitEmpty(audio);
-    (void) snprintf(rate_text, sizeof rate_text, "%u", rate);
 
     if (pipe(out_pipe) != 0) {
         SetError(err, err_size, strerror(errno));
@@ -193,21 +180,17 @@ int AudioCaptureOpen(Audio *audio, const char *device, unsigned int rate,
         close(out_pipe[1]);
         close(err_pipe[1]);
 
-        execlp("arecord", "arecord", "-q", "--file-type", "raw",
-               "--format", "S16_LE", "--rate", rate_text, "--channels", "1",
-               "--device", device, (char *) NULL);
-        dprintf(STDERR_FILENO, "не удалось запустить arecord: %s\n",
+        execvp(program, argv);
+        dprintf(STDERR_FILENO, "не удалось запустить %s: %s\n", program,
                 strerror(errno));
         _exit(127);
     }
 
     close(out_pipe[1]);
     close(err_pipe[1]);
-    audio->source = AUDIO_SOURCE_CAPTURE;
     audio->fd = out_pipe[0];
     audio->err_fd = err_pipe[0];
     audio->pid = pid;
-    audio->rate = rate;
 
     if (SetNonBlocking(audio->fd) != 0 ||
         SetNonBlocking(audio->err_fd) != 0) {
@@ -218,6 +201,82 @@ int AudioCaptureOpen(Audio *audio, const char *device, unsigned int rate,
         return -1;
     }
 
+    return 0;
+}
+
+int AudioCaptureOpen(Audio *audio, const char *device, unsigned int rate,
+                     char *err, size_t err_size) {
+    char rate_text[32];
+    char *argv[16];
+
+    if (audio == NULL || device == NULL || device[0] == '\0') {
+        SetError(err, err_size, "не задано устройство захвата");
+        return -1;
+    }
+    if (rate < AUDIO_RATE_MIN || rate > AUDIO_RATE_MAX) {
+        SetError(err, err_size, "частота вне поддерживаемого диапазона");
+        return -1;
+    }
+
+    AudioInitEmpty(audio);
+    (void) snprintf(rate_text, sizeof rate_text, "%u", rate);
+
+    argv[0] = "arecord";
+    argv[1] = "-q";
+    argv[2] = "--file-type";
+    argv[3] = "raw";
+    argv[4] = "--format";
+    argv[5] = "S16_LE";
+    argv[6] = "--rate";
+    argv[7] = rate_text;
+    argv[8] = "--channels";
+    argv[9] = "1";
+    argv[10] = "--device";
+    argv[11] = (char *) device;
+    argv[12] = NULL;
+
+    if (StartChild(audio, "arecord", argv, err, err_size) != 0) {
+        return -1;
+    }
+    audio->source = AUDIO_SOURCE_CAPTURE;
+    audio->rate = rate;
+    return 0;
+}
+
+int AudioMonitorOpen(Audio *audio, const char *target, unsigned int rate,
+                     char *err, size_t err_size) {
+    char rate_text[32];
+    char *argv[16];
+
+    if (audio == NULL || target == NULL || target[0] == '\0') {
+        SetError(err, err_size, "не задан монитор PipeWire");
+        return -1;
+    }
+    if (rate < AUDIO_RATE_MIN || rate > AUDIO_RATE_MAX) {
+        SetError(err, err_size, "частота вне поддерживаемого диапазона");
+        return -1;
+    }
+
+    AudioInitEmpty(audio);
+    (void) snprintf(rate_text, sizeof rate_text, "%u", rate);
+
+    argv[0] = "pw-record";
+    argv[1] = "--target";
+    argv[2] = (char *) target;
+    argv[3] = "--rate";
+    argv[4] = rate_text;
+    argv[5] = "--channels";
+    argv[6] = "1";
+    argv[7] = "--format";
+    argv[8] = "s16";
+    argv[9] = "-";
+    argv[10] = NULL;
+
+    if (StartChild(audio, "pw-record", argv, err, err_size) != 0) {
+        return -1;
+    }
+    audio->source = AUDIO_SOURCE_CAPTURE;
+    audio->rate = rate;
     return 0;
 }
 

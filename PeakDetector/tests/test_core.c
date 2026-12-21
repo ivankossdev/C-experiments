@@ -1,7 +1,9 @@
 #include <math.h>
+#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "audio.h"
@@ -151,6 +153,100 @@ static void TestAudioFile(void) {
 
     unlink(path);
     unlink(empty_path);
+}
+
+static void TestAudioMonitor(void) {
+    char dir_template[] = "/tmp/peakdetector_monitor_XXXXXX";
+    char script_path[256];
+    char args_path[256];
+    const char *old_path;
+    char *saved_path = NULL;
+    char error[128];
+    char args[512];
+    Audio audio;
+    int16_t samples[8];
+    struct pollfd pfd;
+    FILE *file;
+    long got;
+    size_t length;
+    int path_changed = 0;
+    int result;
+    char *dir;
+
+    CHECK(AudioMonitorOpen(&audio, NULL, 48000, error, sizeof error) != 0);
+    CHECK(AudioMonitorOpen(&audio, AUDIO_PIPEWIRE_DEFAULT_SINK, 0, error,
+                           sizeof error) != 0);
+
+    dir = mkdtemp(dir_template);
+    CHECK(dir != NULL);
+    if (dir == NULL) {
+        return;
+    }
+
+    (void) snprintf(script_path, sizeof script_path, "%s/pw-record", dir);
+    (void) snprintf(args_path, sizeof args_path, "%s/args", dir);
+
+    file = fopen(script_path, "w");
+    CHECK(file != NULL);
+    if (file != NULL) {
+        fprintf(file,
+                "#!/bin/sh\n"
+                "printf '%%s\\n' \"$@\" > '%s'\n"
+                "printf '\\001\\000\\002\\000\\003\\000'\n",
+                args_path);
+        fclose(file);
+    }
+    CHECK(chmod(script_path, 0755) == 0);
+
+    old_path = getenv("PATH");
+    if (old_path != NULL) {
+        saved_path = strdup(old_path);
+        CHECK(saved_path != NULL);
+    }
+    if (old_path == NULL || saved_path != NULL) {
+        CHECK(setenv("PATH", dir, 1) == 0);
+        path_changed = 1;
+
+        result = AudioMonitorOpen(&audio, AUDIO_PIPEWIRE_DEFAULT_SINK, 48000,
+                                  error, sizeof error);
+        CHECK(result == 0);
+        if (result == 0) {
+            pfd.fd = audio.fd;
+            pfd.events = POLLIN;
+            pfd.revents = 0;
+            CHECK(poll(&pfd, 1, 1000) > 0);
+
+            got = AudioRead(&audio, samples, 8);
+            CHECK(got == 3);
+            CHECK(samples[0] == 1 && samples[1] == 2 && samples[2] == 3);
+            AudioClose(&audio);
+        }
+    }
+
+    if (path_changed) {
+        if (saved_path != NULL) {
+            CHECK(setenv("PATH", saved_path, 1) == 0);
+        } else {
+            CHECK(unsetenv("PATH") == 0);
+        }
+    }
+    free(saved_path);
+
+    file = fopen(args_path, "r");
+    CHECK(file != NULL);
+    if (file != NULL) {
+        length = fread(args, 1, sizeof args - 1, file);
+        args[length] = '\0';
+        fclose(file);
+        CHECK(strstr(args, "--target\n@DEFAULT_SINK@\n") != NULL);
+        CHECK(strstr(args, "--rate\n48000\n") != NULL);
+        CHECK(strstr(args, "--channels\n1\n") != NULL);
+        CHECK(strstr(args, "--format\ns16\n") != NULL);
+    }
+
+    unlink(script_path);
+    unlink(args_path);
+    rmdir(dir);
 }
 
 static void TestFrame(void) {
@@ -621,6 +717,7 @@ static void TestSourcesSelect(void) {
 
 int main(void) {
     TestAudioFile();
+    TestAudioMonitor();
     TestSources();
     TestSourcesSelect();
     TestFrame();
