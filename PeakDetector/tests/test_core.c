@@ -456,6 +456,14 @@ static void TestRender(void) {
     SetFrame(60, 18, 0, 0);
     RenderScreen(NULL);
     CHECK(pic[0][0] == '#' && pic[17][59] == '#');
+
+    /* Максимальная подпись источника не наезжает на заголовок. */
+    view.source_label = "123456789012345678";
+    RenderScreen(&view);
+    CHECK(RowContains(1, "123456789012345678"));
+    CHECK(strncmp(&pic[1][2], "PEAK DETECTOR", 13) == 0);
+    CHECK(pic[1][15] == ' ');
+    CHECK(pic[1][16] == ' ');
 }
 
 static void TestSources(void) {
@@ -524,7 +532,7 @@ static void TestSources(void) {
 
     CHECK(SourcesParse(cards_long, pcm_long, &list, error, sizeof error) == 0);
     CHECK(list.count == 1);
-    CHECK(strlen(list.items[0].short_name) == 20);
+    CHECK(strlen(list.items[0].short_name) == 18);
     for (i = 0; i < strlen(list.items[0].short_name); i++) {
         unsigned char ch = (unsigned char) list.items[0].short_name[i];
 
@@ -532,9 +540,89 @@ static void TestSources(void) {
     }
 }
 
+static void CheckMenuChoice(const SourceList *list, const char *input,
+                            unsigned int expected, const char *must_contain) {
+    FILE *in = tmpfile();
+    FILE *out = tmpfile();
+    unsigned int choice = 9999u;
+    char error[128];
+    char output[4096];
+    size_t got;
+
+    CHECK(in != NULL && out != NULL);
+    if (in == NULL || out == NULL) {
+        if (in != NULL) {
+            fclose(in);
+        }
+        if (out != NULL) {
+            fclose(out);
+        }
+        return;
+    }
+
+    CHECK(fputs(input, in) >= 0);
+    rewind(in);
+    CHECK(SourcesChoose(list, in, out, &choice, error, sizeof error) == 0);
+    CHECK(choice == expected);
+    CHECK(fflush(out) == 0);
+    rewind(out);
+    got = fread(output, 1, sizeof output - 1, out);
+    output[got] = '\0';
+    if (must_contain != NULL) {
+        CHECK(strstr(output, must_contain) != NULL);
+    }
+    fclose(in);
+    fclose(out);
+}
+
+static void TestSourcesSelect(void) {
+    SourceList list;
+    const char *device_id = NULL;
+    const char *label = NULL;
+    char error[128];
+
+    memset(&list, 0, sizeof list);
+    list.count = 2;
+    (void) snprintf(list.items[0].id, sizeof list.items[0].id, "%s",
+                    "plughw:1,0");
+    (void) snprintf(list.items[0].name, sizeof list.items[0].name, "%s",
+                    "USB Audio Device - USB Audio");
+    (void) snprintf(list.items[0].short_name,
+                    sizeof list.items[0].short_name, "%s", "USB Audio");
+    list.items[0].busy = true;
+    (void) snprintf(list.items[1].id, sizeof list.items[1].id, "%s",
+                    "plughw:2,0");
+    (void) snprintf(list.items[1].name, sizeof list.items[1].name, "%s",
+                    "HDA Intel PCH - ALC897 Analog");
+    (void) snprintf(list.items[1].short_name,
+                    sizeof list.items[1].short_name, "%s", "ALC897 Analog");
+
+    CHECK(SourcesSelect(&list, 0, &device_id, &label, error,
+                        sizeof error) == SOURCE_SELECT_OK);
+    CHECK(strcmp(device_id, "default") == 0);
+    CHECK(strcmp(label, "default") == 0);
+    CHECK(SourcesSelect(&list, 1, &device_id, &label, error,
+                        sizeof error) == SOURCE_SELECT_BUSY);
+    CHECK(strstr(error, "занят") != NULL);
+    CHECK(SourcesSelect(&list, 2, &device_id, &label, error,
+                        sizeof error) == SOURCE_SELECT_OK);
+    CHECK(strcmp(device_id, "plughw:2,0") == 0);
+    CHECK(strcmp(label, "ALC897 Analog") == 0);
+    CHECK(SourcesSelect(&list, 3, &device_id, &label, error,
+                        sizeof error) == SOURCE_SELECT_INVALID);
+    CHECK(strstr(error, "нет источника") != NULL);
+
+    CheckMenuChoice(&list, "1\n2\n", 2, "занят");
+    CheckMenuChoice(&list, "abc\n\n", 0, "Неверный номер");
+    CheckMenuChoice(&list, "3\n\n", 0, "нет источника");
+    CheckMenuChoice(&list, "\n", 0, "default");
+    CheckMenuChoice(&list, "", 0, "default");
+}
+
 int main(void) {
     TestAudioFile();
     TestSources();
+    TestSourcesSelect();
     TestFrame();
     TestDrawObj();
     TestMeter();

@@ -26,6 +26,8 @@ typedef struct {
     const char *device;
     bool device_set;
     const char *raw_path;
+    bool source_set;
+    unsigned int source_index;
     bool list_only;
     unsigned int rate;
 } Options;
@@ -36,19 +38,23 @@ static void PrintUsage(FILE *out, const char *program) {
     fprintf(out,
             "Использование:\n"
             "  %s [--device УСТРОЙСТВО] [--rate ГЦ]\n"
+            "  %s [--source НОМЕР] [--rate ГЦ]\n"
             "  %s --raw ФАЙЛ [--rate ГЦ]\n"
+            "  %s --list\n"
             "\n"
             "Пиковый детектор звука: S16_LE, моно, 30 кадров/с.\n"
             "\n"
             "  -d, --device УСТРОЙСТВО  ALSA-устройство для arecord (по умолчанию default)\n"
+            "      --source НОМЕР      источник из --list: 0 — default, 1..N — устройство\n"
+            "      --list              показать доступные источники звука и выйти\n"
             "  -r, --rate ГЦ           частота дискретизации, %u..%u (по умолчанию 48000)\n"
             "      --raw ФАЙЛ          читать готовый raw-файл S16_LE mono\n"
-            "      --list              показать доступные источники звука и выйти\n"
             "  -h, --help              показать эту справку\n"
             "\n"
+            "Без --source, --device и --raw при запуске показывается меню выбора источника.\n"
             "Управление: Ctrl+C — выход, Ctrl+Z — пауза, изменение размера окна\n"
             "подхватывается сразу.\n",
-            program, program, AUDIO_RATE_MIN, AUDIO_RATE_MAX);
+            program, program, program, program, AUDIO_RATE_MIN, AUDIO_RATE_MAX);
 }
 
 static int ParseRate(const char *text, unsigned int *rate) {
@@ -65,6 +71,22 @@ static int ParseRate(const char *text, unsigned int *rate) {
         return -1;
     }
     *rate = (unsigned int) value;
+    return 0;
+}
+
+static int ParseSourceIndex(const char *text, unsigned int *index) {
+    char *end = NULL;
+    unsigned long value;
+
+    if (text == NULL || text[0] < '0' || text[0] > '9') {
+        return -1;
+    }
+    errno = 0;
+    value = strtoul(text, &end, 10);
+    if (end == text || *end != '\0' || errno != 0 || value > SOURCES_MAX) {
+        return -1;
+    }
+    *index = (unsigned int) value;
     return 0;
 }
 
@@ -102,6 +124,20 @@ static int ParseOptions(int argc, char **argv, Options *options) {
             }
             continue;
         }
+        if (strcmp(arg, "--source") == 0) {
+            if (i + 1 >= argc) {
+                fprintf(stderr, "app: для --source нужен номер\n");
+                PrintUsage(stderr, argv[0]);
+                return -1;
+            }
+            if (ParseSourceIndex(argv[++i], &options->source_index) != 0) {
+                fprintf(stderr, "app: неверный номер источника \"%s\"\n",
+                        argv[i]);
+                return -1;
+            }
+            options->source_set = true;
+            continue;
+        }
         if (strcmp(arg, "--raw") == 0) {
             if (i + 1 >= argc) {
                 fprintf(stderr, "app: для --raw нужен файл\n");
@@ -125,10 +161,19 @@ static int ParseOptions(int argc, char **argv, Options *options) {
         fprintf(stderr, "app: --device и --raw нельзя использовать вместе\n");
         return -1;
     }
+    if (options->source_set && options->device_set) {
+        fprintf(stderr, "app: --source и --device нельзя использовать вместе\n");
+        return -1;
+    }
+    if (options->source_set && options->raw_path != NULL) {
+        fprintf(stderr, "app: --source и --raw нельзя использовать вместе\n");
+        return -1;
+    }
     if (options->list_only &&
-        (options->device_set || options->raw_path != NULL)) {
+        (options->device_set || options->source_set ||
+         options->raw_path != NULL)) {
         fprintf(stderr,
-                "app: --list нельзя использовать вместе с --device или --raw\n");
+                "app: --list нельзя использовать вместе с --device, --source или --raw\n");
         return -1;
     }
     if (options->raw_path != NULL && options->raw_path[0] == '\0') {
@@ -252,6 +297,9 @@ int main(int argc, char **argv) {
     History history;
     RenderView view;
     Audio audio;
+    SourceList sources;
+    const char *source_device = NULL;
+    const char *source_label = NULL;
     char error[256];
     bool file_source;
     bool source_eof = false;
@@ -281,12 +329,9 @@ int main(int argc, char **argv) {
     }
 
     if (options.list_only) {
-        SourceList sources;
-        char list_error[256];
-
-        if (SourcesLoad(&sources, list_error, sizeof list_error) != 0) {
+        if (SourcesLoad(&sources, error, sizeof error) != 0) {
             fprintf(stderr, "app: не удалось получить список источников: %s\n",
-                    list_error);
+                    error);
             return EXIT_FAILURE;
         }
         SourcesPrint(stdout, &sources);
@@ -296,6 +341,57 @@ int main(int argc, char **argv) {
     if (!isatty(STDOUT_FILENO)) {
         fprintf(stderr, "app: нужен терминал (stdout не tty)\n");
         return EXIT_FAILURE;
+    }
+
+    if (options.raw_path != NULL) {
+        source_label = "RAW";
+    } else if (options.source_set) {
+        if (options.source_index == 0) {
+            source_device = SOURCE_DEFAULT_ID;
+            source_label = SOURCE_DEFAULT_ID;
+        } else {
+            SourceSelectResult selected;
+
+            if (SourcesLoad(&sources, error, sizeof error) != 0) {
+                fprintf(stderr,
+                        "app: не удалось получить список источников: %s\n",
+                        error);
+                return EXIT_FAILURE;
+            }
+            selected = SourcesSelect(&sources, options.source_index,
+                                     &source_device, &source_label, error,
+                                     sizeof error);
+            if (selected != SOURCE_SELECT_OK) {
+                fprintf(stderr, "app: %s\n", error);
+                return selected == SOURCE_SELECT_BUSY ? EXIT_FAILURE : 2;
+            }
+        }
+    } else if (options.device_set) {
+        source_device = options.device;
+        source_label = "ALSA";
+    } else if (isatty(STDIN_FILENO)) {
+        unsigned int choice;
+        SourceSelectResult selected;
+
+        if (SourcesLoad(&sources, error, sizeof error) != 0) {
+            fprintf(stderr, "app: не удалось получить список источников: %s\n",
+                    error);
+            return EXIT_FAILURE;
+        }
+        if (SourcesChoose(&sources, stdin, stdout, &choice, error,
+                          sizeof error) != 0) {
+            fprintf(stderr, "app: %s\n", error);
+            return EXIT_FAILURE;
+        }
+        selected = SourcesSelect(&sources, choice, &source_device,
+                                 &source_label, error, sizeof error);
+        if (selected != SOURCE_SELECT_OK) {
+            fprintf(stderr, "app: %s\n", error);
+            return selected == SOURCE_SELECT_BUSY ? EXIT_FAILURE : 2;
+        }
+    } else {
+        source_device = SOURCE_DEFAULT_ID;
+        source_label = SOURCE_DEFAULT_ID;
     }
 
     if (TerminalInstallSignals() != 0) {
@@ -308,7 +404,7 @@ int main(int argc, char **argv) {
         result = AudioFileOpen(&audio, options.raw_path, options.rate, error,
                                sizeof error);
     } else {
-        result = AudioCaptureOpen(&audio, options.device, options.rate, error,
+        result = AudioCaptureOpen(&audio, source_device, options.rate, error,
                                   sizeof error);
     }
     if (result != 0) {
@@ -329,7 +425,7 @@ int main(int argc, char **argv) {
     HistoryInit(&history, HISTORY_INTERVAL);
     view.meter = &meter;
     view.history = &history;
-    view.source_label = file_source ? "RAW" : "MIC";
+    view.source_label = source_label;
     view.sample_rate = sample_rate;
     view.fps = TARGET_FPS;
 

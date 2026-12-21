@@ -431,3 +431,139 @@ void SourcesPrint(FILE *out, const SourceList *list) {
                 list->items[i].name, list->items[i].busy ? " [занято]" : "");
     }
 }
+
+SourceSelectResult SourcesSelect(const SourceList *list, unsigned int index,
+                                 const char **device_id, const char **label,
+                                 char *err, size_t err_size) {
+    const Source *source;
+    char message[SOURCE_NAME_MAX + 64];
+
+    if (device_id != NULL) {
+        *device_id = NULL;
+    }
+    if (label != NULL) {
+        *label = NULL;
+    }
+
+    if (index == 0) {
+        if (device_id != NULL) {
+            *device_id = SOURCE_DEFAULT_ID;
+        }
+        if (label != NULL) {
+            *label = SOURCE_DEFAULT_ID;
+        }
+        return SOURCE_SELECT_OK;
+    }
+
+    if (list == NULL || index > list->count) {
+        (void) snprintf(message, sizeof message,
+                        "нет источника с номером %u (доступно 0..%zu)", index,
+                        list != NULL ? list->count : (size_t) 0);
+        SetError(err, err_size, message);
+        return SOURCE_SELECT_INVALID;
+    }
+
+    source = &list->items[index - 1];
+    if (source->busy) {
+        (void) snprintf(message, sizeof message, "источник %u (%s) занят",
+                        index, source->name);
+        SetError(err, err_size, message);
+        return SOURCE_SELECT_BUSY;
+    }
+
+    if (device_id != NULL) {
+        *device_id = source->id;
+    }
+    if (label != NULL) {
+        *label = source->short_name;
+    }
+    return SOURCE_SELECT_OK;
+}
+
+static char *TrimLine(char *line) {
+    char *end;
+
+    while (*line == ' ' || *line == '\t') {
+        line++;
+    }
+    end = line + strlen(line);
+    while (end > line &&
+           (end[-1] == ' ' || end[-1] == '\t' || end[-1] == '\r' ||
+            end[-1] == '\n')) {
+        end--;
+    }
+    *end = '\0';
+    return line;
+}
+
+int SourcesChoose(const SourceList *list, FILE *in, FILE *out,
+                  unsigned int *index, char *err, size_t err_size) {
+    char line[128];
+
+    if (in == NULL || out == NULL || index == NULL) {
+        SetError(err, err_size, "не переданы потоки для выбора источника");
+        return -1;
+    }
+
+    SourcesPrint(out, list);
+    for (;;) {
+        char *text;
+        char *end = NULL;
+        unsigned long value;
+        SourceSelectResult selected;
+        bool too_long = false;
+
+        fprintf(out, "Выберите источник [0]: ");
+        (void) fflush(out);
+
+        if (fgets(line, sizeof line, in) == NULL) {
+            if (ferror(in)) {
+                SetError(err, err_size, "ошибка чтения выбора источника");
+                return -1;
+            }
+            *index = 0;
+            return 0;
+        }
+
+        if (strchr(line, '\n') == NULL && !feof(in)) {
+            int ch;
+
+            too_long = true;
+            while ((ch = fgetc(in)) != '\n' && ch != EOF) {
+            }
+        }
+
+        text = TrimLine(line);
+        if (too_long) {
+            fprintf(out, "Неверный номер источника.\n");
+            continue;
+        }
+        if (*text == '\0') {
+            *index = 0;
+            return 0;
+        }
+        if (*text < '0' || *text > '9') {
+            fprintf(out, "Неверный номер источника.\n");
+            continue;
+        }
+
+        errno = 0;
+        value = strtoul(text, &end, 10);
+        if (end == text || *end != '\0' || errno != 0 ||
+            value > SOURCES_MAX) {
+            fprintf(out, "Неверный номер источника.\n");
+            continue;
+        }
+
+        selected = SourcesSelect(list, (unsigned int) value, NULL, NULL, err,
+                                 err_size);
+        if (selected == SOURCE_SELECT_OK) {
+            *index = (unsigned int) value;
+            return 0;
+        }
+        fprintf(out, "%s\n",
+                err != NULL && err[0] != '\0'
+                    ? err
+                    : "Неверный номер источника.");
+    }
+}

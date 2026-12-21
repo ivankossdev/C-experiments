@@ -8,7 +8,9 @@
 #define SOURCES_MAX 32
 #define SOURCE_ID_MAX 32
 #define SOURCE_NAME_MAX 160
-#define SOURCE_SHORT_MAX 21
+/* 18 ASCII-символов + '\0': подпись не наезжает на заголовок в кадре 60. */
+#define SOURCE_SHORT_MAX 19
+#define SOURCE_DEFAULT_ID "default"
 
 typedef struct {
     unsigned int card;
@@ -36,5 +38,27 @@ int SourcesLoad(SourceList *list, char *err, size_t err_size);
 
 /* Печатает список: пункт 0 (default) и найденные устройства. */
 void SourcesPrint(FILE *out, const SourceList *list);
+
+typedef enum {
+    SOURCE_SELECT_OK = 0,
+    SOURCE_SELECT_INVALID = 1,
+    SOURCE_SELECT_BUSY = 2
+} SourceSelectResult;
+
+/*
+ * Возвращает ID устройства и короткую подпись для номера из --list.
+ * Номер 0 — default, 1..count — устройства списка.
+ */
+SourceSelectResult SourcesSelect(const SourceList *list, unsigned int index,
+                                 const char **device_id, const char **label,
+                                 char *err, size_t err_size);
+
+/*
+ * Интерфейс выбора источника: печатает список и читает номер из in.
+ * Пустая строка или EOF выбирают 0; неверный или занятый источник
+ * приводят к повторному запросу. Возвращает 0 при успехе.
+ */
+int SourcesChoose(const SourceList *list, FILE *in, FILE *out,
+                  unsigned int *index, char *err, size_t err_size);
 
 #endif /* SOURCES_H */

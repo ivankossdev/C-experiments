@@ -106,6 +106,40 @@ def write_tone(path, seconds, amplitude=16384, frequency=440.0):
         samples.tofile(stream)
 
 
+def make_fake_arecord(tmpdir):
+    """Создаёт поддельный arecord, чтобы проверять захват без железа."""
+    script = Path(tmpdir) / "arecord"
+    script.write_text(
+        "#!" + sys.executable + "\n"
+        "import array\n"
+        "import math\n"
+        "import os\n"
+        "import sys\n"
+        "import time\n"
+        "\n"
+        "rate = 48000\n"
+        "count = 4800\n"
+        "samples = array.array(\n"
+        "    'h',\n"
+        "    (int(16384 * math.sin(2.0 * math.pi * 440.0 * i / rate))\n"
+        "     for i in range(count)),\n"
+        ")\n"
+        "if sys.byteorder != 'little':\n"
+        "    samples.byteswap()\n"
+        "data = samples.tobytes()\n"
+        "try:\n"
+        "    while True:\n"
+        "        os.write(1, data)\n"
+        "        time.sleep(0.1)\n"
+        "except (BrokenPipeError, KeyboardInterrupt):\n"
+        "    pass\n"
+    )
+    script.chmod(0o755)
+    env = os.environ.copy()
+    env["PATH"] = str(tmpdir) + os.pathsep + env.get("PATH", "")
+    return env
+
+
 def test_raw_file():
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "tone.raw"
@@ -214,6 +248,71 @@ def test_suspend_and_resume():
     assert output.endswith(RESTORE), output[-80:]
 
 
+def test_source_zero_with_fake_arecord():
+    with tempfile.TemporaryDirectory() as tmp:
+        env = make_fake_arecord(tmp)
+        app = PtyApp([APP, "--source", "0"], env=env)
+        try:
+            assert app.read_until(b"PEAK DETECTOR", 3.0), bytes(app.output[-500:])
+            assert b"default  48.0 kHz  mono  S16LE" in app.output
+            app.signal(signal.SIGINT)
+            code = app.wait(3.0)
+            output = bytes(app.output)
+        finally:
+            if app.proc.poll() is None:
+                app.proc.kill()
+                app.proc.wait()
+            try:
+                os.close(app.master)
+            except OSError:
+                pass
+
+    assert code == 0, code
+    assert output.endswith(RESTORE), output[-80:]
+
+
+def test_start_menu_with_fake_arecord():
+    if not Path("/proc/asound/cards").is_file() or \
+            not Path("/proc/asound/pcm").is_file():
+        return
+
+    with tempfile.TemporaryDirectory() as tmp:
+        env = make_fake_arecord(tmp)
+        app = PtyApp([APP], env=env)
+        try:
+            assert app.read_until("Выберите источник".encode(), 3.0)
+            os.write(app.master, b"abc\n")
+            assert app.read_until("Неверный номер".encode(), 2.0)
+            os.write(app.master, b"0\n")
+            assert app.read_until(b"PEAK DETECTOR", 3.0), bytes(app.output[-800:])
+            assert b"default  48.0 kHz  mono  S16LE" in app.output
+            app.signal(signal.SIGINT)
+            code = app.wait(3.0)
+            output = bytes(app.output)
+        finally:
+            if app.proc.poll() is None:
+                app.proc.kill()
+                app.proc.wait()
+            try:
+                os.close(app.master)
+            except OSError:
+                pass
+
+    assert code == 0, code
+    assert output.endswith(RESTORE), output[-80:]
+
+
+def test_list_command():
+    if not Path("/proc/asound/cards").is_file() or \
+            not Path("/proc/asound/pcm").is_file():
+        return
+
+    result = subprocess.run(
+        [APP, "--list"], capture_output=True, timeout=5, check=False)
+    assert result.returncode == 0, result.stderr
+    assert b"default" in result.stdout
+
+
 def test_cli_without_tty():
     help_result = subprocess.run(
         [APP, "--help"], capture_output=True, timeout=5, check=False)
@@ -224,6 +323,26 @@ def test_cli_without_tty():
         [APP, "--rate", "0"], capture_output=True, timeout=5, check=False)
     assert bad_result.returncode == 2
     assert bad_result.stderr
+
+    bad_source = subprocess.run(
+        [APP, "--source", "abc"], capture_output=True, timeout=5, check=False)
+    assert bad_source.returncode == 2
+    assert bad_source.stderr
+
+    source_and_device = subprocess.run(
+        [APP, "--source", "0", "--device", "default"],
+        capture_output=True, timeout=5, check=False)
+    assert source_and_device.returncode == 2
+
+    source_and_raw = subprocess.run(
+        [APP, "--source", "0", "--raw", "/tmp/nonexistent.raw"],
+        capture_output=True, timeout=5, check=False)
+    assert source_and_raw.returncode == 2
+
+    list_and_source = subprocess.run(
+        [APP, "--list", "--source", "0"],
+        capture_output=True, timeout=5, check=False)
+    assert list_and_source.returncode == 2
 
     no_tty = subprocess.run(
         [APP], capture_output=True, timeout=5, check=False)
@@ -237,6 +356,9 @@ def main():
         test_resize_from_small_window,
         test_sigint_restores_terminal,
         test_suspend_and_resume,
+        test_source_zero_with_fake_arecord,
+        test_start_menu_with_fake_arecord,
+        test_list_command,
         test_cli_without_tty,
     ]
     for test in tests:
