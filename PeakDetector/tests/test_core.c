@@ -1,9 +1,12 @@
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
 #include "audio.h"
+#include "history.h"
+#include "meter.h"
 
 static int failures;
 
@@ -12,6 +15,18 @@ static int failures;
         if (!(condition)) {                                                  \
             fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__,          \
                     #condition);                                             \
+            failures++;                                                      \
+        }                                                                    \
+    } while (0)
+
+#define CHECK_NEAR(actual, expected, epsilon)                                \
+    do {                                                                     \
+        double actual_value_ = (actual);                                     \
+        double expected_value_ = (expected);                                 \
+        if (!(fabs(actual_value_ - expected_value_) <= (epsilon))) {         \
+            fprintf(stderr, "FAIL %s:%d: %s = %.9f, ожидалось %.9f\n",        \
+                    __FILE__, __LINE__, #actual, actual_value_,              \
+                    expected_value_);                                        \
             failures++;                                                      \
         }                                                                    \
     } while (0)
@@ -103,8 +118,137 @@ static void TestAudioFile(void) {
     unlink(empty_path);
 }
 
+static void TestMeter(void) {
+    MeterConfig config;
+    Meter meter;
+    int16_t silence[] = {0, 0};
+    int16_t half[] = {16384, -16384};
+    int16_t full[] = {32767};
+    double expected_half = 20.0 * log10(16384.0 / 32768.0);
+    double expected_full = 20.0 * log10(32767.0 / 32768.0);
+    int16_t minimum[] = {-32768};
+    char text[32];
+
+    MeterDefaultConfig(&config);
+    CHECK(config.floor_db == METER_DEFAULT_FLOOR_DB);
+    CHECK(config.hold_seconds == METER_DEFAULT_HOLD_SECONDS);
+    CHECK(config.release_db_per_s == METER_DEFAULT_RELEASE_DB_PER_S);
+
+    MeterInit(&meter, &config);
+    CHECK(isinf(meter.peak_db) && meter.peak_db < 0.0);
+    CHECK(meter.hold_db == config.floor_db);
+    CHECK(isinf(meter.max_db) && meter.max_db < 0.0);
+    CHECK(!meter.clipping && !meter.clip_seen);
+
+    MeterUpdate(&meter, silence, 2, 0.0);
+    CHECK(isinf(meter.peak_db) && meter.peak_db < 0.0);
+    CHECK(meter.hold_db == config.floor_db);
+    CHECK(!meter.clipping);
+
+    MeterInit(&meter, &config);
+    MeterUpdate(&meter, half, 2, 0.0);
+    CHECK_NEAR(meter.peak_db, expected_half, 1e-9);
+    CHECK_NEAR(meter.hold_db, expected_half, 1e-9);
+    CHECK_NEAR(meter.max_db, expected_half, 1e-9);
+    CHECK(!meter.clipping && !meter.clip_seen);
+
+    MeterUpdate(&meter, full, 1, 0.5);
+    CHECK_NEAR(meter.peak_db, expected_full, 1e-9);
+    CHECK_NEAR(meter.hold_db, expected_full, 1e-9);
+    CHECK_NEAR(meter.max_db, expected_full, 1e-9);
+    CHECK(meter.clipping && meter.clip_seen);
+
+    /* CLIP гаснет только после clip_seconds. */
+    MeterUpdate(&meter, silence, 2, 0.9);
+    CHECK(meter.clipping);
+    MeterUpdate(&meter, silence, 2, 1.5);
+    CHECK(!meter.clipping);
+
+    /* HOLD держится hold_seconds, затем падает с release_db_per_s. */
+    MeterUpdate(&meter, silence, 2, 2.0);
+    CHECK_NEAR(meter.hold_db, expected_full, 1e-9);
+    MeterUpdate(&meter, silence, 2, 2.5);
+    CHECK_NEAR(meter.hold_db, expected_full - 12.0, 1e-6);
+    MeterUpdate(&meter, silence, 2, 3.0);
+    CHECK_NEAR(meter.hold_db, expected_full - 24.0, 1e-6);
+    CHECK_NEAR(meter.max_db, expected_full, 1e-9);
+
+    /* Ниже floor_db удержание не опускается. */
+    MeterUpdate(&meter, silence, 2, 5.0);
+    CHECK(meter.hold_db == config.floor_db);
+
+    /* Сигнал ниже удержания не сбрасывает таймер. */
+    MeterInit(&meter, &config);
+    MeterUpdate(&meter, full, 1, 0.0);
+    MeterUpdate(&meter, half, 2, 1.0);
+    CHECK_NEAR(meter.hold_db, expected_full, 1e-9);
+    MeterUpdate(&meter, silence, 2, 1.4);
+    CHECK_NEAR(meter.hold_db, expected_full, 1e-9);
+
+    CHECK(MeterPeakMagnitude(full, 1) == 32767u);
+    CHECK(MeterPeakMagnitude(minimum, 1) == 32768u);
+    CHECK(MeterPeakMagnitude(minimum, 0) == 0u);
+    CHECK(isinf(MeterDbfsFromMagnitude(0u)) &&
+          MeterDbfsFromMagnitude(0u) < 0.0);
+
+    MeterInit(&meter, &config);
+    MeterUpdatePeak(&meter, 32767u, 30, 5.0);
+    CHECK_NEAR(meter.peak_db, expected_full, 1e-9);
+    MeterReset(&meter);
+    CHECK(isinf(meter.peak_db));
+    CHECK(meter.hold_db == config.floor_db);
+    CHECK(!meter.clip_seen);
+
+    MeterFormatDbfs(text, sizeof text, -INFINITY);
+    CHECK(strstr(text, "-inf dBFS") != NULL);
+    MeterFormatDbfs(text, sizeof text, -6.0206);
+    CHECK(strcmp(text, " -6.0 dBFS") == 0);
+    MeterFormatDbfs(text, sizeof text, 0.0);
+    CHECK(strcmp(text, "  0.0 dBFS") == 0);
+}
+
+static void TestHistory(void) {
+    History history;
+    History ring;
+    size_t i;
+
+    HistoryInit(&history, 0.1);
+    CHECK(HistoryCount(&history) == 0);
+    CHECK(isinf(HistoryGet(&history, 0)));
+
+    HistoryAdd(&history, -10.0, 0.0);
+    CHECK(HistoryCount(&history) == 0);
+    HistoryAdd(&history, -20.0, 0.05);
+    CHECK(HistoryCount(&history) == 0);
+    HistoryAdd(&history, -15.0, 0.1);
+    CHECK(HistoryCount(&history) == 1);
+    CHECK(HistoryGet(&history, 0) == -10.0);
+    HistoryAdd(&history, -50.0, 0.15);
+    HistoryAdd(&history, -5.0, 0.2);
+    CHECK(HistoryCount(&history) == 2);
+    CHECK(HistoryGet(&history, 0) == -10.0);
+    CHECK(HistoryGet(&history, 1) == -15.0);
+    HistoryAdd(&history, -25.0, 0.3);
+    CHECK(HistoryCount(&history) == 3);
+    CHECK(HistoryGet(&history, 0) == -10.0);
+    CHECK(HistoryGet(&history, 1) == -15.0);
+    CHECK(HistoryGet(&history, 2) == -5.0);
+    CHECK(isinf(HistoryGet(&history, 3)));
+
+    /* Кольцевой буфер: после переполнения хранится 512 последних значений. */
+    HistoryInit(&ring, 0.1);
+    for (i = 0; i < 520; i++) {
+        HistoryAdd(&ring, (double) i, (double) i * 0.1);
+    }
+    CHECK(HistoryCount(&ring) == HISTORY_MAX);
+    CHECK(HistoryGet(&ring, 0) == 7.0);
+    CHECK(HistoryGet(&ring, HISTORY_MAX - 1) == 518.0);
+}
+
 int main(void) {
     TestAudioFile();
+    TestMeter();
+    TestHistory();
 
     if (failures == 0) {
         printf("OK: все тесты пройдены\n");
