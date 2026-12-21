@@ -32,7 +32,7 @@ TEST_SRC := tests/test_core.c
 LIB_SRCS := $(filter-out $(SRC_DIR)/main.c,$(SRCS))
 
 # ---- Цели ----
-.PHONY: all clean run debug rebuild test help
+.PHONY: all clean run debug rebuild test test-pty help
 
 all: $(TARGET)
 
@@ -47,6 +47,9 @@ $(BIN_DIR) $(OBJ_DIR):
 
 test: $(TEST_BIN)
 	./$(TEST_BIN)
+
+test-pty: $(TARGET)
+	python3 tests/test_pty.py
 
 $(TEST_BIN): $(TEST_SRC) $(LIB_SRCS) $(HDRS) | $(OBJ_DIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS) -o $@ $(TEST_SRC) $(LIB_SRCS) $(LDLIBS)
@@ -69,6 +72,7 @@ help:
 	@echo "  make debug       - пересборка с нуля в debug"
 	@echo "  make run         - собрать и запустить"
 	@echo "  make test        - юнит-тесты"
+	@echo "  make test-pty    - интеграционные PTY-тесты (python3)"
 	@echo "  make rebuild     - пересобрать с нуля"
 	@echo "  make clean       - удалить build/ и bin/"
 

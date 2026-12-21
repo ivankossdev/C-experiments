@@ -1,5 +1,5 @@
 #include <errno.h>
-#include <inttypes.h>
+#include <limits.h>
 #include <poll.h>
 #include <signal.h>
 #include <stdbool.h>
@@ -7,10 +7,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "audio.h"
+#include "frame.h"
+#include "history.h"
+#include "meter.h"
+#include "render.h"
+#include "terminal.h"
 
+#define TARGET_FPS 30u
+#define HISTORY_INTERVAL 0.1
 #define READ_CHUNK 1024u
 
 typedef struct {
@@ -20,7 +28,7 @@ typedef struct {
     unsigned int rate;
 } Options;
 
-static volatile sig_atomic_t g_stop_requested;
+static int g_layout_ok;
 
 static void PrintUsage(FILE *out, const char *program) {
     fprintf(out,
@@ -28,15 +36,15 @@ static void PrintUsage(FILE *out, const char *program) {
             "  %s [--device УСТРОЙСТВО] [--rate ГЦ]\n"
             "  %s --raw ФАЙЛ [--rate ГЦ]\n"
             "\n"
-            "Чтение S16_LE mono и подсчёт полученных отсчётов.\n"
+            "Пиковый детектор звука: S16_LE, моно, 30 кадров/с.\n"
             "\n"
             "  -d, --device УСТРОЙСТВО  ALSA-устройство для arecord (по умолчанию default)\n"
             "  -r, --rate ГЦ           частота дискретизации, %u..%u (по умолчанию 48000)\n"
             "      --raw ФАЙЛ          читать готовый raw-файл S16_LE mono\n"
             "  -h, --help              показать эту справку\n"
             "\n"
-            "Во время захвата Ctrl+C останавливает чтение и печатает итог.\n"
-            "Коды выхода: 0 — успех, 1 — ошибка источника, 2 — неверные аргументы.\n",
+            "Управление: Ctrl+C — выход, Ctrl+Z — пауза, изменение размера окна\n"
+            "подхватывается сразу.\n",
             program, program, AUDIO_RATE_MIN, AUDIO_RATE_MAX);
 }
 
@@ -122,34 +130,91 @@ static int ParseOptions(int argc, char **argv, Options *options) {
     return 0;
 }
 
-static void OnTerminate(int signal_number) {
-    (void) signal_number;
-    g_stop_requested = 1;
+static uint64_t NowNs(void) {
+    struct timespec ts;
+
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) != 0) {
+        return 0;
+    }
+    return (uint64_t) ts.tv_sec * 1000000000ULL + (uint64_t) ts.tv_nsec;
 }
 
-static int InstallSignalHandlers(void) {
-    static const int terminating[] = {SIGINT, SIGTERM, SIGHUP, SIGQUIT};
-    struct sigaction action;
-    size_t i;
-
-    memset(&action, 0, sizeof action);
-    if (sigemptyset(&action.sa_mask) != 0) {
-        return -1;
-    }
-    action.sa_flags = 0;
-    action.sa_handler = OnTerminate;
-
-    for (i = 0; i < sizeof terminating / sizeof terminating[0]; i++) {
-        if (sigaction(terminating[i], &action, NULL) != 0) {
-            return -1;
-        }
-    }
-    return 0;
+static double NsToSeconds(uint64_t nanoseconds) {
+    return (double) nanoseconds / 1000000000.0;
 }
 
-static void PrintSummary(uint64_t total_samples, unsigned int rate) {
-    printf("Получено %" PRIu64 " отсчётов (%.2f с при %u Гц).\n",
-           total_samples, (double) total_samples / (double) rate, rate);
+static int MillisUntil(uint64_t deadline_ns) {
+    uint64_t now = NowNs();
+    uint64_t remaining;
+    uint64_t milliseconds;
+
+    if (deadline_ns <= now) {
+        return 0;
+    }
+    remaining = deadline_ns - now;
+    milliseconds = (remaining + 999999ULL) / 1000000ULL;
+    if (milliseconds > (uint64_t) INT_MAX) {
+        return INT_MAX;
+    }
+    return (int) milliseconds;
+}
+
+static void SleepUntilNs(uint64_t deadline_ns) {
+    struct timespec deadline;
+    int result;
+
+    deadline.tv_sec = (time_t) (deadline_ns / 1000000000ULL);
+    deadline.tv_nsec = (long) (deadline_ns % 1000000000ULL);
+
+    do {
+        result = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &deadline,
+                                 NULL);
+    } while (result == EINTR && !g_stop_requested && !g_resize_requested &&
+             !g_suspend_requested);
+}
+
+static size_t NextFileBudget(double *credit, unsigned int rate,
+                             unsigned int fps) {
+    size_t budget;
+
+    *credit += (double) rate / (double) fps;
+    if (*credit < 0.0) {
+        *credit = 0.0;
+    }
+    budget = (size_t) *credit;
+    *credit -= (double) budget;
+    return budget;
+}
+
+/* Подбирает и центрирует кадр; при слишком маленьком окне показывает подсказку. */
+static void ApplyLayout(void) {
+    int cols = 80;
+    int rows = 24;
+    int width;
+    int height;
+    int left;
+    int top;
+
+    (void) TerminalSize(&cols, &rows);
+
+    if (cols < FRAME_MIN_W || rows < FRAME_MIN_H) {
+        TerminalClear();
+        printf("PEAK DETECTOR: window too small\n");
+        printf("need at least %dx%d, now %dx%d\n", FRAME_MIN_W, FRAME_MIN_H,
+               cols, rows);
+        (void) fflush(stdout);
+        g_layout_ok = 0;
+        return;
+    }
+
+    width = cols < FRAME_MAX_W ? cols : FRAME_MAX_W;
+    height = rows < FRAME_MAX_H ? rows : FRAME_MAX_H;
+    left = (cols - width) / 2;
+    top = (rows - height) / 2;
+
+    SetFrame(width, height, left, top);
+    TerminalClear();
+    g_layout_ok = 1;
 }
 
 static void PrintCaptureError(const Audio *audio) {
@@ -167,154 +232,281 @@ static void PrintCaptureError(const Audio *audio) {
     }
 }
 
-static int RunRaw(const char *path, unsigned int rate) {
-    Audio audio;
-    char error[256];
-    int16_t buffer[READ_CHUNK];
-    uint64_t total_samples = 0;
-    int read_failed = 0;
-    int read_errno = 0;
-
-    if (AudioFileOpen(&audio, path, rate, error, sizeof error) != 0) {
-        fprintf(stderr, "app: не удалось открыть raw-файл: %s\n", error);
-        return EXIT_FAILURE;
-    }
-
-    for (;;) {
-        long got;
-
-        if (g_stop_requested) {
-            break;
-        }
-        got = AudioRead(&audio, buffer, READ_CHUNK);
-        if (got > 0) {
-            total_samples += (uint64_t) got;
-            continue;
-        }
-        if (got == 0) {
-            continue;
-        }
-        if (got == -1) {
-            break;
-        }
-        read_failed = 1;
-        read_errno = audio.read_errno;
-        break;
-    }
-
-    AudioClose(&audio);
-
-    if (read_failed && !g_stop_requested) {
-        fprintf(stderr, "app: ошибка чтения raw-файла: %s\n",
-                strerror(read_errno));
-        return EXIT_FAILURE;
-    }
-
-    PrintSummary(total_samples, rate);
-    return EXIT_SUCCESS;
-}
-
-static int RunCapture(const Options *options) {
-    Audio audio;
-    char error[256];
-    int16_t buffer[READ_CHUNK];
-    uint64_t total_samples = 0;
-    int read_failed = 0;
-    int source_eof = 0;
-    int stopped;
-    struct pollfd pfd;
-
-    if (AudioCaptureOpen(&audio, options->device, options->rate, error,
-                         sizeof error) != 0) {
-        fprintf(stderr, "app: не удалось открыть источник звука: %s\n", error);
-        return EXIT_FAILURE;
-    }
-
-    printf("Чтение с звуковой карты (arecord, %u Гц, моно, S16_LE).\n",
-           options->rate);
-    printf("Ctrl+C — остановить чтение.\n");
-    (void) fflush(stdout);
-
-    pfd.fd = audio.fd;
-    pfd.events = POLLIN;
-    pfd.revents = 0;
-
-    while (!g_stop_requested) {
-        long got;
-        int poll_result;
-
-        AudioDrainErrors(&audio);
-
-        for (;;) {
-            got = AudioRead(&audio, buffer, READ_CHUNK);
-            if (got > 0) {
-                total_samples += (uint64_t) got;
-                continue;
-            }
-            if (got == 0) {
-                break;
-            }
-            if (got == -1) {
-                source_eof = 1;
-                break;
-            }
-            read_failed = 1;
-            source_eof = 1;
-            break;
-        }
-        if (source_eof) {
-            break;
-        }
-
-        pfd.revents = 0;
-        poll_result = poll(&pfd, 1, 100);
-        if (poll_result < 0) {
-            if (errno == EINTR) {
-                continue;
-            }
-            audio.read_errno = errno;
-            read_failed = 1;
-            break;
-        }
-    }
-
-    stopped = g_stop_requested != 0;
-    AudioDrainErrors(&audio);
-    AudioClose(&audio);
-
-    if (!stopped && (source_eof || read_failed)) {
-        PrintCaptureError(&audio);
-        return EXIT_FAILURE;
-    }
-
-    PrintSummary(total_samples, options->rate);
-    return EXIT_SUCCESS;
-}
-
 int main(int argc, char **argv) {
     Options options;
-    int parse_result;
+    MeterConfig config;
+    Meter meter;
+    History history;
+    RenderView view;
+    Audio audio;
+    char error[256];
+    bool file_source;
+    bool source_eof = false;
+    bool read_failed = false;
+    bool stopped_by_signal;
+    uint64_t frame_ns;
+    uint64_t frame_deadline;
+    unsigned int window_peak = 0;
+    size_t window_samples = 0;
+    size_t file_budget = 0;
+    double file_credit = 0.0;
+    int16_t samples[READ_CHUNK];
+    unsigned int sample_rate;
+    int result;
+    int exit_code = 0;
 
     memset(&options, 0, sizeof options);
     options.device = "default";
     options.rate = 48000;
 
-    parse_result = ParseOptions(argc, argv, &options);
-    if (parse_result == 1) {
+    result = ParseOptions(argc, argv, &options);
+    if (result == 1) {
         return EXIT_SUCCESS;
     }
-    if (parse_result < 0) {
+    if (result < 0) {
         return 2;
     }
 
-    if (InstallSignalHandlers() != 0) {
+    if (!isatty(STDOUT_FILENO)) {
+        fprintf(stderr, "app: нужен терминал (stdout не tty)\n");
+        return EXIT_FAILURE;
+    }
+
+    if (TerminalInstallSignals() != 0) {
         fprintf(stderr, "app: не удалось установить обработчики сигналов: %s\n",
                 strerror(errno));
         return EXIT_FAILURE;
     }
 
     if (options.raw_path != NULL) {
-        return RunRaw(options.raw_path, options.rate);
+        result = AudioFileOpen(&audio, options.raw_path, options.rate, error,
+                               sizeof error);
+    } else {
+        result = AudioCaptureOpen(&audio, options.device, options.rate, error,
+                                  sizeof error);
     }
-    return RunCapture(&options);
+    if (result != 0) {
+        fprintf(stderr, "app: не удалось открыть источник звука: %s\n", error);
+        return EXIT_FAILURE;
+    }
+
+    if (g_stop_requested) {
+        AudioClose(&audio);
+        return EXIT_SUCCESS;
+    }
+
+    sample_rate = audio.rate;
+    file_source = audio.source == AUDIO_SOURCE_FILE;
+
+    MeterDefaultConfig(&config);
+    MeterInit(&meter, &config);
+    HistoryInit(&history, HISTORY_INTERVAL);
+    view.meter = &meter;
+    view.history = &history;
+    view.source_label = file_source ? "RAW" : "MIC";
+    view.sample_rate = sample_rate;
+    view.fps = TARGET_FPS;
+
+    frame_ns = 1000000000ULL / TARGET_FPS;
+    frame_deadline = NowNs(); /* первый кадр рисуем сразу */
+
+    TerminalEnter();
+    ApplyLayout();
+
+    for (;;) {
+        if (g_stop_requested) {
+            break;
+        }
+
+        if (g_suspend_requested) {
+            g_suspend_requested = 0;
+            TerminalLeave();
+            if (audio.pid > 0) {
+                (void) kill(audio.pid, SIGSTOP);
+            }
+            (void) raise(SIGSTOP);
+            if (g_stop_requested) {
+                continue;
+            }
+            if (audio.pid > 0) {
+                (void) kill(audio.pid, SIGCONT);
+            }
+            TerminalEnter();
+            g_resize_requested = 0;
+            ApplyLayout();
+            window_peak = 0;
+            window_samples = 0;
+            file_credit = 0.0;
+            file_budget = 0;
+            if (file_source) {
+                file_budget = NextFileBudget(&file_credit, sample_rate,
+                                             TARGET_FPS);
+            }
+            frame_deadline = NowNs() + frame_ns;
+            continue;
+        }
+
+        if (g_resize_requested) {
+            g_resize_requested = 0;
+            ApplyLayout();
+        }
+
+        if (!file_source) {
+            AudioDrainErrors(&audio);
+        }
+
+        if (NowNs() >= frame_deadline) {
+            uint64_t now_ns = NowNs();
+            double now_seconds = NsToSeconds(now_ns);
+            uint64_t after;
+
+            MeterUpdatePeak(&meter, window_peak, window_samples, now_seconds);
+            HistoryAdd(&history, meter.peak_db, now_seconds);
+
+            if (g_layout_ok) {
+                RenderScreen(&view);
+                DrawObj();
+                (void) fflush(stdout);
+            }
+
+            window_peak = 0;
+            window_samples = 0;
+
+            if (source_eof) {
+                break;
+            }
+
+            after = NowNs();
+            frame_deadline += frame_ns;
+            if (frame_deadline <= after) {
+                frame_deadline = after + frame_ns;
+            }
+            if (file_source) {
+                file_budget = NextFileBudget(&file_credit, sample_rate,
+                                             TARGET_FPS);
+            }
+            continue;
+        }
+
+        if (file_source) {
+            if (g_layout_ok) {
+                while (file_budget > 0 && !source_eof) {
+                    size_t want = file_budget;
+                    long got;
+
+                    if (want > READ_CHUNK) {
+                        want = READ_CHUNK;
+                    }
+                    got = AudioRead(&audio, samples, want);
+                    if (got > 0) {
+                        unsigned int magnitude = MeterPeakMagnitude(
+                            samples, (size_t) got);
+
+                        if (magnitude > window_peak) {
+                            window_peak = magnitude;
+                        }
+                        window_samples += (size_t) got;
+                        file_budget -= (size_t) got;
+                    } else if (got == 0) {
+                        break;
+                    } else if (got == -1) {
+                        source_eof = true;
+                    } else {
+                        read_failed = true;
+                        source_eof = true;
+                    }
+                }
+            }
+
+            if (source_eof) {
+                frame_deadline = NowNs();
+                continue;
+            }
+            if (!g_stop_requested && !g_resize_requested &&
+                !g_suspend_requested) {
+                SleepUntilNs(frame_deadline);
+            }
+            continue;
+        }
+
+        {
+            struct pollfd pfd;
+            int poll_result;
+            int timeout_ms = MillisUntil(frame_deadline);
+
+            if (timeout_ms <= 0) {
+                continue;
+            }
+            pfd.fd = audio.fd;
+            pfd.events = POLLIN;
+            pfd.revents = 0;
+            poll_result = poll(&pfd, 1, timeout_ms);
+            if (poll_result < 0) {
+                if (errno == EINTR) {
+                    continue;
+                }
+                audio.read_errno = errno;
+                read_failed = true;
+                source_eof = true;
+                frame_deadline = NowNs();
+                continue;
+            }
+            if (poll_result == 0) {
+                continue;
+            }
+
+            if ((pfd.revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL)) != 0) {
+                for (;;) {
+                    long got = AudioRead(&audio, samples, READ_CHUNK);
+
+                    if (got > 0) {
+                        unsigned int magnitude = MeterPeakMagnitude(
+                            samples, (size_t) got);
+
+                        if (magnitude > window_peak) {
+                            window_peak = magnitude;
+                        }
+                        window_samples += (size_t) got;
+                    } else if (got == 0) {
+                        break;
+                    } else if (got == -1) {
+                        source_eof = true;
+                        break;
+                    } else {
+                        read_failed = true;
+                        source_eof = true;
+                        break;
+                    }
+                }
+            }
+            if (source_eof) {
+                frame_deadline = NowNs();
+            }
+        }
+    }
+
+    stopped_by_signal = g_stop_requested != 0;
+    TerminalLeave();
+
+    if (!file_source) {
+        AudioDrainErrors(&audio);
+    }
+    AudioClose(&audio);
+
+    if (!stopped_by_signal) {
+        if (!file_source && (source_eof || read_failed)) {
+            PrintCaptureError(&audio);
+            exit_code = EXIT_FAILURE;
+        } else if (file_source && read_failed) {
+            if (audio.read_errno != 0) {
+                fprintf(stderr, "app: ошибка чтения raw-файла: %s\n",
+                        strerror(audio.read_errno));
+            } else {
+                fprintf(stderr, "app: ошибка чтения raw-файла\n");
+            }
+            exit_code = EXIT_FAILURE;
+        }
+    }
+
+    return exit_code;
 }
