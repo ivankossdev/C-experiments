@@ -8,6 +8,8 @@
 #define AUDIO_RATE_MIN 8000u
 #define AUDIO_RATE_MAX 192000u
 #define AUDIO_PIPEWIRE_DEFAULT_SINK "@DEFAULT_SINK@"
+/* Без этого свойства WirePlumber подключает захват к источнику по умолчанию. */
+#define AUDIO_PIPEWIRE_MONITOR_PROPERTY "{ stream.capture.sink = true }"
 
 typedef enum {
     AUDIO_SOURCE_CAPTURE,
@@ -38,7 +40,8 @@ int AudioCaptureOpen(Audio *audio, const char *device, unsigned int rate,
 
 /*
  * Запускает pw-record и читает S16LE mono с монитора target
- * (например, AUDIO_PIPEWIRE_DEFAULT_SINK).
+ * (например, AUDIO_PIPEWIRE_DEFAULT_SINK). Захват подключается к
+ * monitor-портам sink-а, а не к источнику по умолчанию.
  * Возвращает 0 при успехе, -1 при ошибке (текст в err).
  */
 int AudioMonitorOpen(Audio *audio, const char *target, unsigned int rate,

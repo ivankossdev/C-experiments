@@ -261,16 +261,18 @@ int AudioMonitorOpen(Audio *audio, const char *target, unsigned int rate,
     (void) snprintf(rate_text, sizeof rate_text, "%u", rate);
 
     argv[0] = "pw-record";
-    argv[1] = "--target";
-    argv[2] = (char *) target;
-    argv[3] = "--rate";
-    argv[4] = rate_text;
-    argv[5] = "--channels";
-    argv[6] = "1";
-    argv[7] = "--format";
-    argv[8] = "s16";
-    argv[9] = "-";
-    argv[10] = NULL;
+    argv[1] = "-P";
+    argv[2] = (char *) AUDIO_PIPEWIRE_MONITOR_PROPERTY;
+    argv[3] = "--target";
+    argv[4] = (char *) target;
+    argv[5] = "--rate";
+    argv[6] = rate_text;
+    argv[7] = "--channels";
+    argv[8] = "1";
+    argv[9] = "--format";
+    argv[10] = "s16";
+    argv[11] = "-";
+    argv[12] = NULL;
 
     if (StartChild(audio, "pw-record", argv, err, err_size) != 0) {
         return -1;

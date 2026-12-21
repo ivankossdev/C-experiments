@@ -423,9 +423,9 @@ void SourcesPrint(FILE *out, const SourceList *list) {
 
     fprintf(out, "Источники звука:\n");
     fprintf(out, "  %2d  %-16s %s\n", 0, "default",
-            "системный источник по умолчанию");
+            "источник захвата по умолчанию (обычно микрофон)");
     fprintf(out, "  %2s  %-16s %s\n", "s", "system",
-            "системный звук (PipeWire monitor)");
+            "системный звук — то, что играет (PipeWire monitor)");
 
     if (list == NULL) {
         return;
@@ -517,7 +517,7 @@ int SourcesChoose(const SourceList *list, FILE *in, FILE *out,
         SourceSelectResult selected;
         bool too_long = false;
 
-        fprintf(out, "Выберите источник [0]: ");
+        fprintf(out, "Выберите источник [0/s]: ");
         (void) fflush(out);
 
         if (fgets(line, sizeof line, in) == NULL) {

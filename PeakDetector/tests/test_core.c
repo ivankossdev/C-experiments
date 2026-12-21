@@ -238,6 +238,7 @@ static void TestAudioMonitor(void) {
         length = fread(args, 1, sizeof args - 1, file);
         args[length] = '\0';
         fclose(file);
+        CHECK(strstr(args, "-P\n{ stream.capture.sink = true }\n") != NULL);
         CHECK(strstr(args, "--target\n@DEFAULT_SINK@\n") != NULL);
         CHECK(strstr(args, "--rate\n48000\n") != NULL);
         CHECK(strstr(args, "--channels\n1\n") != NULL);
