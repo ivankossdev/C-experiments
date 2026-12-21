@@ -1,0 +1,4 @@
+build/
+bin/
+*.raw
+__pycache__/
