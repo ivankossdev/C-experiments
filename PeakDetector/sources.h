@@ -7,7 +7,7 @@
 
 #define SOURCES_MAX 32
 #define SOURCE_ID_MAX 32
-#define SOURCE_NAME_MAX 160
+#define SOURCE_NAME_MAX 200
 /* 18 ASCII-символов + '\0': подпись не наезжает на заголовок в кадре 60. */
 #define SOURCE_SHORT_MAX 19
 #define SOURCE_DEFAULT_ID "default"

@@ -8,6 +8,7 @@
 
 #define CARD_MAX 64
 #define CARD_NAME_MAX 96
+#define PCM_NAME_MAX 96
 #define LINE_BUFFER_MAX 512
 
 typedef struct {
@@ -148,7 +149,7 @@ static int ParsePcmLine(const char *line, const CardInfo *cards,
     char *end = NULL;
     unsigned long card;
     unsigned long device;
-    char pcm_name[SOURCE_NAME_MAX];
+    char pcm_name[PCM_NAME_MAX];
     int capture = 0;
     int field_index = 0;
 
