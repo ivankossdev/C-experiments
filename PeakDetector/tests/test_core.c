@@ -613,6 +613,8 @@ static void TestSources(void) {
         buffer[length] = '\0';
         fclose(capture);
         CHECK(strstr(buffer, "default") != NULL);
+        CHECK(strstr(buffer, "system") != NULL);
+        CHECK(strstr(buffer, "PipeWire monitor") != NULL);
         CHECK(strstr(buffer, "plughw:1,0") != NULL);
         CHECK(strstr(buffer,
                      "USB Audio Device - USB Audio [занято]") != NULL);
@@ -713,6 +715,9 @@ static void TestSourcesSelect(void) {
     CheckMenuChoice(&list, "3\n\n", 0, "нет источника");
     CheckMenuChoice(&list, "\n", 0, "default");
     CheckMenuChoice(&list, "", 0, "default");
+    CheckMenuChoice(&list, "s\n", SOURCE_SYSTEM_INDEX, "PipeWire monitor");
+    CheckMenuChoice(&list, "SYSTEM\n", SOURCE_SYSTEM_INDEX,
+                    "PipeWire monitor");
 }
 
 int main(void) {

@@ -106,10 +106,9 @@ def write_tone(path, seconds, amplitude=16384, frequency=440.0):
         samples.tofile(stream)
 
 
-def make_fake_arecord(tmpdir):
-    """Создаёт поддельный arecord, чтобы проверять захват без железа."""
-    script = Path(tmpdir) / "arecord"
-    script.write_text(
+def make_fake_capture(tmpdir, names):
+    """Создаёт поддельные arecord/pw-record, чтобы проверять захват без железа."""
+    script_body = (
         "#!" + sys.executable + "\n"
         "import array\n"
         "import math\n"
@@ -134,9 +133,13 @@ def make_fake_arecord(tmpdir):
         "except (BrokenPipeError, KeyboardInterrupt):\n"
         "    pass\n"
     )
-    script.chmod(0o755)
+    for name in names:
+        script = Path(tmpdir) / name
+        script.write_text(script_body)
+        script.chmod(0o755)
     env = os.environ.copy()
-    env["PATH"] = str(tmpdir) + os.pathsep + env.get("PATH", "")
+    # Только подделки: если приложение выберет не тот backend, тест упадёт.
+    env["PATH"] = str(tmpdir)
     return env
 
 
@@ -250,7 +253,7 @@ def test_suspend_and_resume():
 
 def test_source_zero_with_fake_arecord():
     with tempfile.TemporaryDirectory() as tmp:
-        env = make_fake_arecord(tmp)
+        env = make_fake_capture(tmp, ("arecord",))
         app = PtyApp([APP, "--source", "0"], env=env)
         try:
             assert app.read_until(b"PEAK DETECTOR", 3.0), bytes(app.output[-500:])
@@ -277,7 +280,7 @@ def test_start_menu_with_fake_arecord():
         return
 
     with tempfile.TemporaryDirectory() as tmp:
-        env = make_fake_arecord(tmp)
+        env = make_fake_capture(tmp, ("arecord",))
         app = PtyApp([APP], env=env)
         try:
             assert app.read_until("Выберите источник".encode(), 3.0)
@@ -286,6 +289,58 @@ def test_start_menu_with_fake_arecord():
             os.write(app.master, b"0\n")
             assert app.read_until(b"PEAK DETECTOR", 3.0), bytes(app.output[-800:])
             assert b"default  48.0 kHz  mono  S16LE" in app.output
+            app.signal(signal.SIGINT)
+            code = app.wait(3.0)
+            output = bytes(app.output)
+        finally:
+            if app.proc.poll() is None:
+                app.proc.kill()
+                app.proc.wait()
+            try:
+                os.close(app.master)
+            except OSError:
+                pass
+
+    assert code == 0, code
+    assert output.endswith(RESTORE), output[-80:]
+
+
+def test_system_source_with_fake_pw_record():
+    with tempfile.TemporaryDirectory() as tmp:
+        env = make_fake_capture(tmp, ("pw-record",))
+        app = PtyApp([APP, "--source", "system"], env=env)
+        try:
+            assert app.read_until(b"PEAK DETECTOR", 3.0), bytes(app.output[-500:])
+            assert b"SYSTEM  48.0 kHz  mono  S16LE" in app.output
+            app.signal(signal.SIGINT)
+            code = app.wait(3.0)
+            output = bytes(app.output)
+        finally:
+            if app.proc.poll() is None:
+                app.proc.kill()
+                app.proc.wait()
+            try:
+                os.close(app.master)
+            except OSError:
+                pass
+
+    assert code == 0, code
+    assert output.endswith(RESTORE), output[-80:]
+
+
+def test_system_source_from_menu():
+    if not Path("/proc/asound/cards").is_file() or \
+            not Path("/proc/asound/pcm").is_file():
+        return
+
+    with tempfile.TemporaryDirectory() as tmp:
+        env = make_fake_capture(tmp, ("pw-record",))
+        app = PtyApp([APP], env=env)
+        try:
+            assert app.read_until("Выберите источник".encode(), 3.0)
+            os.write(app.master, b"s\n")
+            assert app.read_until(b"PEAK DETECTOR", 3.0), bytes(app.output[-800:])
+            assert b"SYSTEM  48.0 kHz  mono  S16LE" in app.output
             app.signal(signal.SIGINT)
             code = app.wait(3.0)
             output = bytes(app.output)
@@ -311,6 +366,7 @@ def test_list_command():
         [APP, "--list"], capture_output=True, timeout=5, check=False)
     assert result.returncode == 0, result.stderr
     assert b"default" in result.stdout
+    assert b"PipeWire monitor" in result.stdout
 
 
 def test_cli_without_tty():
@@ -358,6 +414,8 @@ def main():
         test_suspend_and_resume,
         test_source_zero_with_fake_arecord,
         test_start_menu_with_fake_arecord,
+        test_system_source_with_fake_pw_record,
+        test_system_source_from_menu,
         test_list_command,
         test_cli_without_tty,
     ]

@@ -1,6 +1,7 @@
 #ifndef SOURCES_H
 #define SOURCES_H
 
+#include <limits.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -11,6 +12,8 @@
 /* 18 ASCII-символов + '\0': подпись не наезжает на заголовок в кадре 60. */
 #define SOURCE_SHORT_MAX 19
 #define SOURCE_DEFAULT_ID "default"
+#define SOURCE_SYSTEM_INDEX UINT_MAX
+#define SOURCE_SYSTEM_LABEL "SYSTEM"
 
 typedef struct {
     unsigned int card;

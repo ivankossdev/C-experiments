@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #define CARD_MAX 64
 #define CARD_NAME_MAX 96
@@ -423,6 +424,8 @@ void SourcesPrint(FILE *out, const SourceList *list) {
     fprintf(out, "Источники звука:\n");
     fprintf(out, "  %2d  %-16s %s\n", 0, "default",
             "системный источник по умолчанию");
+    fprintf(out, "  %2s  %-16s %s\n", "s", "system",
+            "системный звук (PipeWire monitor)");
 
     if (list == NULL) {
         return;
@@ -541,6 +544,10 @@ int SourcesChoose(const SourceList *list, FILE *in, FILE *out,
         }
         if (*text == '\0') {
             *index = 0;
+            return 0;
+        }
+        if (strcasecmp(text, "s") == 0 || strcasecmp(text, "system") == 0) {
+            *index = SOURCE_SYSTEM_INDEX;
             return 0;
         }
         if (*text < '0' || *text > '9') {

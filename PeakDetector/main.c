@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -27,6 +28,7 @@ typedef struct {
     bool device_set;
     const char *raw_path;
     bool source_set;
+    bool source_system;
     unsigned int source_index;
     bool list_only;
     unsigned int rate;
@@ -38,14 +40,15 @@ static void PrintUsage(FILE *out, const char *program) {
     fprintf(out,
             "Использование:\n"
             "  %s [--device УСТРОЙСТВО] [--rate ГЦ]\n"
-            "  %s [--source НОМЕР] [--rate ГЦ]\n"
+            "  %s [--source НОМЕР|system] [--rate ГЦ]\n"
             "  %s --raw ФАЙЛ [--rate ГЦ]\n"
             "  %s --list\n"
             "\n"
             "Пиковый детектор звука: S16_LE, моно, 30 кадров/с.\n"
             "\n"
             "  -d, --device УСТРОЙСТВО  ALSA-устройство для arecord (по умолчанию default)\n"
-            "      --source НОМЕР      источник из --list: 0 — default, 1..N — устройство\n"
+            "      --source ЗНАЧЕНИЕ   0 — default, 1..N — устройство из --list,\n"
+            "                          system — системный звук (PipeWire monitor)\n"
             "      --list              показать доступные источники звука и выйти\n"
             "  -r, --rate ГЦ           частота дискретизации, %u..%u (по умолчанию 48000)\n"
             "      --raw ФАЙЛ          читать готовый raw-файл S16_LE mono\n"
@@ -90,6 +93,20 @@ static int ParseSourceIndex(const char *text, unsigned int *index) {
     return 0;
 }
 
+static int ParseSourceArgument(const char *text, bool *system,
+                               unsigned int *index) {
+    if (text == NULL) {
+        return -1;
+    }
+    if (strcasecmp(text, "s") == 0 || strcasecmp(text, "system") == 0) {
+        *system = true;
+        *index = 0;
+        return 0;
+    }
+    *system = false;
+    return ParseSourceIndex(text, index);
+}
+
 /* 1 — показана справка, 0 — успех, -1 — ошибка аргументов. */
 static int ParseOptions(int argc, char **argv, Options *options) {
     int i;
@@ -126,13 +143,13 @@ static int ParseOptions(int argc, char **argv, Options *options) {
         }
         if (strcmp(arg, "--source") == 0) {
             if (i + 1 >= argc) {
-                fprintf(stderr, "app: для --source нужен номер\n");
+                fprintf(stderr, "app: для --source нужен номер или system\n");
                 PrintUsage(stderr, argv[0]);
                 return -1;
             }
-            if (ParseSourceIndex(argv[++i], &options->source_index) != 0) {
-                fprintf(stderr, "app: неверный номер источника \"%s\"\n",
-                        argv[i]);
+            if (ParseSourceArgument(argv[++i], &options->source_system,
+                                    &options->source_index) != 0) {
+                fprintf(stderr, "app: неверный источник \"%s\"\n", argv[i]);
                 return -1;
             }
             options->source_set = true;
@@ -285,7 +302,7 @@ static void PrintCaptureError(const Audio *audio) {
     } else if (audio->read_errno != 0) {
         fprintf(stderr, "app: %s\n", strerror(audio->read_errno));
     } else {
-        fprintf(stderr, "app: arecord завершился с кодом %d\n",
+        fprintf(stderr, "app: процесс захвата завершился с кодом %d\n",
                 audio->exit_code);
     }
 }
@@ -300,6 +317,7 @@ int main(int argc, char **argv) {
     SourceList sources;
     const char *source_device = NULL;
     const char *source_label = NULL;
+    bool use_system_audio = false;
     char error[256];
     bool file_source;
     bool source_eof = false;
@@ -346,7 +364,10 @@ int main(int argc, char **argv) {
     if (options.raw_path != NULL) {
         source_label = "RAW";
     } else if (options.source_set) {
-        if (options.source_index == 0) {
+        if (options.source_system) {
+            use_system_audio = true;
+            source_label = SOURCE_SYSTEM_LABEL;
+        } else if (options.source_index == 0) {
             source_device = SOURCE_DEFAULT_ID;
             source_label = SOURCE_DEFAULT_ID;
         } else {
@@ -383,11 +404,16 @@ int main(int argc, char **argv) {
             fprintf(stderr, "app: %s\n", error);
             return EXIT_FAILURE;
         }
-        selected = SourcesSelect(&sources, choice, &source_device,
-                                 &source_label, error, sizeof error);
-        if (selected != SOURCE_SELECT_OK) {
-            fprintf(stderr, "app: %s\n", error);
-            return selected == SOURCE_SELECT_BUSY ? EXIT_FAILURE : 2;
+        if (choice == SOURCE_SYSTEM_INDEX) {
+            use_system_audio = true;
+            source_label = SOURCE_SYSTEM_LABEL;
+        } else {
+            selected = SourcesSelect(&sources, choice, &source_device,
+                                     &source_label, error, sizeof error);
+            if (selected != SOURCE_SELECT_OK) {
+                fprintf(stderr, "app: %s\n", error);
+                return selected == SOURCE_SELECT_BUSY ? EXIT_FAILURE : 2;
+            }
         }
     } else {
         source_device = SOURCE_DEFAULT_ID;
@@ -403,6 +429,9 @@ int main(int argc, char **argv) {
     if (options.raw_path != NULL) {
         result = AudioFileOpen(&audio, options.raw_path, options.rate, error,
                                sizeof error);
+    } else if (use_system_audio) {
+        result = AudioMonitorOpen(&audio, AUDIO_PIPEWIRE_DEFAULT_SINK,
+                                  options.rate, error, sizeof error);
     } else {
         result = AudioCaptureOpen(&audio, source_device, options.rate, error,
                                   sizeof error);
