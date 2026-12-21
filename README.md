@@ -11,7 +11,7 @@ README.
 |---|---|
 | [`led_ticker/`](led_ticker/) | Терминальный LED-тикер 32×8: бегущая строка, шрифт 5×7 (латиница, кириллица, «Ё»/«ё»), UTF-8-декодер, восстановление терминала по сигналам; юнит-, PTY-тесты и санитайзеры. |
 | [`ConsoleDisplay/showtime/`](ConsoleDisplay/showtime/) | Консольные часы ASCII-глифами 5×7/3×5: подстройка под окно, компактные режимы, зум 2×, `SIGWINCH`, альтернативный экран; Linux. |
-| [`PeakDetector/`](PeakDetector/) | Консольный пиковый детектор звука: выбор ALSA-источника или системного звука PipeWire (меню/`--source`), захват через `arecord`/`pw-record` или raw-файл, ASCII-полосы `PEAK`/`HOLD`, история, `CLIP`, `SIGWINCH` и `Ctrl+Z`; юнит- и PTY-тесты. |
+| [`PeakDetector/`](PeakDetector/) | Консольный пиковый детектор звука: выбор ALSA-источника или системного звука PipeWire (меню/`--source`), захват через `arecord`/`pw-record` или raw-файл, объединённая ASCII-шкала `PEAK/HOLD`, история, `CLIP`, `SIGWINCH` и `Ctrl+Z`; юнит- и PTY-тесты. |
 | [`ConsoleDisplay/fontgen/`](ConsoleDisplay/fontgen/) | Генератор C-деклараций глифов 5×7 из текстового шаблона (7 строк × 5 символов, `-`/`*`). |
 | [`ConsoleDisplay/display/`](ConsoleDisplay/display/) | Ранняя версия консольной анимации в рамке 100×29: «печатная машинка» и волны заливки. |
 | [`ansirgb/`](ansirgb/) | Анимация «огня» в ANSI truecolor 80×25, 30 FPS, палитра 256 цветов. |

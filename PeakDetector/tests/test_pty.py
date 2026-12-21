@@ -158,8 +158,8 @@ def test_raw_file():
     assert b"\x1b[?25l" in output
     assert b"PEAK DETECTOR" in output
     assert b"RAW  48.0 kHz  mono  S16LE" in output
-    assert b"PEAK [" in output
-    assert b"HOLD [" in output
+    assert b"PEAK/HOLD [" in output
+    assert b"| = HOLD" in output
     assert b"PEAK HISTORY" in output
     assert b"-6.0 dBFS" in output
     assert output.endswith(RESTORE), output[-80:]

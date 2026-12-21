@@ -68,6 +68,21 @@ static int CountCharInRect(int from_x, int to_x, int from_y, int to_y,
     return count;
 }
 
+static int CountSubstring(const char *text, const char *needle) {
+    int count = 0;
+    size_t length;
+
+    if (text == NULL || needle == NULL || needle[0] == '\0') {
+        return 0;
+    }
+    length = strlen(needle);
+    while ((text = strstr(text, needle)) != NULL) {
+        count++;
+        text += length;
+    }
+    return count;
+}
+
 static int WriteAll(int fd, const unsigned char *data, size_t length) {
     while (length > 0) {
         ssize_t written = write(fd, data, length);
@@ -362,10 +377,13 @@ static void TestMeter(void) {
     CHECK(config.floor_db == METER_DEFAULT_FLOOR_DB);
     CHECK(config.hold_seconds == METER_DEFAULT_HOLD_SECONDS);
     CHECK(config.release_db_per_s == METER_DEFAULT_RELEASE_DB_PER_S);
+    CHECK(config.bar_attack_db_per_s == METER_DEFAULT_BAR_ATTACK_DB_PER_S);
+    CHECK(config.bar_release_db_per_s == METER_DEFAULT_BAR_RELEASE_DB_PER_S);
 
     MeterInit(&meter, &config);
     CHECK(isinf(meter.peak_db) && meter.peak_db < 0.0);
     CHECK(meter.hold_db == config.floor_db);
+    CHECK(meter.bar_db == config.floor_db);
     CHECK(isinf(meter.max_db) && meter.max_db < 0.0);
     CHECK(!meter.clipping && !meter.clip_seen);
 
@@ -423,9 +441,28 @@ static void TestMeter(void) {
     MeterInit(&meter, &config);
     MeterUpdatePeak(&meter, 32767u, 30, 5.0);
     CHECK_NEAR(meter.peak_db, expected_full, 1e-9);
+
+    /* Столбик идёт с ограниченной скоростью, точный пик остаётся сырым. */
+    MeterInit(&meter, &config);
+    MeterUpdate(&meter, full, 1, 0.0);
+    CHECK_NEAR(meter.peak_db, expected_full, 1e-9);
+    CHECK_NEAR(meter.bar_db, config.floor_db, 1e-9);
+    MeterUpdate(&meter, full, 1, 0.1);
+    CHECK_NEAR(meter.peak_db, expected_full, 1e-9);
+    CHECK_NEAR(meter.bar_db,
+               config.floor_db + config.bar_attack_db_per_s * 0.1, 1e-6);
+    MeterUpdate(&meter, full, 1, 0.8);
+    CHECK_NEAR(meter.bar_db, expected_full, 1e-6);
+    MeterUpdate(&meter, silence, 2, 0.9);
+    CHECK_NEAR(meter.bar_db,
+               expected_full - config.bar_release_db_per_s * 0.1, 1e-6);
+    MeterUpdate(&meter, silence, 2, 10.0);
+    CHECK_NEAR(meter.bar_db, config.floor_db, 1e-9);
+
     MeterReset(&meter);
     CHECK(isinf(meter.peak_db));
     CHECK(meter.hold_db == config.floor_db);
+    CHECK(meter.bar_db == config.floor_db);
     CHECK(!meter.clip_seen);
 
     MeterFormatDbfs(text, sizeof text, -INFINITY);
@@ -498,44 +535,63 @@ static void TestRender(void) {
     /* История ещё не накопила интервал: добавляем следующее окно. */
     MeterUpdate(&meter, half, 2, 0.2);
     HistoryAdd(&history, meter.peak_db, 0.2);
+    /* Проверяем вёрстку шкалы с известным положением столбика. */
+    meter.bar_db = meter.peak_db;
 
     SetFrame(60, 18, 0, 0);
     RenderScreen(&view);
     CHECK(FrameW() == 60 && FrameH() == 18);
     CHECK(RowContains(1, "PEAK DETECTOR"));
     CHECK(RowContains(1, "RAW  48.0 kHz  mono  S16LE"));
-    CHECK(RowContains(3, "PEAK ["));
-    CHECK(RowContains(4, "HOLD ["));
+    CHECK(RowContains(3, "PEAK/HOLD ["));
+    CHECK(pic[3][57] == ']');
+    CHECK(RowContains(4, "PEAK"));
+    CHECK(RowContains(4, "HOLD"));
+    CHECK(CountSubstring(pic[4], "-6.0 dBFS") == 2);
     CHECK(RowContains(6, "PEAK HISTORY"));
     CHECK(RowContains(6, "window 4.8 s"));
     CHECK(RowContains(7, "0 dB"));
     CHECK(RowContains(14, "-60 dB"));
     CHECK(RowContains(15, "CLIP: NO"));
-    CHECK(RowContains(16, "hold 1.5 s"));
-    CHECK(RowContains(16, "30 fps"));
-    CHECK(strstr(pic[3], "]") != NULL);
-    CHECK(strstr(pic[3], "-6.0 dBFS") != NULL);
-    CHECK(strstr(pic[4], "-6.0 dBFS") != NULL);
-
-    /* Ширина полосы при кадре 60: 60 - 22 = 38. -6.02 dBFS -> 35 клеток. */
-    fill = (int) ceil(((-6.020599913279624 + 60.0) / 60.0) * 38.0);
-    CHECK(CountCharInRow(3, 8, 45, '#') == fill);
-    CHECK(CountCharInRow(3, 8, 45, '.') == 38 - fill);
-    CHECK(pic[3][46] == ']');
-    CHECK(pic[3][47] == ' ');
-    CHECK(strncmp(&pic[3][48], " -6.0 dBFS", 10) == 0);
+    CHECK(RowContains(16, "Ctrl+C exit   | = HOLD (1.5 s)   floor -60 dBFS   30 fps"));
     CHECK(CountCharInRect(10, 57, 7, 14, '#') > 0);
+
+    /*
+     * Ширина шкалы при кадре 60: 60 - 16 = 44.
+     * При равных PEAK и HOLD маркер не нужен: -6.02 dBFS -> 40 клеток.
+     */
+    fill = (int) ceil(((-6.020599913279624 + 60.0) / 60.0) * 44.0);
+    CHECK(CountCharInRow(3, 13, 56, '#') == fill);
+    CHECK(CountCharInRow(3, 13, 56, '.') == 44 - fill);
+    CHECK(CountCharInRow(3, 13, 56, '|') == 0);
 
     /* Полная шкала: полоса заполнена целиком, CLIP горит. */
     MeterInit(&meter, &config);
     HistoryInit(&history, 0.1);
     MeterUpdate(&meter, full, 1, 0.0);
     HistoryAdd(&history, meter.peak_db, 0.0);
+    meter.bar_db = meter.peak_db;
     RenderScreen(&view);
-    CHECK(CountCharInRow(3, 8, 45, '#') == 38);
-    CHECK(CountCharInRow(3, 8, 45, '.') == 0);
+    CHECK(CountCharInRow(3, 13, 56, '#') == 44);
+    CHECK(CountCharInRow(3, 13, 56, '.') == 0);
+    CHECK(CountCharInRow(3, 13, 56, '|') == 0);
     CHECK(RowContains(15, "CLIP: YES"));
-    CHECK(RowContains(3, "0.0 dBFS"));
+    CHECK(CountSubstring(pic[4], "0.0 dBFS") == 2);
+
+    /* HOLD выше PEAK: маркер стоит правее заполненной части шкалы. */
+    MeterInit(&meter, &config);
+    HistoryInit(&history, 0.1);
+    MeterUpdate(&meter, full, 1, 0.0);
+    MeterUpdate(&meter, half, 2, 0.1);
+    HistoryAdd(&history, meter.peak_db, 0.2);
+    meter.bar_db = meter.peak_db;
+    RenderScreen(&view);
+    CHECK(CountCharInRow(3, 13, 56, '#') == fill);
+    CHECK(CountCharInRow(3, 13, 56, '.') == 44 - fill - 1);
+    CHECK(CountCharInRow(3, 13, 56, '|') == 1);
+    CHECK(pic[3][56] == '|');
+    CHECK(CountSubstring(pic[4], "-6.0 dBFS") == 1);
+    CHECK(CountSubstring(pic[4], "0.0 dBFS") == 1);
 
     /* Кадр может быть максимального размера. */
     SetFrame(96, 30, 0, 0);

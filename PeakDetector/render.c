@@ -34,31 +34,58 @@ static void PrintRight(int y, const char *text) {
     FramePrint(x, y, text);
 }
 
-static void DrawMeterRow(int y, const char *label, double db, double floor_db,
-                         int bar_width, int value_x) {
+static int ScaleCells(double norm, int width) {
+    int cells;
+
+    if (norm <= 0.0 || width <= 0) {
+        return 0;
+    }
+    cells = (int) ceil(norm * (double) width);
+    if (cells < 1) {
+        cells = 1;
+    }
+    if (cells > width) {
+        cells = width;
+    }
+    return cells;
+}
+
+/*
+ * Одна шкала: '#' — сглаженный текущий пик, '|' — удержанный пик, если он
+ * выше текущего. Смысл маркера дублируется в нижней строке-легенде.
+ */
+static void DrawPeakHoldScale(int y, const Meter *meter, double floor_db,
+                              int bar_width) {
     int i;
     int fill;
-    char value[32];
+    int hold_cells;
 
     if (bar_width < 1) {
         bar_width = 1;
     }
 
-    FramePrint(2, y, label);
-    fill = (int) ceil(DbToNorm(db, floor_db) * (double) bar_width);
-    if (fill < 0) {
-        fill = 0;
-    }
-    if (fill > bar_width) {
-        fill = bar_width;
-    }
+    fill = ScaleCells(DbToNorm(meter->bar_db, floor_db), bar_width);
+    hold_cells = ScaleCells(DbToNorm(meter->hold_db, floor_db), bar_width);
 
+    FramePrint(2, y, "PEAK/HOLD [");
     for (i = 0; i < bar_width; i++) {
-        FramePut(8 + i, y, i < fill ? '#' : '.');
+        FramePut(13 + i, y, i < fill ? '#' : '.');
     }
-    FramePrint(value_x - 2, y, "]");
-    MeterFormatDbfs(value, sizeof value, db);
-    FramePrint(value_x, y, value);
+    if (hold_cells > fill) {
+        FramePut(13 + hold_cells - 1, y, '|');
+    }
+    FramePut(13 + bar_width, y, ']');
+}
+
+static void DrawPeakHoldValues(int y, const Meter *meter) {
+    char peak[32];
+    char hold[32];
+    char text[96];
+
+    MeterFormatDbfs(peak, sizeof peak, meter->peak_db);
+    MeterFormatDbfs(hold, sizeof hold, meter->hold_db);
+    (void) snprintf(text, sizeof text, "PEAK %s   HOLD %s", peak, hold);
+    FramePrint(2, y, text);
 }
 
 static void DrawHistory(const RenderView *view, int top, int bottom,
@@ -134,7 +161,6 @@ void RenderScreen(const RenderView *view) {
     int w;
     int h;
     int bar_width;
-    int value_x;
     int graph_top = 7;
     int graph_bottom;
     double floor_db;
@@ -152,8 +178,7 @@ void RenderScreen(const RenderView *view) {
     meter = view->meter;
 
     floor_db = meter->config.floor_db;
-    bar_width = w - 22;
-    value_x = w - 12;
+    bar_width = w - 16;
 
     /* Заголовок и параметры источника. */
     FramePrint(2, 1, "PEAK DETECTOR");
@@ -162,8 +187,8 @@ void RenderScreen(const RenderView *view) {
                     (double) view->sample_rate / 1000.0);
     PrintRight(1, stats);
 
-    DrawMeterRow(3, "PEAK [", meter->peak_db, floor_db, bar_width, value_x);
-    DrawMeterRow(4, "HOLD [", meter->hold_db, floor_db, bar_width, value_x);
+    DrawPeakHoldScale(3, meter, floor_db, bar_width);
+    DrawPeakHoldValues(4, meter);
 
     graph_bottom = h - 4;
     DrawHistory(view, graph_top, graph_bottom, floor_db);
@@ -174,7 +199,7 @@ void RenderScreen(const RenderView *view) {
     FramePrint(2, h - 3, footer);
 
     (void) snprintf(footer, sizeof footer,
-                    "Ctrl+C exit   hold %.1f s   floor %.0f dBFS   %u fps",
+                    "Ctrl+C exit   | = HOLD (%.1f s)   floor %.0f dBFS   %u fps",
                     meter->config.hold_seconds, meter->config.floor_db,
                     view->fps);
     FramePrint(2, h - 2, footer);

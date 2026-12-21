@@ -11,6 +11,8 @@ void MeterDefaultConfig(MeterConfig *config) {
     config->floor_db = METER_DEFAULT_FLOOR_DB;
     config->hold_seconds = METER_DEFAULT_HOLD_SECONDS;
     config->release_db_per_s = METER_DEFAULT_RELEASE_DB_PER_S;
+    config->bar_attack_db_per_s = METER_DEFAULT_BAR_ATTACK_DB_PER_S;
+    config->bar_release_db_per_s = METER_DEFAULT_BAR_RELEASE_DB_PER_S;
     config->clip_seconds = METER_DEFAULT_CLIP_SECONDS;
 }
 
@@ -33,6 +35,7 @@ void MeterReset(Meter *meter) {
     meter->peak_db = -INFINITY;
     meter->hold_db = meter->config.floor_db;
     meter->max_db = -INFINITY;
+    meter->bar_db = meter->config.floor_db;
     meter->hold_until = 0.0;
     meter->clip_until = 0.0;
     meter->last_time = 0.0;
@@ -74,6 +77,8 @@ void MeterUpdatePeak(Meter *meter, unsigned int peak_magnitude,
                      size_t sample_count, double now_seconds) {
     double peak_db;
     double held_candidate;
+    double bar_target;
+    double elapsed;
 
     if (meter == NULL) {
         return;
@@ -113,15 +118,53 @@ void MeterUpdatePeak(Meter *meter, unsigned int peak_magnitude,
         double from = meter->last_time > meter->hold_until
                           ? meter->last_time
                           : meter->hold_until;
-        double elapsed = now_seconds > from ? now_seconds - from : 0.0;
+        double hold_elapsed = now_seconds > from ? now_seconds - from : 0.0;
 
-        meter->hold_db -= meter->config.release_db_per_s * elapsed;
+        meter->hold_db -= meter->config.release_db_per_s * hold_elapsed;
         if (meter->hold_db < held_candidate) {
             meter->hold_db = held_candidate;
         }
         if (meter->hold_db < meter->config.floor_db) {
             meter->hold_db = meter->config.floor_db;
         }
+    }
+
+    /*
+     * Сглаживаем только столбик шкалы. Точные peak_db, hold_db, max_db и
+     * CLIP по-прежнему считаются по сырому пику окна.
+     */
+    bar_target = isfinite(peak_db) ? peak_db : meter->config.floor_db;
+    if (bar_target < meter->config.floor_db) {
+        bar_target = meter->config.floor_db;
+    }
+    elapsed = now_seconds > meter->last_time
+                  ? now_seconds - meter->last_time
+                  : 0.0;
+    if (elapsed > 0.0) {
+        double rate = bar_target > meter->bar_db
+                          ? meter->config.bar_attack_db_per_s
+                          : meter->config.bar_release_db_per_s;
+        double step;
+
+        if (rate <= 0.0) {
+            meter->bar_db = bar_target;
+        } else {
+            step = rate * elapsed;
+            if (bar_target > meter->bar_db) {
+                meter->bar_db += step;
+                if (meter->bar_db > bar_target) {
+                    meter->bar_db = bar_target;
+                }
+            } else {
+                meter->bar_db -= step;
+                if (meter->bar_db < bar_target) {
+                    meter->bar_db = bar_target;
+                }
+            }
+        }
+    }
+    if (meter->bar_db < meter->config.floor_db) {
+        meter->bar_db = meter->config.floor_db;
     }
 
     meter->last_time = now_seconds;
