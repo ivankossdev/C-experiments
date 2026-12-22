@@ -1,5 +1,3 @@
-#define _POSIX_C_SOURCE 200809L
-
 #include <errno.h>
 #include <signal.h>
 #include <stdio.h>
@@ -58,10 +56,10 @@ static volatile sig_atomic_t resize_requested;
 
 void line_blur(unsigned char *fire, int offset, int step, int nsteps) {
     uint8_t circ[3] = {0, fire[offset], fire[offset+step]};
-    uint8_t beg = 1;
+    int beg = 1;
     for (int i=0; i<nsteps; i++) {
-        fire[offset] = (circ[0]+circ[1]+circ[2])/3;
-        circ[(beg+++2)%3] = i+2<nsteps ? fire[offset+2*step] : 0;
+        fire[offset] = (uint8_t)((circ[0]+circ[1]+circ[2])/3);
+        circ[(beg++ + 2)%3] = i+2<nsteps ? fire[offset+2*step] : 0;
         offset += step;
     }
 }
