@@ -562,23 +562,26 @@ static void TestRender(void) {
 
     /*
      * Ширина шкалы при кадре 60: 60 - 16 = 44.
-     * При равных PEAK и HOLD маркер не нужен: -6.02 dBFS -> 40 клеток.
+     * При равных PEAK и HOLD маркер рисуется поверх последней клетки:
+     * -6.02 dBFS -> 40 клеток, из них 39 '#' и один '|'.
      */
     fill = (int) ceil(((-6.020599913279624 + 60.0) / 60.0) * 44.0);
-    CHECK(CountCharInRow(3, 13, 56, '#') == fill);
+    CHECK(CountCharInRow(3, 13, 56, '#') == fill - 1);
     CHECK(CountCharInRow(3, 13, 56, '.') == 44 - fill);
-    CHECK(CountCharInRow(3, 13, 56, '|') == 0);
+    CHECK(CountCharInRow(3, 13, 56, '|') == 1);
+    CHECK(pic[3][13 + fill - 1] == '|');
 
-    /* Полная шкала: полоса заполнена целиком, CLIP горит. */
+    /* Полная шкала: 43 '#', последняя клетка — маркер HOLD; CLIP горит. */
     MeterInit(&meter, &config);
     HistoryInit(&history, 0.1);
     MeterUpdate(&meter, full, 1, 0.0);
     HistoryAdd(&history, meter.peak_db, 0.0);
     meter.bar_db = meter.peak_db;
     RenderScreen(&view);
-    CHECK(CountCharInRow(3, 13, 56, '#') == 44);
+    CHECK(CountCharInRow(3, 13, 56, '#') == 43);
     CHECK(CountCharInRow(3, 13, 56, '.') == 0);
-    CHECK(CountCharInRow(3, 13, 56, '|') == 0);
+    CHECK(CountCharInRow(3, 13, 56, '|') == 1);
+    CHECK(pic[3][56] == '|');
     CHECK(RowContains(15, "CLIP: YES"));
     CHECK(CountSubstring(pic[4], "0.0 dBFS") == 2);
 

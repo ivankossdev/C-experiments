@@ -51,8 +51,8 @@ static int ScaleCells(double norm, int width) {
 }
 
 /*
- * Одна шкала: '#' — сглаженный текущий пик, '|' — удержанный пик, если он
- * выше текущего. Смысл маркера дублируется в нижней строке-легенде.
+ * Одна шкала: '#' — сглаженный текущий пик, '|' — удержанный пик.
+ * Маркер рисуется поверх столбика и не пропадает, когда они сходятся.
  */
 static void DrawPeakHoldScale(int y, const Meter *meter, double floor_db,
                               int bar_width) {
@@ -71,7 +71,7 @@ static void DrawPeakHoldScale(int y, const Meter *meter, double floor_db,
     for (i = 0; i < bar_width; i++) {
         FramePut(13 + i, y, i < fill ? '#' : '.');
     }
-    if (hold_cells > fill) {
+    if (hold_cells > 0) {
         FramePut(13 + hold_cells - 1, y, '|');
     }
     FramePut(13 + bar_width, y, ']');
