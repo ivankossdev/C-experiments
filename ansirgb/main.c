@@ -1,11 +1,18 @@
+#include <errno.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #define WIDTH 80
 #define HEIGHT 25
 #define FPS 30
+
+#define CLEAR_SEQ "\033[2J"
+#define HOME_SEQ  "\033[H"
+#define RESET_BG  "\033[49m"
 
 const char* palette[256] = {
 #define ANSIRGB(R,G,B) "\033[48;2;" #R ";"  #G ";" #B "m "
@@ -50,11 +57,58 @@ void line_blur(int offset, int step, int nsteps) {
     }
 }
 
-int main() {
-    printf("\033[2J"); // clear screen
-    for (;;) {
-        printf("\033[H"); // home
+static int write_all(const char *buf, size_t len) {
+    while (len > 0) {
+        ssize_t n = write(STDOUT_FILENO, buf, len);
+        if (n < 0) {
+            if (errno == EINTR)
+                continue;
+            return -1;
+        }
+        if (n == 0) {
+            errno = EIO;
+            return -1;
+        }
+        buf += n;
+        len -= (size_t)n;
+    }
+    return 0;
+}
 
+int main() {
+    size_t cell_len[256];
+    size_t max_cell_len = 0;
+    for (int k = 0; k < 256; k++) {
+        cell_len[k] = strlen(palette[k]);
+        if (cell_len[k] > max_cell_len)
+            max_cell_len = cell_len[k];
+    }
+
+    size_t frame_cap = (sizeof(HOME_SEQ) - 1)
+                     + (size_t)WIDTH * HEIGHT * max_cell_len
+                     + (size_t)HEIGHT * (sizeof(RESET_BG) - 1)
+                     + (size_t)(HEIGHT - 1) * 2;
+    char *frame = malloc(frame_cap);
+    if (!frame) {
+        perror("malloc");
+        return 1;
+    }
+
+    if (signal(SIGPIPE, SIG_IGN) == SIG_ERR) {
+        perror("signal");
+        free(frame);
+        return 1;
+    }
+
+    if (write_all(CLEAR_SEQ, sizeof(CLEAR_SEQ) - 1) < 0) {
+        int err = errno;
+        if (err != EPIPE)
+            perror("write stdout");
+        free(frame);
+        return err == EPIPE ? 0 : 1;
+    }
+
+    for (;;) {
         // rendering body
         {
             for (int j = 1; j<HEIGHT; j++)        // scroll up
@@ -81,12 +135,31 @@ int main() {
                     fire[i]--;
         }
 
+        char *out = frame;
+        memcpy(out, HOME_SEQ, sizeof(HOME_SEQ) - 1);
+        out += sizeof(HOME_SEQ) - 1;
         for (int j = 0; j<HEIGHT; j++) {      // show the buffer
-            for (int i = 0; i<WIDTH; i++)
-                printf("%s", (char *)palette[fire[i+j*WIDTH]]);
-            printf("\033[49m\n");
+            for (int i = 0; i<WIDTH; i++) {
+                uint8_t v = fire[i+j*WIDTH];
+                memcpy(out, palette[v], cell_len[v]);
+                out += cell_len[v];
+            }
+            memcpy(out, RESET_BG, sizeof(RESET_BG) - 1);
+            out += sizeof(RESET_BG) - 1;
+            if (j < HEIGHT-1) {
+                *out++ = '\r';
+                *out++ = '\n';
+            }
+        }
+        if (write_all(frame, (size_t)(out - frame)) < 0) {
+            int err = errno;
+            if (err != EPIPE)
+                perror("write stdout");
+            free(frame);
+            return err == EPIPE ? 0 : 1;
         }
         usleep(1000000/FPS);
     }
+    free(frame);
     return 0;
 }
