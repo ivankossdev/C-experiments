@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include <unistd.h>
 
 #define WIDTH 80
@@ -57,6 +58,37 @@ void line_blur(int offset, int step, int nsteps) {
     }
 }
 
+typedef struct {
+    uint64_t state;
+} Rng;
+
+static void rng_seed(Rng *rng, uint64_t seed) {
+    rng->state = seed;
+}
+
+static uint64_t rng_next(Rng *rng) {
+    uint64_t z = (rng->state += UINT64_C(0x9E3779B97F4A7C15));
+    z = (z ^ (z >> 30)) * UINT64_C(0xBF58476D1CE4E5B9);
+    z = (z ^ (z >> 27)) * UINT64_C(0x94D049BB133111EB);
+    return z ^ (z >> 31);
+}
+
+static int parse_seed(const char *text, uint64_t *seed) {
+    if (text == NULL || *text == '\0')
+        return -1;
+    for (const char *p = text; *p != '\0'; p++) {
+        if (*p < '0' || *p > '9')
+            return -1;
+    }
+    errno = 0;
+    char *end = NULL;
+    unsigned long long value = strtoull(text, &end, 10);
+    if (errno == ERANGE || end == text || *end != '\0')
+        return -1;
+    *seed = (uint64_t)value;
+    return 0;
+}
+
 static int write_all(const char *buf, size_t len) {
     while (len > 0) {
         ssize_t n = write(STDOUT_FILENO, buf, len);
@@ -75,7 +107,45 @@ static int write_all(const char *buf, size_t len) {
     return 0;
 }
 
-int main() {
+int main(int argc, char **argv) {
+    uint64_t seed = 0;
+    int have_seed = 0;
+
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--seed") == 0) {
+            if (i + 1 >= argc) {
+                fprintf(stderr, "usage: %s [--seed N]\n", argv[0]);
+                return 2;
+            }
+            if (parse_seed(argv[i + 1], &seed) != 0) {
+                fprintf(stderr, "ansirgb: invalid seed \"%s\"\n", argv[i + 1]);
+                return 2;
+            }
+            have_seed = 1;
+            i++;
+        } else {
+            fprintf(stderr, "usage: %s [--seed N]\n", argv[0]);
+            return 2;
+        }
+    }
+
+    if (!have_seed) {
+        const char *env_seed = getenv("ANSIRGB_SEED");
+        if (env_seed != NULL) {
+            if (parse_seed(env_seed, &seed) != 0) {
+                fprintf(stderr, "ansirgb: invalid ANSIRGB_SEED \"%s\"\n", env_seed);
+                return 2;
+            }
+            have_seed = 1;
+        }
+    }
+
+    if (!have_seed)
+        seed = (uint64_t)time(NULL) ^ ((uint64_t)getpid() << 32);
+
+    Rng rng;
+    rng_seed(&rng, seed);
+
     size_t cell_len[256];
     size_t max_cell_len = 0;
     for (int k = 0; k < 256; k++) {
@@ -124,14 +194,14 @@ int main() {
 
             for (int i = 0; i<WIDTH; i++) {       // add heat to the bed
                 int idx = i+(HEIGHT-1)*WIDTH;
-                if (!(rand()%32))
-                    fire[idx] = 128+rand()%128;   // sparks
+                if (!(rng_next(&rng) % 32))
+                    fire[idx] = (uint8_t)(128 + rng_next(&rng) % 128);   // sparks
                 else
                     fire[idx] = fire[idx]<16 ? 16 : fire[idx];
             }
             
             for (int i = 0; i< WIDTH*HEIGHT; i++) // cool
-                if (rand()%2 && fire[i]>0)
+                if (rng_next(&rng) % 2 && fire[i]>0)
                     fire[i]--;
         }
 
