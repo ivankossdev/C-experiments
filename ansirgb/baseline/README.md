@@ -13,14 +13,14 @@
 Обычная сборка с предупреждениями:
 
 ```sh
-gcc -O2 -g -Wall -Wextra -Wpedantic -Wconversion main.c -o /tmp/ansirgb-baseline
+gcc -O2 -g -Wall -Wextra -Wpedantic -Wconversion src/main.c -o /tmp/ansirgb-baseline
 ```
 
 Строгий C11 и санитайзеры:
 
 ```sh
 gcc -O1 -g -std=c11 -Wall -Wextra -Wpedantic \
-    -fsanitize=address,undefined main.c -o /tmp/ansirgb-baseline-asan
+    -fsanitize=address,undefined src/main.c -o /tmp/ansirgb-baseline-asan
 ```
 
 Исходные предупреждения (до исправлений):

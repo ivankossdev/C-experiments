@@ -1,8 +1,8 @@
 /*
  * Минимальный набор тестов для ansirgb.
  *
- * fire.c и render.c включаются напрямую, чтобы проверить внутреннюю
- * line_blur();production-код при этом не меняется.
+ * src/fire.c и src/render.c включаются напрямую, чтобы проверить внутреннюю
+ * line_blur(); production-код при этом не меняется.
  */
 
 #include <stdint.h>
@@ -10,8 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../fire.c"
-#include "../render.c"
+#include "../src/fire.c"
+#include "../src/render.c"
 
 #define SNAPSHOT_PATH "tests/snapshot_frame.bin"
 #define SNAPSHOT_WIDTH 8
