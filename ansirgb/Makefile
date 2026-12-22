@@ -7,17 +7,23 @@ LDLIBS ?=
 TARGET := main
 DEBUG_TARGET := main-debug
 SANITIZE_FLAGS := -O1 -g -fsanitize=address,undefined
+DEPFLAGS := -MMD -MP
+
+SRCS := main.c fire.c render.c term.c
+OBJS := $(SRCS:.c=.o)
+HEADERS := $(wildcard *.h)
+DEPS := $(OBJS:.o=.d)
 
 all: $(TARGET)
 
-$(TARGET): main.o
+$(TARGET): $(OBJS)
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
-main.o: main.c
-	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+%.o: %.c
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
 
-$(DEBUG_TARGET): main.c
-	$(CC) $(CPPFLAGS) $(CFLAGS) $(SANITIZE_FLAGS) $< -o $@ $(LDFLAGS) $(LDLIBS)
+$(DEBUG_TARGET): $(SRCS) $(HEADERS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(SANITIZE_FLAGS) $(SRCS) -o $@ $(LDFLAGS) $(LDLIBS)
 
 run: $(TARGET)
 	@./$(TARGET)
@@ -25,6 +31,8 @@ run: $(TARGET)
 debug: $(DEBUG_TARGET)
 
 clean:
-	rm -f *.o $(TARGET) $(DEBUG_TARGET)
+	rm -f *.o *.d $(TARGET) $(DEBUG_TARGET)
+
+-include $(DEPS)
 
 .PHONY: all run debug clean
