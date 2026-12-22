@@ -1,4 +1,6 @@
 /main
 /main-debug
+/tests/run_tests
+/tests/run_tests-debug
 *.o
 *.d
