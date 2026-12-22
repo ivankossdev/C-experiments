@@ -1,8 +1,5 @@
-#!/usr/bin/bash
-
-clear;
-
-make clean;
-make;
-echo"";
-./main
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+make
+exec ./main
