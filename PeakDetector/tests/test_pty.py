@@ -118,6 +118,10 @@ def make_fake_capture(tmpdir, names):
         "\n"
         "rate = 48000\n"
         "count = 4800\n"
+        # Подделка старого pw-record 1.0.x: -a не поддерживается.
+        # Если приложение передаст -a, тест не получит звук и упадёт.
+        "if '-a' in sys.argv[1:]:\n"
+        "    sys.exit(1)\n"
         "samples = array.array(\n"
         "    'h',\n"
         "    (int(16384 * math.sin(2.0 * math.pi * 440.0 * i / rate))\n"

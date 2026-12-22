@@ -20,6 +20,15 @@ static void SleepMs(unsigned int milliseconds) {
     }
 }
 
+static pid_t WaitPidRetry(pid_t pid, int *status, int options) {
+    pid_t result;
+
+    do {
+        result = waitpid(pid, status, options);
+    } while (result < 0 && errno == EINTR);
+    return result;
+}
+
 static int SetNonBlocking(int fd) {
     int flags = fcntl(fd, F_GETFL);
 
@@ -98,7 +107,7 @@ static void StopChild(Audio *audio) {
         return;
     }
 
-    result = waitpid(audio->pid, &status, WNOHANG);
+    result = WaitPidRetry(audio->pid, &status, WNOHANG);
     if (result == audio->pid) {
         audio->exit_code = WIFEXITED(status)
                                ? WEXITSTATUS(status)
@@ -114,7 +123,7 @@ static void StopChild(Audio *audio) {
     (void) kill(audio->pid, SIGCONT);
     (void) kill(audio->pid, SIGTERM);
     for (attempt = 0; attempt < 20; attempt++) {
-        result = waitpid(audio->pid, &status, WNOHANG);
+        result = WaitPidRetry(audio->pid, &status, WNOHANG);
         if (result == audio->pid) {
             audio->exit_code = WIFEXITED(status)
                                    ? WEXITSTATUS(status)
@@ -130,7 +139,7 @@ static void StopChild(Audio *audio) {
     }
 
     (void) kill(audio->pid, SIGKILL);
-    result = waitpid(audio->pid, &status, 0);
+    result = WaitPidRetry(audio->pid, &status, 0);
     if (result == audio->pid) {
         audio->exit_code = WIFEXITED(status)
                                ? WEXITSTATUS(status)
@@ -243,10 +252,43 @@ int AudioCaptureOpen(Audio *audio, const char *device, unsigned int rate,
     return 0;
 }
 
+/*
+ * В PipeWire 1.0.x у pw-record ещё нет ключа -a/--raw, и stdout уже содержит
+ * сырые сэмплы. В новых версиях без -a libsndfile оборачивает поток в AU,
+ * поэтому ключ передаём только той версии, которая его понимает.
+ */
+static int PwRecordSupportsRaw(void) {
+    pid_t pid;
+    pid_t waited;
+    int status = 0;
+
+    pid = fork();
+    if (pid < 0) {
+        return 0;
+    }
+    if (pid == 0) {
+        int devnull = open("/dev/null", O_WRONLY);
+
+        if (devnull < 0 ||
+            dup2(devnull, STDOUT_FILENO) < 0 ||
+            dup2(devnull, STDERR_FILENO) < 0) {
+            _exit(127);
+        }
+        if (devnull > STDERR_FILENO) {
+            close(devnull);
+        }
+        execlp("pw-record", "pw-record", "-a", "-h", (char *) NULL);
+        _exit(127);
+    }
+    waited = WaitPidRetry(pid, &status, 0);
+    return waited == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0;
+}
+
 int AudioMonitorOpen(Audio *audio, const char *target, unsigned int rate,
                      char *err, size_t err_size) {
     char rate_text[32];
     char *argv[16];
+    size_t argument = 0;
 
     if (audio == NULL || target == NULL || target[0] == '\0') {
         SetError(err, err_size, "не задан монитор PipeWire");
@@ -260,19 +302,22 @@ int AudioMonitorOpen(Audio *audio, const char *target, unsigned int rate,
     AudioInitEmpty(audio);
     (void) snprintf(rate_text, sizeof rate_text, "%u", rate);
 
-    argv[0] = "pw-record";
-    argv[1] = "-P";
-    argv[2] = (char *) AUDIO_PIPEWIRE_MONITOR_PROPERTY;
-    argv[3] = "--target";
-    argv[4] = (char *) target;
-    argv[5] = "--rate";
-    argv[6] = rate_text;
-    argv[7] = "--channels";
-    argv[8] = "1";
-    argv[9] = "--format";
-    argv[10] = "s16";
-    argv[11] = "-";
-    argv[12] = NULL;
+    argv[argument++] = "pw-record";
+    if (PwRecordSupportsRaw()) {
+        argv[argument++] = "-a";
+    }
+    argv[argument++] = "-P";
+    argv[argument++] = (char *) AUDIO_PIPEWIRE_MONITOR_PROPERTY;
+    argv[argument++] = "--target";
+    argv[argument++] = (char *) target;
+    argv[argument++] = "--rate";
+    argv[argument++] = rate_text;
+    argv[argument++] = "--channels";
+    argv[argument++] = "1";
+    argv[argument++] = "--format";
+    argv[argument++] = "s16";
+    argv[argument++] = "-";
+    argv[argument] = NULL;
 
     if (StartChild(audio, "pw-record", argv, err, err_size) != 0) {
         return -1;

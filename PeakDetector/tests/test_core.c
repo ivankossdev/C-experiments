@@ -206,6 +206,9 @@ static void TestAudioMonitor(void) {
     if (file != NULL) {
         fprintf(file,
                 "#!/bin/sh\n"
+                "if [ \"$1\" = \"-a\" ] && [ \"$2\" = \"-h\" ]; then\n"
+                "    exit 0\n"
+                "fi\n"
                 "printf '%%s\\n' \"$@\" > '%s'\n"
                 "printf '\\001\\000\\002\\000\\003\\000'\n",
                 args_path);
@@ -253,7 +256,8 @@ static void TestAudioMonitor(void) {
         length = fread(args, 1, sizeof args - 1, file);
         args[length] = '\0';
         fclose(file);
-        CHECK(strstr(args, "-P\n{ stream.capture.sink = true }\n") != NULL);
+        CHECK(strstr(args,
+                     "-a\n-P\n{\"stream.capture.sink\":true}\n") != NULL);
         CHECK(strstr(args, "--target\n@DEFAULT_SINK@\n") != NULL);
         CHECK(strstr(args, "--rate\n48000\n") != NULL);
         CHECK(strstr(args, "--channels\n1\n") != NULL);

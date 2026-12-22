@@ -9,7 +9,7 @@
 #define AUDIO_RATE_MAX 192000u
 #define AUDIO_PIPEWIRE_DEFAULT_SINK "@DEFAULT_SINK@"
 /* Без этого свойства WirePlumber подключает захват к источнику по умолчанию. */
-#define AUDIO_PIPEWIRE_MONITOR_PROPERTY "{ stream.capture.sink = true }"
+#define AUDIO_PIPEWIRE_MONITOR_PROPERTY "{\"stream.capture.sink\":true}"
 
 typedef enum {
     AUDIO_SOURCE_CAPTURE,
