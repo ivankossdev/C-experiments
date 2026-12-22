@@ -1,19 +1,26 @@
+#define _POSIX_C_SOURCE 200809L
+
 #include <errno.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/ioctl.h>
 #include <time.h>
 #include <unistd.h>
 
-#define WIDTH 80
-#define HEIGHT 25
+#define DEFAULT_WIDTH 80
+#define DEFAULT_HEIGHT 25
+#define MIN_WIDTH 2
+#define MIN_HEIGHT 2
 #define FPS 30
 
-#define CLEAR_SEQ "\033[2J"
-#define HOME_SEQ  "\033[H"
-#define RESET_BG  "\033[49m"
+#define CLEAR_SEQ   "\033[2J"
+#define HOME_SEQ    "\033[H"
+#define RESET_BG    "\033[49m"
+#define HIDE_CURSOR "\033[?25l"
+#define RESTORE_SEQ "\033[0m\033[?25h"
 
 const char* palette[256] = {
 #define ANSIRGB(R,G,B) "\033[48;2;" #R ";"  #G ";" #B "m "
@@ -46,9 +53,10 @@ const char* palette[256] = {
 #undef ANSIRGB
 };
 
-static unsigned char fire[WIDTH * HEIGHT];
+static volatile sig_atomic_t stop_requested;
+static volatile sig_atomic_t resize_requested;
 
-void line_blur(int offset, int step, int nsteps) {
+void line_blur(unsigned char *fire, int offset, int step, int nsteps) {
     uint8_t circ[3] = {0, fire[offset], fire[offset+step]};
     uint8_t beg = 1;
     for (int i=0; i<nsteps; i++) {
@@ -107,6 +115,123 @@ static int write_all(const char *buf, size_t len) {
     return 0;
 }
 
+static void handle_stop(int signo) {
+    (void)signo;
+    stop_requested = 1;
+}
+
+static void handle_resize(int signo) {
+    (void)signo;
+    resize_requested = 1;
+}
+
+static int install_signal_handlers(void) {
+    struct sigaction action;
+    memset(&action, 0, sizeof action);
+    sigemptyset(&action.sa_mask);
+    action.sa_handler = handle_stop;
+    if (sigaction(SIGINT, &action, NULL) < 0)
+        return -1;
+    if (sigaction(SIGTERM, &action, NULL) < 0)
+        return -1;
+
+    action.sa_handler = handle_resize;
+    if (sigaction(SIGWINCH, &action, NULL) < 0)
+        return -1;
+
+    struct sigaction ignore;
+    memset(&ignore, 0, sizeof ignore);
+    sigemptyset(&ignore.sa_mask);
+    ignore.sa_handler = SIG_IGN;
+    if (sigaction(SIGPIPE, &ignore, NULL) < 0)
+        return -1;
+
+    return 0;
+}
+
+static void restore_terminal(void) {
+    (void)write_all(RESTORE_SEQ, sizeof(RESTORE_SEQ) - 1);
+}
+
+static int get_terminal_size(int *width, int *height) {
+    struct winsize ws;
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == 0 &&
+        ws.ws_col > 0 && ws.ws_row > 0) {
+        *width = ws.ws_col;
+        *height = ws.ws_row;
+        return 1;
+    }
+    *width = DEFAULT_WIDTH;
+    *height = DEFAULT_HEIGHT;
+    return 0;
+}
+
+typedef struct {
+    int width;
+    int height;
+    unsigned char *cells;
+    char *frame;
+    size_t frame_cap;
+} Board;
+
+static size_t frame_capacity(int width, int height, size_t max_cell_len) {
+    if (width <= 0 || height <= 0 || max_cell_len == 0)
+        return 0;
+    const size_t overhead = (sizeof(HOME_SEQ) - 1)
+                          + (size_t)height * (sizeof(RESET_BG) - 1)
+                          + (size_t)(height - 1) * 2;
+    if ((size_t)width > SIZE_MAX / (size_t)height)
+        return 0;
+    size_t cells = (size_t)width * (size_t)height;
+    if (cells > (SIZE_MAX - overhead) / max_cell_len)
+        return 0;
+    return overhead + cells * max_cell_len;
+}
+
+static int board_alloc(Board *board, int width, int height, size_t max_cell_len) {
+    Board next = {0};
+    next.width = width;
+    next.height = height;
+    next.frame_cap = frame_capacity(width, height, max_cell_len);
+    if (next.frame_cap == 0) {
+        errno = ENOMEM;
+        return -1;
+    }
+    next.cells = calloc((size_t)width * (size_t)height, sizeof *next.cells);
+    if (next.cells == NULL)
+        return -1;
+    next.frame = malloc(next.frame_cap);
+    if (next.frame == NULL) {
+        free(next.cells);
+        return -1;
+    }
+    *board = next;
+    return 0;
+}
+
+static void board_free(Board *board) {
+    free(board->cells);
+    free(board->frame);
+    board->cells = NULL;
+    board->frame = NULL;
+}
+
+static int board_resize(Board *board, int width, int height, size_t max_cell_len) {
+    Board next;
+    if (board_alloc(&next, width, height, max_cell_len) != 0)
+        return -1;
+    int copy_width = board->width < width ? board->width : width;
+    int copy_height = board->height < height ? board->height : height;
+    for (int j = 0; j < copy_height; j++) {
+        memcpy(next.cells + (size_t)j * (size_t)width,
+               board->cells + (size_t)j * (size_t)board->width,
+               (size_t)copy_width);
+    }
+    board_free(board);
+    *board = next;
+    return 0;
+}
+
 int main(int argc, char **argv) {
     uint64_t seed = 0;
     int have_seed = 0;
@@ -154,82 +279,126 @@ int main(int argc, char **argv) {
             max_cell_len = cell_len[k];
     }
 
-    size_t frame_cap = (sizeof(HOME_SEQ) - 1)
-                     + (size_t)WIDTH * HEIGHT * max_cell_len
-                     + (size_t)HEIGHT * (sizeof(RESET_BG) - 1)
-                     + (size_t)(HEIGHT - 1) * 2;
-    char *frame = malloc(frame_cap);
-    if (!frame) {
+    if (install_signal_handlers() != 0) {
+        perror("sigaction");
+        return 1;
+    }
+
+    int width, height;
+    get_terminal_size(&width, &height);
+    if (width < MIN_WIDTH || height < MIN_HEIGHT) {
+        fprintf(stderr, "ansirgb: terminal too small (%dx%d), need at least %dx%d\n",
+                width, height, MIN_WIDTH, MIN_HEIGHT);
+        return 1;
+    }
+
+    Board board;
+    if (board_alloc(&board, width, height, max_cell_len) != 0) {
         perror("malloc");
         return 1;
     }
 
-    if (signal(SIGPIPE, SIG_IGN) == SIG_ERR) {
-        perror("signal");
-        free(frame);
-        return 1;
+    if (isatty(STDOUT_FILENO)) {
+        if (atexit(restore_terminal) != 0) {
+            perror("atexit");
+            board_free(&board);
+            return 1;
+        }
+        if (write_all(HIDE_CURSOR, sizeof(HIDE_CURSOR) - 1) < 0) {
+            int err = errno;
+            if (err != EPIPE)
+                perror("write stdout");
+            board_free(&board);
+            return err == EPIPE ? 0 : 1;
+        }
     }
 
     if (write_all(CLEAR_SEQ, sizeof(CLEAR_SEQ) - 1) < 0) {
         int err = errno;
         if (err != EPIPE)
             perror("write stdout");
-        free(frame);
+        board_free(&board);
         return err == EPIPE ? 0 : 1;
     }
 
-    for (;;) {
-        // rendering body
-        {
-            for (int j = 1; j<HEIGHT; j++)        // scroll up
-                for (int i = 0; i<WIDTH; i++)
-                    fire[i+(j-1)*WIDTH] = fire[i+j*WIDTH] ;
-
-            for (int j = 0; j<HEIGHT; j++)
-                line_blur(j*WIDTH, 1, WIDTH);
-
-            for (int i = 0; i<WIDTH; i++)
-                line_blur(i, WIDTH, HEIGHT);
-            // fire[rand()%(WIDTH*HEIGHT)] = 255;
-
-            for (int i = 0; i<WIDTH; i++) {       // add heat to the bed
-                int idx = i+(HEIGHT-1)*WIDTH;
-                if (!(rng_next(&rng) % 32))
-                    fire[idx] = (uint8_t)(128 + rng_next(&rng) % 128);   // sparks
-                else
-                    fire[idx] = fire[idx]<16 ? 16 : fire[idx];
+    int exit_status = 0;
+    while (!stop_requested) {
+        if (resize_requested) {
+            resize_requested = 0;
+            int new_width, new_height;
+            get_terminal_size(&new_width, &new_height);
+            if (new_width < MIN_WIDTH || new_height < MIN_HEIGHT) {
+                fprintf(stderr,
+                        "ansirgb: terminal too small (%dx%d), need at least %dx%d\n",
+                        new_width, new_height, MIN_WIDTH, MIN_HEIGHT);
+                exit_status = 1;
+                break;
             }
-            
-            for (int i = 0; i< WIDTH*HEIGHT; i++) // cool
-                if (rng_next(&rng) % 2 && fire[i]>0)
-                    fire[i]--;
+            if (new_width != board.width || new_height != board.height) {
+                if (board_resize(&board, new_width, new_height, max_cell_len) != 0) {
+                    perror("malloc");
+                    exit_status = 1;
+                    break;
+                }
+                if (write_all(CLEAR_SEQ, sizeof(CLEAR_SEQ) - 1) < 0) {
+                    int err = errno;
+                    if (err != EPIPE)
+                        perror("write stdout");
+                    exit_status = err == EPIPE ? 0 : 1;
+                    break;
+                }
+            }
         }
 
-        char *out = frame;
+        // rendering body
+        for (int j = 1; j < board.height; j++)        // scroll up
+            for (int i = 0; i < board.width; i++)
+                board.cells[i + (j-1)*board.width] = board.cells[i + j*board.width];
+
+        for (int j = 0; j < board.height; j++)
+            line_blur(board.cells, j * board.width, 1, board.width);
+
+        for (int i = 0; i < board.width; i++)
+            line_blur(board.cells, i, board.width, board.height);
+
+        for (int i = 0; i < board.width; i++) {       // add heat to the bed
+            int idx = i + (board.height-1) * board.width;
+            if (!(rng_next(&rng) % 32))
+                board.cells[idx] = (uint8_t)(128 + rng_next(&rng) % 128);   // sparks
+            else
+                board.cells[idx] = board.cells[idx] < 16 ? 16 : board.cells[idx];
+        }
+
+        for (int i = 0; i < board.width * board.height; i++) // cool
+            if (rng_next(&rng) % 2 && board.cells[i] > 0)
+                board.cells[i]--;
+
+        char *out = board.frame;
         memcpy(out, HOME_SEQ, sizeof(HOME_SEQ) - 1);
         out += sizeof(HOME_SEQ) - 1;
-        for (int j = 0; j<HEIGHT; j++) {      // show the buffer
-            for (int i = 0; i<WIDTH; i++) {
-                uint8_t v = fire[i+j*WIDTH];
+        for (int j = 0; j < board.height; j++) {      // show the buffer
+            for (int i = 0; i < board.width; i++) {
+                uint8_t v = board.cells[i + j*board.width];
                 memcpy(out, palette[v], cell_len[v]);
                 out += cell_len[v];
             }
             memcpy(out, RESET_BG, sizeof(RESET_BG) - 1);
             out += sizeof(RESET_BG) - 1;
-            if (j < HEIGHT-1) {
+            if (j < board.height - 1) {
                 *out++ = '\r';
                 *out++ = '\n';
             }
         }
-        if (write_all(frame, (size_t)(out - frame)) < 0) {
+        if (write_all(board.frame, (size_t)(out - board.frame)) < 0) {
             int err = errno;
             if (err != EPIPE)
                 perror("write stdout");
-            free(frame);
-            return err == EPIPE ? 0 : 1;
+            exit_status = err == EPIPE ? 0 : 1;
+            break;
         }
-        usleep(1000000/FPS);
+        const struct timespec pause = {0, 1000000000L / FPS};
+        nanosleep(&pause, NULL);
     }
-    free(frame);
-    return 0;
+    board_free(&board);
+    return exit_status;
 }
