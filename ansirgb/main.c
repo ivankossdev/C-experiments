@@ -166,6 +166,26 @@ static int get_terminal_size(int *width, int *height) {
     return 0;
 }
 
+static struct timespec timespec_add(const struct timespec *a,
+                                    const struct timespec *b) {
+    struct timespec result;
+    result.tv_sec = a->tv_sec + b->tv_sec;
+    result.tv_nsec = a->tv_nsec + b->tv_nsec;
+    if (result.tv_nsec >= 1000000000L) {
+        result.tv_sec++;
+        result.tv_nsec -= 1000000000L;
+    }
+    return result;
+}
+
+static int timespec_cmp(const struct timespec *a, const struct timespec *b) {
+    if (a->tv_sec != b->tv_sec)
+        return a->tv_sec < b->tv_sec ? -1 : 1;
+    if (a->tv_nsec != b->tv_nsec)
+        return a->tv_nsec < b->tv_nsec ? -1 : 1;
+    return 0;
+}
+
 typedef struct {
     int width;
     int height;
@@ -321,6 +341,14 @@ int main(int argc, char **argv) {
         return err == EPIPE ? 0 : 1;
     }
 
+    struct timespec next_frame;
+    if (clock_gettime(CLOCK_MONOTONIC, &next_frame) != 0) {
+        perror("clock_gettime");
+        board_free(&board);
+        return 1;
+    }
+    const struct timespec frame_period = {0, 1000000000L / FPS};
+
     int exit_status = 0;
     while (!stop_requested) {
         if (resize_requested) {
@@ -396,8 +424,25 @@ int main(int argc, char **argv) {
             exit_status = err == EPIPE ? 0 : 1;
             break;
         }
-        const struct timespec pause = {0, 1000000000L / FPS};
-        nanosleep(&pause, NULL);
+        if (stop_requested)
+            break;
+
+        struct timespec now;
+        if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
+            perror("clock_gettime");
+            exit_status = 1;
+            break;
+        }
+        next_frame = timespec_add(&next_frame, &frame_period);
+        if (timespec_cmp(&next_frame, &now) < 0)
+            next_frame = timespec_add(&now, &frame_period);
+        int rc = clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &next_frame, NULL);
+        if (rc != 0 && rc != EINTR) {
+            errno = rc;
+            perror("clock_nanosleep");
+            exit_status = 1;
+            break;
+        }
     }
     board_free(&board);
     return exit_status;
